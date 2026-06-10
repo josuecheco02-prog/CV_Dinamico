@@ -34,9 +34,14 @@ export class HowItWorksComponent {
       color: '#ed64a6',
     },
     {
-      name: 'localtunnel',
-      role: 'Exposición pública desde localhost sin cuenta',
-      color: '#a78bfa',
+      name: 'Netlify',
+      role: 'Despliegue frontend · CD automático desde GitHub',
+      color: '#00c7b7',
+    },
+    {
+      name: 'Render',
+      role: 'Despliegue backend · Node.js · API REST en la nube',
+      color: '#a855f7',
     },
   ];
 
@@ -63,8 +68,8 @@ export class HowItWorksComponent {
     },
     {
       step: '05',
-      title: 'localtunnel → público',
-      desc: 'Un script npm expone ambos servidores con localtunnel, generando URLs públicas accesibles desde cualquier dispositivo sin deploy.',
+      title: 'Deploy → producción',
+      desc: 'El frontend se despliega en Netlify y el backend en Render, ambos con CD automático desde GitHub. La app queda accesible públicamente de forma permanente.',
     },
     {
       step: '06',
