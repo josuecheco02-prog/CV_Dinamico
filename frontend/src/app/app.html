@@ -1,4 +1,6 @@
 <app-nav />
+<cookie-banner />
+<visit-counter />
 <main>
   @for (section of store.sections(); track section.id) {
     @if (section.visible) {
@@ -39,5 +41,5 @@
   </div>
 </footer>
 <app-ai-chat />
-<app-theme-picker />
+<app-theme-picker pcTooltip="Selector de tema" />
 <app-admin-panel />

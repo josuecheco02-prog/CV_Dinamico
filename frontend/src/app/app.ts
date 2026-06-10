@@ -10,8 +10,11 @@ import { HowItWorksComponent } from './features/how-it-works/how-it-works.compon
 import { ProjectsComponent } from './features/projects/projects.component';
 import { SkillsComponent } from './features/skills/skills.component';
 import { AdminPanelComponent } from './shared/components/admin-panel/admin-panel.component';
+import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { NavComponent } from './shared/components/nav/nav.component';
 import { ThemePickerComponent } from './shared/components/theme-picker/theme-picker.component';
+import { VisitCounterComponent } from './shared/components/visit-counter/visit-counter.component';
+import { TooltipDirective } from './shared/directives';
 import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directive';
 
 @Component({
@@ -28,7 +31,10 @@ import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directi
     AiChatComponent,
     ThemePickerComponent,
     AdminPanelComponent,
+    CookieBannerComponent,
+    VisitCounterComponent,
     ScrollRevealDirective,
+    TooltipDirective,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
