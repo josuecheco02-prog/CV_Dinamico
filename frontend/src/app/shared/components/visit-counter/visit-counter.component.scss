@@ -1,0 +1,20 @@
+.visit-counter {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  padding: 0.7rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
+  z-index: 999;
+  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  opacity: 0.96;
+  border: 1px solid var(--color-border);
+  pointer-events: auto;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
