@@ -34,7 +34,7 @@
       </nav>
 
       <!-- Body -->
-      <div class="ep-drawer__body">
+      <div #drawerBody class="ep-drawer__body" (keydown.enter)="onFieldEnter($event)">
         <!-- ── PERSONAL ─────────────────────────────────────────────── -->
         @if (activeTab() === 'personal') {
           <div class="ep-section">
@@ -161,12 +161,31 @@
               <button class="ep-add-btn" (click)="addSkill()">+ Agregar</button>
             </div>
             @for (skill of d.skills; track skill.id; let i = $index) {
-              <div class="ep-card">
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('skills', i)"
+                (dragover)="onItemDragOver($event, 'skills', i)"
+                (drop)="onItemDrop($event, 'skills', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="skill.visible"
+                    (click)="toggleItemVisible('skills', i)"
+                    [title]="skill.visible ? 'Ocultar elemento' : 'Mostrar elemento'"
+                  >
+                    {{ skill.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
                 <div class="ep-grid-3">
                   <div class="ep-field ep-field--full">
                     <label class="ep-label">Nombre</label>
                     <input
                       class="ep-input"
+                      data-new-focus="skills"
                       [ngModel]="skill.name"
                       (ngModelChange)="updateSkill(i, 'name', $event)"
                       placeholder="ej. Angular"
@@ -211,12 +230,31 @@
               <button class="ep-add-btn" (click)="addExperience()">+ Agregar</button>
             </div>
             @for (exp of d.experience; track exp.id; let i = $index) {
-              <div class="ep-card">
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('experience', i)"
+                (dragover)="onItemDragOver($event, 'experience', i)"
+                (drop)="onItemDrop($event, 'experience', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="exp.visible"
+                    (click)="toggleItemVisible('experience', i)"
+                    [title]="exp.visible ? 'Ocultar elemento' : 'Mostrar elemento'"
+                  >
+                    {{ exp.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
                 <div class="ep-grid-2">
                   <div class="ep-field">
                     <label class="ep-label">Empresa</label>
                     <input
                       class="ep-input"
+                      data-new-focus="experience"
                       [ngModel]="exp.company"
                       (ngModelChange)="updateExp(i, 'company', $event)"
                     />
@@ -296,12 +334,31 @@
               <button class="ep-add-btn" (click)="addProject()">+ Agregar</button>
             </div>
             @for (proj of d.projects; track proj.id; let i = $index) {
-              <div class="ep-card">
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('projects', i)"
+                (dragover)="onItemDragOver($event, 'projects', i)"
+                (drop)="onItemDrop($event, 'projects', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="proj.visible"
+                    (click)="toggleItemVisible('projects', i)"
+                    [title]="proj.visible ? 'Ocultar elemento' : 'Mostrar elemento'"
+                  >
+                    {{ proj.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
                 <div class="ep-grid-2">
                   <div class="ep-field">
                     <label class="ep-label">Nombre</label>
                     <input
                       class="ep-input"
+                      data-new-focus="projects"
                       [ngModel]="proj.name"
                       (ngModelChange)="updateProject(i, 'name', $event)"
                     />
@@ -389,12 +446,31 @@
               <button class="ep-add-btn" (click)="addCert()">+ Agregar</button>
             </div>
             @for (cert of d.certifications; track cert.id; let i = $index) {
-              <div class="ep-card">
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('certifications', i)"
+                (dragover)="onItemDragOver($event, 'certifications', i)"
+                (drop)="onItemDrop($event, 'certifications', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="cert.visible"
+                    (click)="toggleItemVisible('certifications', i)"
+                    [title]="cert.visible ? 'Ocultar elemento' : 'Mostrar elemento'"
+                  >
+                    {{ cert.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
                 <div class="ep-grid-2">
                   <div class="ep-field ep-field--full">
                     <label class="ep-label">Nombre</label>
                     <input
                       class="ep-input"
+                      data-new-focus="certifications"
                       [ngModel]="cert.name"
                       (ngModelChange)="updateCert(i, 'name', $event)"
                     />
@@ -434,12 +510,31 @@
               <button class="ep-add-btn" (click)="addAchievement()">+ Agregar</button>
             </div>
             @for (ach of d.achievements; track ach.id; let i = $index) {
-              <div class="ep-card">
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('achievements', i)"
+                (dragover)="onItemDragOver($event, 'achievements', i)"
+                (drop)="onItemDrop($event, 'achievements', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="ach.visible"
+                    (click)="toggleItemVisible('achievements', i)"
+                    [title]="ach.visible ? 'Ocultar elemento' : 'Mostrar elemento'"
+                  >
+                    {{ ach.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
                 <div class="ep-grid-2">
                   <div class="ep-field ep-field--full">
                     <label class="ep-label">Título</label>
                     <input
                       class="ep-input"
+                      data-new-focus="achievements"
                       [ngModel]="ach.title"
                       (ngModelChange)="updateAchievement(i, 'title', $event)"
                     />

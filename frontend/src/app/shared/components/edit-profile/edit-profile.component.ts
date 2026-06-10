@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 import {
@@ -20,6 +20,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ProfileStore } from '../../../core/services/profile.store';
 
 type Tab = 'personal' | 'bio' | 'skills' | 'experience' | 'projects' | 'logros' | 'sections';
+type ItemCollectionKey = 'skills' | 'experience' | 'projects' | 'certifications' | 'achievements';
 
 @Component({
   selector: 'app-edit-profile',
@@ -31,6 +32,96 @@ export class EditProfileComponent {
   private readonly http = inject(HttpClient);
   readonly auth = inject(AuthService);
   readonly store = inject(ProfileStore);
+  @ViewChild('drawerBody') private drawerBody?: ElementRef<HTMLDivElement>;
+
+  private focusNewItem(collection: ItemCollectionKey): void {
+    requestAnimationFrame(() => {
+      const body = this.drawerBody?.nativeElement;
+      if (!body) return;
+      body.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        const target = body.querySelector<HTMLElement>(`[data-new-focus="${collection}"]`);
+        target?.focus();
+      }, 0);
+    });
+  }
+
+  onFieldEnter(event: Event): void {
+    const keyboardEvent = event as KeyboardEvent;
+    const target = keyboardEvent.target as HTMLElement | null;
+    if (!target) return;
+
+    // Preserve native Enter behavior for multiline fields.
+    if (target instanceof HTMLTextAreaElement) {
+      return;
+    }
+
+    const body = this.drawerBody?.nativeElement;
+    if (!body) return;
+
+    const focusables = Array.from(
+      body.querySelectorAll<HTMLElement>(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+      ),
+    ).filter((el) => el.tabIndex !== -1);
+
+    const currentIndex = focusables.indexOf(target);
+    if (currentIndex === -1) {
+      return;
+    }
+
+    const next = focusables[currentIndex + 1];
+    if (next) {
+      keyboardEvent.preventDefault();
+      next.focus();
+    }
+  }
+
+  private normalizeItems<T extends { id: string }>(
+    items: T[],
+  ): Array<T & { order: number; visible: boolean }> {
+    return items.map((item, index) => {
+      const entity = item as T & { order?: number; visible?: boolean };
+      return {
+        ...item,
+        order: typeof entity.order === 'number' ? entity.order : index,
+        visible: typeof entity.visible === 'boolean' ? entity.visible : true,
+      };
+    });
+  }
+
+  private normalizeDraft(draft: Profile): Profile {
+    return {
+      ...draft,
+      skills: this.normalizeItems<Skill>(draft.skills),
+      experience: this.normalizeItems<Experience>(draft.experience),
+      projects: this.normalizeItems<Project>(draft.projects),
+      certifications: this.normalizeItems<Certification>(draft.certifications),
+      achievements: this.normalizeItems<Achievement>(draft.achievements),
+      academic: this.normalizeItems(draft.academic),
+      sections: this.normalizeItems<Section>(draft.sections),
+    };
+  }
+
+  private sortAndReindex<T extends { order: number }>(items: T[]): T[] {
+    return [...items]
+      .sort((a, b) => a.order - b.order)
+      .map((item, index) => ({ ...item, order: index }));
+  }
+
+  private buildSaveDraft(draft: Profile): Profile {
+    const normalized = this.normalizeDraft(draft);
+    return {
+      ...normalized,
+      skills: this.sortAndReindex(normalized.skills),
+      experience: this.sortAndReindex(normalized.experience),
+      projects: this.sortAndReindex(normalized.projects),
+      certifications: this.sortAndReindex(normalized.certifications),
+      achievements: this.sortAndReindex(normalized.achievements),
+      academic: this.sortAndReindex(normalized.academic),
+      sections: this.sortAndReindex(normalized.sections),
+    };
+  }
 
   readonly open = signal(false);
   readonly activeTab = signal<Tab>('personal');
@@ -60,7 +151,7 @@ export class EditProfileComponent {
   openDrawer(): void {
     const p = this.store.profile();
     if (!p) return;
-    this.draft.set(structuredClone(p));
+    this.draft.set(this.normalizeDraft(structuredClone(p)));
     this.saveError.set('');
     this.saveSuccess.set(false);
     this.activeTab.set('personal');
@@ -74,17 +165,26 @@ export class EditProfileComponent {
   save(): void {
     const d = this.draft();
     if (!d) return;
+    const normalizedDraft = this.buildSaveDraft(d);
+    this.draft.set(normalizedDraft);
     this.saving.set(true);
     this.saveError.set('');
     this.saveSuccess.set(false);
 
     this.http
-      .put<Profile>(`${environment.api}/profile`, d, {
+      .put<Profile>(`${environment.api}/profile`, normalizedDraft, {
         headers: { 'x-admin-token': this.auth.getToken() },
       })
       .subscribe({
         next: (updated) => {
-          this.store.profile.set(updated);
+          const mergedProfile = {
+            ...normalizedDraft,
+            personal: {
+              ...normalizedDraft.personal,
+              avatar: updated.personal?.avatar ?? normalizedDraft.personal.avatar,
+            },
+          };
+          this.store.profile.set(this.normalizeDraft(mergedProfile));
           this.saving.set(false);
           this.saveSuccess.set(true);
           setTimeout(() => this.saveSuccess.set(false), 2500);
@@ -106,21 +206,24 @@ export class EditProfileComponent {
       category: 'frontend',
       level: 'intermediate',
       icon: '',
+      order: d.skills.length,
+      visible: true,
     };
-    this.draft.set({ ...d, skills: [...d.skills, newSkill] });
+    this.draft.set({ ...d, skills: this.normalizeItems([newSkill, ...d.skills]) });
+    this.focusNewItem('skills');
   }
 
   removeSkill(index: number): void {
     const d = this.draft();
     if (!d) return;
-    this.draft.set({ ...d, skills: d.skills.filter((_, i) => i !== index) });
+    this.draft.set({ ...d, skills: this.normalizeItems(d.skills.filter((_, i) => i !== index)) });
   }
 
   updateSkill(index: number, field: keyof Skill, value: string): void {
     const d = this.draft();
     if (!d) return;
     const skills = d.skills.map((s, i) => (i === index ? { ...s, [field]: value } : s));
-    this.draft.set({ ...d, skills });
+    this.draft.set({ ...d, skills: this.normalizeItems(skills) });
   }
 
   // ── Experience ───────────────────────────────────────────────────────────
@@ -136,21 +239,27 @@ export class EditProfileComponent {
       description: '',
       technologies: [],
       achievements: [],
+      order: d.experience.length,
+      visible: true,
     };
-    this.draft.set({ ...d, experience: [newExp, ...d.experience] });
+    this.draft.set({ ...d, experience: this.normalizeItems([newExp, ...d.experience]) });
+    this.focusNewItem('experience');
   }
 
   removeExperience(index: number): void {
     const d = this.draft();
     if (!d) return;
-    this.draft.set({ ...d, experience: d.experience.filter((_, i) => i !== index) });
+    this.draft.set({
+      ...d,
+      experience: this.normalizeItems(d.experience.filter((_, i) => i !== index)),
+    });
   }
 
   updateExp(index: number, field: string, value: unknown): void {
     const d = this.draft();
     if (!d) return;
     const experience = d.experience.map((e, i) => (i === index ? { ...e, [field]: value } : e));
-    this.draft.set({ ...d, experience });
+    this.draft.set({ ...d, experience: this.normalizeItems(experience) });
   }
 
   updateExpPeriod(index: number, key: 'start' | 'end', value: string): void {
@@ -183,21 +292,27 @@ export class EditProfileComponent {
       status: 'active',
       featured: false,
       links: { repo: '', demo: '' },
+      order: d.projects.length,
+      visible: true,
     };
-    this.draft.set({ ...d, projects: [newProj, ...d.projects] });
+    this.draft.set({ ...d, projects: this.normalizeItems([newProj, ...d.projects]) });
+    this.focusNewItem('projects');
   }
 
   removeProject(index: number): void {
     const d = this.draft();
     if (!d) return;
-    this.draft.set({ ...d, projects: d.projects.filter((_, i) => i !== index) });
+    this.draft.set({
+      ...d,
+      projects: this.normalizeItems(d.projects.filter((_, i) => i !== index)),
+    });
   }
 
   updateProject(index: number, field: string, value: unknown): void {
     const d = this.draft();
     if (!d) return;
     const projects = d.projects.map((p, i) => (i === index ? { ...p, [field]: value } : p));
-    this.draft.set({ ...d, projects });
+    this.draft.set({ ...d, projects: this.normalizeItems(projects) });
   }
 
   updateProjectLink(index: number, key: 'repo' | 'demo', value: string): void {
@@ -231,14 +346,20 @@ export class EditProfileComponent {
       date: '',
       credentialUrl: '',
       badge: '',
+      order: d.certifications.length,
+      visible: true,
     };
-    this.draft.set({ ...d, certifications: [...d.certifications, newCert] });
+    this.draft.set({ ...d, certifications: this.normalizeItems([newCert, ...d.certifications]) });
+    this.focusNewItem('certifications');
   }
 
   removeCert(index: number): void {
     const d = this.draft();
     if (!d) return;
-    this.draft.set({ ...d, certifications: d.certifications.filter((_, i) => i !== index) });
+    this.draft.set({
+      ...d,
+      certifications: this.normalizeItems(d.certifications.filter((_, i) => i !== index)),
+    });
   }
 
   updateCert(index: number, field: keyof Certification, value: string): void {
@@ -247,7 +368,7 @@ export class EditProfileComponent {
     const certifications = d.certifications.map((c, i) =>
       i === index ? { ...c, [field]: value } : c,
     );
-    this.draft.set({ ...d, certifications });
+    this.draft.set({ ...d, certifications: this.normalizeItems(certifications) });
   }
 
   addAchievement(): void {
@@ -259,21 +380,119 @@ export class EditProfileComponent {
       description: '',
       date: '',
       type: 'recognition',
+      order: d.achievements.length,
+      visible: true,
     };
-    this.draft.set({ ...d, achievements: [...d.achievements, newA] });
+    this.draft.set({ ...d, achievements: this.normalizeItems([newA, ...d.achievements]) });
+    this.focusNewItem('achievements');
   }
 
   removeAchievement(index: number): void {
     const d = this.draft();
     if (!d) return;
-    this.draft.set({ ...d, achievements: d.achievements.filter((_, i) => i !== index) });
+    this.draft.set({
+      ...d,
+      achievements: this.normalizeItems(d.achievements.filter((_, i) => i !== index)),
+    });
   }
 
   updateAchievement(index: number, field: keyof Achievement, value: string): void {
     const d = this.draft();
     if (!d) return;
     const achievements = d.achievements.map((a, i) => (i === index ? { ...a, [field]: value } : a));
-    this.draft.set({ ...d, achievements });
+    this.draft.set({ ...d, achievements: this.normalizeItems(achievements) });
+  }
+
+  readonly itemDragFrom = signal<number | null>(null);
+  readonly itemDragOver = signal<number | null>(null);
+  readonly itemDragCollection = signal<ItemCollectionKey | null>(null);
+
+  private setCollectionItems(collection: ItemCollectionKey, items: unknown[]): void {
+    const d = this.draft();
+    if (!d) return;
+    const normalized = (items as Array<{ id: string; order?: number; visible?: boolean }>).map(
+      (item, index) => ({
+        ...item,
+        order: index,
+        visible: typeof item.visible === 'boolean' ? item.visible : true,
+      }),
+    );
+    switch (collection) {
+      case 'skills':
+        this.draft.set({ ...d, skills: normalized as Skill[] });
+        break;
+      case 'experience':
+        this.draft.set({ ...d, experience: normalized as Experience[] });
+        break;
+      case 'projects':
+        this.draft.set({ ...d, projects: normalized as Project[] });
+        break;
+      case 'certifications':
+        this.draft.set({ ...d, certifications: normalized as Certification[] });
+        break;
+      case 'achievements':
+        this.draft.set({ ...d, achievements: normalized as Achievement[] });
+        break;
+    }
+  }
+
+  private getCollectionItems(
+    collection: ItemCollectionKey,
+  ): Array<{ id: string; order: number; visible: boolean }> {
+    const d = this.draft();
+    if (!d) return [];
+    switch (collection) {
+      case 'skills':
+        return d.skills;
+      case 'experience':
+        return d.experience;
+      case 'projects':
+        return d.projects;
+      case 'certifications':
+        return d.certifications;
+      case 'achievements':
+        return d.achievements;
+    }
+  }
+
+  onItemDragStart(collection: ItemCollectionKey, index: number): void {
+    this.itemDragCollection.set(collection);
+    this.itemDragFrom.set(index);
+  }
+
+  onItemDragOver(event: DragEvent, collection: ItemCollectionKey, index: number): void {
+    event.preventDefault();
+    this.itemDragCollection.set(collection);
+    this.itemDragOver.set(index);
+  }
+
+  onItemDrop(event: DragEvent, collection: ItemCollectionKey, toIndex: number): void {
+    event.preventDefault();
+    const fromIndex = this.itemDragFrom();
+    if (fromIndex === null || fromIndex === toIndex || this.itemDragCollection() !== collection) {
+      this.onItemDragEnd();
+      return;
+    }
+
+    const items = [...this.getCollectionItems(collection)];
+    const [moved] = items.splice(fromIndex, 1);
+    items.splice(toIndex, 0, moved);
+    this.setCollectionItems(collection, items);
+    this.onItemDragEnd();
+  }
+
+  onItemDragEnd(): void {
+    this.itemDragFrom.set(null);
+    this.itemDragOver.set(null);
+    this.itemDragCollection.set(null);
+  }
+
+  toggleItemVisible(collection: ItemCollectionKey, index: number): void {
+    const items = [...this.getCollectionItems(collection)];
+    const updated = items.map((item, i) =>
+      i === index ? { ...item, visible: !item.visible } : item,
+    );
+    this.setCollectionItems(collection, updated);
   }
 
   // ── Personal ─────────────────────────────────────────────────────────────
