@@ -183,7 +183,7 @@ const intents = [
       "arquitectura",
     ],
     response: () =>
-      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — standalone components + signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos (simula base de datos)\n• **IA simulada** — motor de intents por keywords en el backend\n• **localtunnel** — para exposición pública desde localhost\n\nPuedes verlo en detalle en la sección **"Cómo funciona"** de la página.`,
+      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — standalone components + signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos (simula base de datos)\n• **IA simulada** — motor de intents por keywords en el backend\n• **Netlify** — despliegue del frontend con CD automático\n• **Render** — despliegue del backend (Node.js en la nube)\n\nPuedes verlo en detalle en la sección **"Cómo funciona"** de la página.`,
   },
   {
     keywords: [
@@ -219,15 +219,19 @@ const intents = [
   },
   {
     keywords: [
-      "localtunnel",
-      "tunnel",
+      "netlify",
+      "render",
+      "deploy",
+      "despliegue",
+      "produccion",
+      "publicar",
       "url publica",
       "exponer",
       "compartir",
       "acceso externo",
     ],
     response: () =>
-      `Para exponer la app públicamente desde localhost se usa **localtunnel**.\n\nSolo ejecuta:\n\`npm run tunnel\`\n\nEsto genera dos URLs públicas temporales:\n• API → https://cv-api.loca.lt\n• App → https://cv-portfolio.loca.lt\n\nNo requiere cuenta ni configuración adicional.`,
+      `La app está desplegada con:\n\n• **Netlify** → frontend (Angular) con CD automático desde GitHub\n• **Render** → backend (Express / Node.js) con CD automático desde GitHub\n\nCada push a la rama principal dispara un nuevo deploy en ambas plataformas de forma gratuita.`,
   },
   {
     keywords: [
@@ -253,7 +257,7 @@ const resolveLocally = (query) => {
   if (match)
     return { answer: match.response(), source: "local-ai", confidence: 0.9 };
   return {
-    answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos, formación\n• Cómo funciona esta página, arquitectura, tecnologías\n• La IA simulada, signals, flujo de datos\n• Temas visuales, localtunnel, secciones de la página`,
+    answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos, formación\n• Cómo funciona esta página, arquitectura, tecnologías\n• La IA simulada, signals, flujo de datos\n• Temas visuales, deploy, secciones de la página`,
     source: "local-ai",
     confidence: 0.2,
   };
