@@ -1,6 +1,6 @@
 # ✅ Implementación completa — CV Interactivo
 
-> Full Stack · Angular 20 + Express.js · IA Simulada · localtunnel
+> Full Stack · Angular 20 + Express.js · IA Simulada · Netlify + Render
 
 ---
 
@@ -163,11 +163,6 @@ npm run start:backend
 
 # Solo frontend
 npm run start:frontend
-
-# Exponer públicamente con localtunnel (sin cuenta)
-npm run tunnel
-#  API pública  →  https://cv-api.loca.lt
-#  App pública  →  https://cv-portfolio.loca.lt
 ```
 
 ---
@@ -184,7 +179,7 @@ npm run tunnel
 | Runtime | Node.js | — |
 | Datos | JSON (profile.json) | — |
 | Orquestación | concurrently | 8.x |
-| Exposición | localtunnel | 2.x |
+| Despliegue | Netlify (frontend) + Render (backend) | — |
 
 ---
 
