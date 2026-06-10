@@ -1,11 +1,12 @@
-import { Component, inject, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
+import { TooltipDirective } from '../../directives';
 import { EditProfileComponent } from '../edit-profile/edit-profile.component';
 
 @Component({
   selector: 'app-admin-panel',
-  imports: [FormsModule, EditProfileComponent],
+  imports: [FormsModule, EditProfileComponent, TooltipDirective],
   templateUrl: './admin-panel.component.html',
   styleUrl: './admin-panel.component.scss',
 })
@@ -13,6 +14,7 @@ export class AdminPanelComponent {
   readonly auth = inject(AuthService);
 
   @ViewChild(EditProfileComponent) private editProfile!: EditProfileComponent;
+  @ViewChild('passwordInput') private passwordInput?: ElementRef<HTMLInputElement>;
 
   readonly showModal = signal(false);
   readonly password = signal('');
@@ -23,6 +25,10 @@ export class AdminPanelComponent {
     this.password.set('');
     this.error.set('');
     this.showModal.set(true);
+    requestAnimationFrame(() => {
+      this.passwordInput?.nativeElement.focus();
+      setTimeout(() => this.passwordInput?.nativeElement.focus(), 0);
+    });
   }
 
   closeModal(): void {

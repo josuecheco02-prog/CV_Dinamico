@@ -1,6 +1,11 @@
 <!-- Botón editar CV (solo visible en modo admin) -->
 @if (auth.isAdmin()) {
-  <button class="admin-edit-btn" (click)="openEdit()" title="Editar perfil">
+  <button
+    class="admin-edit-btn"
+    (click)="openEdit()"
+    title="Editar perfil"
+    pcTooltip="Editar perfil"
+  >
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -22,6 +27,7 @@
   [class.admin-btn--active]="auth.isAdmin()"
   (click)="auth.isAdmin() ? logout() : openModal()"
   [title]="auth.isAdmin() ? 'Cerrar sesión admin' : 'Acceso admin'"
+  pcTooltip="Panel de administración"
 >
   @if (auth.isAdmin()) {
     <svg
@@ -61,6 +67,7 @@
       <div class="admin-modal__field">
         <label class="admin-modal__label">Contraseña</label>
         <input
+          #passwordInput
           class="admin-modal__input"
           type="password"
           placeholder="••••••••"
