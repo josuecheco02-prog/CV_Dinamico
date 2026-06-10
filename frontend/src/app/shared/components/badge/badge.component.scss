@@ -1,0 +1,32 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  font-family: var(--font-mono);
+
+  &--default {
+    background: var(--color-surface-2);
+    color: var(--color-text-secondary);
+  }
+  &--accent {
+    background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+    color: var(--color-accent);
+  }
+  &--success {
+    background: #0d2b1e;
+    color: #4ade80;
+  }
+  &--warning {
+    background: #2b2200;
+    color: #fbbf24;
+  }
+  &--muted {
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+}

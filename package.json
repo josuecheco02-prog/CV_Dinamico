@@ -1,0 +1,16 @@
+{
+  "name": "perfil-cv",
+  "version": "1.0.0",
+  "description": "CV interactivo — scripts raíz para orquestar backend y frontend",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently --names \"API,NG\" --prefix-colors \"green,cyan\" \"npm run dev --prefix backend\" \"npm run start --prefix frontend\"",
+    "start:backend": "npm run dev --prefix backend",
+    "start:frontend": "npm run start --prefix frontend",
+    "tunnel": "concurrently --names \"API-TUN,NG-TUN\" \"lt --port 3000 --subdomain cv-api\" \"lt --port 4200 --subdomain cv-portfolio\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "localtunnel": "^2.0.2"
+  }
+}

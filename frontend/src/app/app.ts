@@ -1,0 +1,43 @@
+import { Component, inject } from '@angular/core';
+import { AiChatComponent } from './ai-chat/ai-chat.component';
+import { ProfileStore } from './core/services/profile.store';
+import { ThemeService } from './core/services/theme.service';
+import { AboutComponent } from './features/about/about.component';
+import { CertificationsComponent } from './features/certifications/certifications.component';
+import { ExperienceComponent } from './features/experience/experience.component';
+import { HeroComponent } from './features/hero/hero.component';
+import { HowItWorksComponent } from './features/how-it-works/how-it-works.component';
+import { ProjectsComponent } from './features/projects/projects.component';
+import { SkillsComponent } from './features/skills/skills.component';
+import { AdminPanelComponent } from './shared/components/admin-panel/admin-panel.component';
+import { NavComponent } from './shared/components/nav/nav.component';
+import { ThemePickerComponent } from './shared/components/theme-picker/theme-picker.component';
+import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directive';
+
+@Component({
+  selector: 'app-root',
+  imports: [
+    NavComponent,
+    HeroComponent,
+    AboutComponent,
+    SkillsComponent,
+    ExperienceComponent,
+    ProjectsComponent,
+    CertificationsComponent,
+    HowItWorksComponent,
+    AiChatComponent,
+    ThemePickerComponent,
+    AdminPanelComponent,
+    ScrollRevealDirective,
+  ],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+})
+export class App {
+  private readonly _theme = inject(ThemeService);
+  readonly store = inject(ProfileStore);
+
+  constructor() {
+    this.store.load();
+  }
+}

@@ -1,0 +1,151 @@
+/* ── Variables — Tema oscuro (default) ───────────────────────────────────── */
+:root,
+html.theme-dark {
+  --color-bg: #0a0a10;
+  --color-surface: #111118;
+  --color-surface-2: #1a1a24;
+  --color-border: #1e1e2e;
+  --color-accent: #7c3aed;
+  --color-secondary: #3b82f6;
+  --color-text-primary: #f1f1f1;
+  --color-text-secondary: #a0a0b8;
+  --color-text-muted: #5a5a72;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --nav-height: 72px;
+}
+
+/* ── Variables — Tema claro (pastel) ──────────────────────────────────────── */
+html.theme-light {
+  --color-bg: #f0f0fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #e8e8f4;
+  --color-border: #d0d0e8;
+  --color-accent: #7c3aed;
+  --color-secondary: #3b82f6;
+  --color-text-primary: #18182e;
+  --color-text-secondary: #48486a;
+  --color-text-muted: #8888aa;
+}
+
+/* ── Reset ────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+/* ── Utilidades globales ──────────────────────────────────────────────────── */
+.section {
+  padding: 6rem 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  text-decoration: none;
+
+  &--primary {
+    background: var(--color-accent);
+    color: #fff;
+    &:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+  }
+
+  &--outline {
+    background: transparent;
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    &:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}
+
+/* ── Fuentes (Google Fonts vía @import) ───────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+app-theme-picker,
+app-admin-panel {
+  margin-right: 25px !important;
+}
+
+/* ── Scroll reveal ────────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(64px);
+  transition:
+    opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &--visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  &--hidden {
+    opacity: 0;
+    transform: translateY(64px);
+  }
+}

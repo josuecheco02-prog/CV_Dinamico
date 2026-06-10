@@ -1,0 +1,50 @@
+<section id="certifications" class="certs section">
+  <div class="container">
+    <app-section-title
+      tag="// 05"
+      title="Logros y Certificaciones"
+      subtitle="Reconocimientos y aprendizaje continuo"
+    />
+
+    @if (store.profile(); as p) {
+      <div class="certs__layout">
+        <div class="certs__col">
+          <h3 class="certs__col-heading">Certificaciones</h3>
+          @for (cert of p.certifications; track cert.id) {
+            <div class="certs__card">
+              <div class="certs__card-icon">🎓</div>
+              <div class="certs__card-info">
+                <div class="certs__card-name">{{ cert.name }}</div>
+                <div class="certs__card-issuer">{{ cert.issuer }}</div>
+                <div class="certs__card-date">{{ cert.date }}</div>
+              </div>
+              @if (cert.credentialUrl) {
+                <a
+                  [href]="cert.credentialUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="certs__card-link"
+                  >Verificar ↗</a
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <div class="certs__col">
+          <h3 class="certs__col-heading">Logros</h3>
+          @for (ach of p.achievements; track ach.id) {
+            <div class="certs__achievement">
+              <span class="certs__achievement-icon">{{ typeIcon(ach.type) }}</span>
+              <div>
+                <div class="certs__achievement-title">{{ ach.title }}</div>
+                <div class="certs__achievement-date">{{ ach.date }}</div>
+                <p class="certs__achievement-desc">{{ ach.description }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,499 @@
+{
+  "personal": {
+    "name": "Reynaldo Josué Pacheco Chávez",
+    "role": "Ingeniero en Desarrollo y Gestión de Software",
+    "tagline": "Proactivo, organizado y apasionado por aprender. Construyo soluciones modernas migrando sistemas legacy hacia arquitecturas limpias y escalables.",
+    "location": "Toluca, Estado de México, México",
+    "email": "josue_checo02@hotmail.com",
+    "phone": "5526636911",
+    "avatar": "http://localhost:3000/uploads/avatar.jpg?t=1774390733963",
+    "socials": {
+      "github": "",
+      "linkedin": "https://www.linkedin.com/in/reynaldo-josué-pacheco-chávez-154249235?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      "portfolio": ""
+    }
+  },
+  "bio": {
+    "summary": "Soy una persona proactiva, excelente compañero de equipo, organizado y responsable. Disfruto mucho aprender cosas nuevas por lo que mi objetivo es un puesto desafiante y dinámico donde poder compartir mi experiencia y a su vez sumar nuevos conocimientos.",
+    "highlights": [
+      "Experiencia liderando reingeniería de sistemas legacy a arquitecturas modernas con Angular y Laravel",
+      "Desarrollo FullStack en entornos de manufactura automotriz (Robert Bosch)",
+      "Manejo de metodologías ágiles: SCRUM, SCRUMBAN y Kanban con Jira",
+      "Pruebas unitarias con Karma y Jasmine para garantizar calidad de código",
+      "Inglés intermedio — comunicación técnica en equipos multidisciplinarios"
+    ]
+  },
+  "academic": [
+    {
+      "id": "ac-1",
+      "degree": "Ingeniería en Desarrollo y Gestión de Software",
+      "institution": "Universidad Tecnológica del Valle de Toluca",
+      "period": {
+        "start": "2022",
+        "end": "2024"
+      },
+      "description": "Formación orientada al diseño, desarrollo y gestión de proyectos de software con enfoque en arquitecturas modernas, patrones de diseño y ciclo de vida del software."
+    },
+    {
+      "id": "ac-2",
+      "degree": "T.S.U. en Tecnologías de la Información — Área Desarrollo de Software Multiplataforma",
+      "institution": "Universidad Tecnológica del Valle de Toluca",
+      "period": {
+        "start": "2020",
+        "end": "2022"
+      },
+      "description": "Especialización en desarrollo de software multiplataforma, bases de datos, redes y programación orientada a objetos."
+    },
+    {
+      "id": "ac-3",
+      "degree": "Técnico en Informática",
+      "institution": "CBT NO. 5 C.P. Alberto Mena Flores",
+      "period": {
+        "start": "2017",
+        "end": "2020"
+      },
+      "description": "Formación general con énfasis en informática, programación básica, matemáticas y ciencias."
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-1",
+      "name": "Angular",
+      "category": "frontend",
+      "level": "advanced",
+      "icon": "angular"
+    },
+    {
+      "id": "sk-2",
+      "name": ".NET Core",
+      "category": "backend",
+      "level": "advanced",
+      "icon": "dotnet"
+    },
+    {
+      "id": "sk-3",
+      "name": "Laravel",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "laravel"
+    },
+    {
+      "id": "sk-4",
+      "name": "React Native",
+      "category": "frontend",
+      "level": "intermediate",
+      "icon": "react"
+    },
+    {
+      "id": "sk-5",
+      "name": "ReactJS & VueJS",
+      "category": "frontend",
+      "level": "basic",
+      "icon": "react"
+    },
+    {
+      "id": "sk-6",
+      "name": "Karma & Jasmine",
+      "category": "frontend",
+      "level": "intermediate",
+      "icon": "jasmine"
+    },
+    {
+      "id": "sk-7",
+      "name": "UI/UX",
+      "category": "frontend",
+      "level": "intermediate",
+      "icon": "figma"
+    },
+    {
+      "id": "sk-8",
+      "name": "SQL Server",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "microsoftsqlserver"
+    },
+    {
+      "id": "sk-9",
+      "name": "Oracle",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "oracle"
+    },
+    {
+      "id": "sk-10",
+      "name": "MySQL",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "mysql"
+    },
+    {
+      "id": "sk-11",
+      "name": "Elastic Search",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "elasticsearch"
+    },
+    {
+      "id": "sk-12",
+      "name": "API REST",
+      "category": "backend",
+      "level": "advanced",
+      "icon": "api"
+    },
+    {
+      "id": "sk-13",
+      "name": "Git",
+      "category": "devops",
+      "level": "intermediate",
+      "icon": "git"
+    },
+    {
+      "id": "sk-14",
+      "name": "GitLab / CI-CD",
+      "category": "devops",
+      "level": "intermediate",
+      "icon": "gitlab"
+    },
+    {
+      "id": "sk-15",
+      "name": "Power BI",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "powerbi"
+    },
+    {
+      "id": "sk-16",
+      "name": "Arduino",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "arduino"
+    },
+    {
+      "id": "sk-17",
+      "name": "Switching & Routing",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "cisco"
+    },
+    {
+      "id": "sk-18",
+      "name": "Adm. Servidor MS",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "windows"
+    },
+    {
+      "id": "sk-19",
+      "name": "SCRUM / SCRUMBAN / Kanban",
+      "category": "soft",
+      "level": "advanced",
+      "icon": "jira"
+    },
+    {
+      "id": "sk-20",
+      "name": "Liderazgo",
+      "category": "soft",
+      "level": "advanced",
+      "icon": "people"
+    },
+    {
+      "id": "sk-21",
+      "name": "Resolución de problemas",
+      "category": "soft",
+      "level": "advanced",
+      "icon": "lightbulb"
+    },
+    {
+      "id": "sk-22",
+      "name": "Trabajo en equipo",
+      "category": "soft",
+      "level": "advanced",
+      "icon": "team"
+    }
+  ],
+  "experience": [
+    {
+      "id": "ex-0",
+      "company": "Grupo Salinas - Banco Azteca",
+      "role": "Desarrollador Frontend",
+      "period": {
+        "start": "2025-10",
+        "end": null
+      },
+      "current": true,
+      "description": "Desarrollo frontend de aplicaciones internas para el área de banca utilizando Angular, con enfoque en experiencia de usuario y rendimiento.",
+      "technologies": [
+        "Angular",
+        "GitLab",
+        "Jira",
+        "Figma",
+        "Karma",
+        "Jasmine",
+        "IA",
+        "Playwright"
+      ],
+      "achievements": [
+        "Desarrollo de nuevas funcionalidades para la plataforma de banca digital",
+        "Optimización del rendimiento y experiencia de usuario en aplicaciones internas",
+        "Colaboración con equipos multidisciplinarios para integrar soluciones de IA",
+        "Implementación de pruebas end-to-end con Playwright"
+      ]
+    },
+    {
+      "id": "ex-1",
+      "company": "XEIPN Canal Once",
+      "role": "Responsable de Proyectos Angular",
+      "period": {
+        "start": "2024-08",
+        "end": "2025-10"
+      },
+      "current": false,
+      "description": "Lider en  el desarrollo de reingeniería de los sistemas internos, migrando aplicaciones heredadas basadas en ASP con frames y PHP puro hacia una arquitectura modular moderna utilizando Angular (frontend) y Laravel (backend).",
+      "technologies": [
+        "Angular",
+        "Laravel",
+        "GitLab",
+        "Jira",
+        "Figma",
+        "Karma",
+        "Jasmine"
+      ],
+      "achievements": [
+        "Migración de aplicaciones legacy ASP/PHP a arquitectura modular Angular + Laravel",
+        "Implementación de metodologías ágiles Scrumban con gestión de tareas en Jira",
+        "Coordinación de control de versiones e integración continua con GitLab",
+        "Diseño de interfaces de usuario con base en prototipos de Figma",
+        "Dirección y asignación de actividades del equipo de desarrollo",
+        "Desarrollo y mantenimiento de pruebas unitarias con Karma y Jasmine"
+      ]
+    },
+    {
+      "id": "ex-2",
+      "company": "Robert Bosch Sistemas Automotrices S.A. de C.V.",
+      "role": "Desarrollador FullStack Dual",
+      "period": {
+        "start": "2022-01",
+        "end": "2024-07"
+      },
+      "current": false,
+      "description": "Desarrollo de múltiples aplicaciones internas para el área de manufactura y recursos humanos dentro del entorno industrial automotriz de Robert Bosch, utilizando Angular, .NET Core y SQL Server.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server",
+        "Power BI",
+        "TypeScript"
+      ],
+      "achievements": [
+        "CATSystem Tesla Code Confirmation: control de piezas en línea de manufactura mediante validación por número de parte",
+        "Quarentaine: gestión de materiales en cuarentena con vistas en tabla, layout visual e indicadores KPI",
+        "Job Description: seguimiento de descripciones de puesto con flujos de actualización y aprobación",
+        "Semillero de Talento: evaluación y seguimiento del desempeño de becarios para facilitar su contratación",
+        "App Service Canteen: gestión de servicios de comedor empresarial (préstamo de salas, pedidos especiales)",
+        "Associates Offboard: encuestas de salida y generación de estadísticas para Recursos Humanos"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "pr-1",
+      "name": "CV Interactivo con IA",
+      "description": "Este mismo portafolio. App full stack Angular + Express con IA simulada que responde preguntas sobre el perfil profesional en tiempo real.",
+      "technologies": [
+        "Angular",
+        "Express.js",
+        "Node.js",
+        "TypeScript",
+        "SCSS"
+      ],
+      "category": "web",
+      "status": "active",
+      "featured": true,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    },
+    {
+      "id": "pr-2",
+      "name": "CATSystem — Tesla Code Confirmation",
+      "description": "Sistema de control de piezas producidas en línea de manufactura. Valida cada pieza por número de parte garantizando trazabilidad en el proceso productivo de Robert Bosch.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server",
+        "TypeScript"
+      ],
+      "category": "web",
+      "status": "completed",
+      "featured": true,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    },
+    {
+      "id": "pr-3",
+      "name": "Quarentaine — Gestión de Materiales",
+      "description": "Aplicación para la gestión de materiales en cuarentena por calidad. Incluye vista en tabla, layout visual tipo plano de planta e indicadores KPI para seguimiento en tiempo real.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server",
+        "Power BI"
+      ],
+      "category": "web",
+      "status": "completed",
+      "featured": true,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    },
+    {
+      "id": "pr-4",
+      "name": "App Service Canteen",
+      "description": "Módulo para gestionar los servicios del comedor empresarial: préstamo de salas, pedidos especiales y administración de solicitudes del personal.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server"
+      ],
+      "category": "web",
+      "status": "completed",
+      "featured": true,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    },
+    {
+      "id": "pr-5",
+      "name": "Associates Offboard",
+      "description": "Herramienta para realizar encuestas de salida a empleados y generar estadísticas analíticas para el área de Recursos Humanos de Robert Bosch.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server",
+        "Power BI"
+      ],
+      "category": "web",
+      "status": "completed",
+      "featured": false,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    },
+    {
+      "id": "pr-6",
+      "name": "Semillero de Talento",
+      "description": "Sistema de evaluación y seguimiento del desempeño de becarios para facilitar el proceso de contratación formal dentro de la empresa.",
+      "technologies": [
+        "Angular",
+        ".NET Core",
+        "SQL Server"
+      ],
+      "category": "web",
+      "status": "completed",
+      "featured": false,
+      "links": {
+        "repo": "",
+        "demo": ""
+      }
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert-1",
+      "name": "Inglés Intermedio",
+      "issuer": "Comunicación técnica en equipos multidisciplinarios",
+      "date": "2024",
+      "credentialUrl": "",
+      "badge": "english"
+    },
+    {
+      "id": "cert-2",
+      "name": "CISCO CCNA",
+      "issuer": "Cisco Systems — Switching, Routing y Administración de Redes",
+      "date": "2023",
+      "credentialUrl": "",
+      "badge": "cisco"
+    },
+    {
+      "id": "cert-3",
+      "name": "Mendix Rapid Application Development",
+      "issuer": "Mendix — Desarrollo rápido de aplicaciones low-code",
+      "date": "2024",
+      "credentialUrl": "",
+      "badge": "mendix"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach-1",
+      "title": "Liderazgo de reingeniería — XEIPN Canal Once",
+      "description": "Responsable técnico de la migración completa de sistemas internos heredados (ASP/PHP) a una arquitectura modular moderna con Angular y Laravel.",
+      "date": "2024-08",
+      "type": "recognition"
+    },
+    {
+      "id": "ach-2",
+      "title": "Desarrollo dual en entorno automotriz — Robert Bosch",
+      "description": "Participación en el programa dual de la UTVT, desarrollando 6 aplicaciones internas en producción para manufactura y Recursos Humanos durante 2 años.",
+      "date": "2024-07",
+      "type": "recognition"
+    },
+    {
+      "id": "ach-3",
+      "title": "Titulación — Ingeniería en Desarrollo y Gestión de Software",
+      "description": "Egresado con honores de la carrera de Ingeniería en Desarrollo y Gestión de Software de la Universidad Tecnológica del Valle de Toluca.",
+      "date": "2024",
+      "type": "award"
+    }
+  ],
+  "sections": [
+    {
+      "id": "hero",
+      "label": "Inicio",
+      "visible": true,
+      "order": 0
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "visible": true,
+      "order": 1
+    },
+    {
+      "id": "experience",
+      "label": "Experiencia",
+      "visible": true,
+      "order": 2
+    },
+    {
+      "id": "projects",
+      "label": "Proyectos",
+      "visible": true,
+      "order": 3
+    },
+    {
+      "id": "certifications",
+      "label": "Certificaciones",
+      "visible": true,
+      "order": 4
+    },
+    {
+      "id": "about",
+      "label": "Sobre mí",
+      "visible": false,
+      "order": 5
+    },
+    {
+      "id": "how-it-works",
+      "label": "Cómo funciona",
+      "visible": true,
+      "order": 6
+    }
+  ]
+}

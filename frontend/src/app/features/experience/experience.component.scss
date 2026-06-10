@@ -1,0 +1,145 @@
+.experience {
+  &__timeline {
+    position: relative;
+    padding-left: 2.5rem;
+    max-width: 750px;
+    margin: 0 auto;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 9px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--color-border);
+    }
+  }
+
+  &__item {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  &__line-dot {
+    position: absolute;
+    left: -2.12rem;
+    top: 1.5rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-border);
+    border: 2px solid var(--color-bg);
+    z-index: 1;
+
+    &--current {
+      background: var(--color-accent);
+      box-shadow: 0 0 10px var(--color-accent);
+    }
+  }
+
+  &__card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--color-accent) 50%, transparent);
+    }
+    &--expanded {
+      border-color: var(--color-accent);
+    }
+  }
+
+  &__card-header {
+    margin-bottom: 0.25rem;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__period {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-accent);
+  }
+
+  &__role {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0 0 0.2rem;
+  }
+
+  &__company {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  &__detail {
+    margin-top: 1rem;
+  }
+
+  &__desc {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+
+  &__techs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  &__tech {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.6rem;
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+    color: var(--color-accent);
+    border-radius: 4px;
+  }
+
+  &__achievements {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    li {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      padding-left: 1.2rem;
+      position: relative;
+
+      &::before {
+        content: '▹';
+        position: absolute;
+        left: 0;
+        color: var(--color-accent);
+      }
+    }
+  }
+
+  &__toggle-hint {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    color: var(--color-text-muted);
+  }
+}

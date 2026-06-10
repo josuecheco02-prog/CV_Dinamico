@@ -1,0 +1,93 @@
+<!-- Botón editar CV (solo visible en modo admin) -->
+@if (auth.isAdmin()) {
+  <button class="admin-edit-btn" (click)="openEdit()" title="Editar perfil">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      width="16"
+      height="16"
+    >
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+    Editar CV
+  </button>
+}
+
+<!-- Botón flotante -->
+<button
+  class="admin-btn"
+  [class.admin-btn--active]="auth.isAdmin()"
+  (click)="auth.isAdmin() ? logout() : openModal()"
+  [title]="auth.isAdmin() ? 'Cerrar sesión admin' : 'Acceso admin'"
+>
+  @if (auth.isAdmin()) {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      width="18"
+      height="18"
+    >
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  } @else {
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      width="18"
+      height="18"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  }
+</button>
+
+<!-- Modal de login -->
+@if (showModal()) {
+  <div class="admin-overlay" (click)="closeModal()">
+    <div class="admin-modal" (click)="$event.stopPropagation()">
+      <h3 class="admin-modal__title">Acceso administrador</h3>
+      <p class="admin-modal__sub">Ingresa la contraseña para habilitar la edición.</p>
+
+      <div class="admin-modal__field">
+        <label class="admin-modal__label">Contraseña</label>
+        <input
+          class="admin-modal__input"
+          type="password"
+          placeholder="••••••••"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          (keydown.enter)="submit()"
+          autocomplete="off"
+        />
+      </div>
+
+      @if (error()) {
+        <p class="admin-modal__error">{{ error() }}</p>
+      }
+
+      <div class="admin-modal__actions">
+        <button class="btn btn--outline" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn--primary" (click)="submit()" [disabled]="loading() || !password()">
+          @if (loading()) {
+            Verificando…
+          } @else {
+            Ingresar
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Drawer de edición -->
+<app-edit-profile />

@@ -1,0 +1,291 @@
+const profile = require("../data/profile.json");
+
+/**
+ * IA Simulada — Motor de respuestas contextuales basado en el perfil.
+ * Arquitectura preparada para reemplazar el motor por OpenAI / Gemini
+ * agregando la llamada a la API en `resolveWithAI()` y desactivando `resolveLocally()`.
+ */
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+const normalize = (text) =>
+  text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+
+const topSkills = (n = 5) =>
+  profile.skills
+    .filter((s) => ["expert", "advanced"].includes(s.level))
+    .slice(0, n)
+    .map((s) => s.name)
+    .join(", ");
+
+const currentJob = () =>
+  profile.experience.find((e) => e.current) || profile.experience[0];
+
+const featuredProjects = () =>
+  profile.projects
+    .filter((p) => p.featured)
+    .map((p) => `**${p.name}**: ${p.description}`)
+    .join("\n");
+
+// ── Intent detection ─────────────────────────────────────────────────────────
+
+const intents = [
+  {
+    keywords: ["hola", "hi", "hey", "buenas", "saludos"],
+    response: () =>
+      `¡Hola! Soy el asistente de **${profile.personal.name}**. Puedes preguntarme sobre sus habilidades, experiencia laboral, proyectos o formación académica. ¿En qué te puedo ayudar?`,
+  },
+  {
+    keywords: [
+      "skill",
+      "tecnolog",
+      "sabe",
+      "conoce",
+      "domina",
+      "stack",
+      "herramienta",
+    ],
+    response: () =>
+      `**${profile.personal.name}** domina principalmente: ${topSkills(6)}.\n\nSu stack principal es Angular + TypeScript en frontend y Node.js / NestJS en backend. También tiene experiencia con Docker, PostgreSQL y MongoDB.`,
+  },
+  {
+    keywords: [
+      "experiencia",
+      "trabajo",
+      "empresa",
+      "laboral",
+      "trabaja",
+      "empleo",
+    ],
+    response: () => {
+      const job = currentJob();
+      return `Actualmente trabaja como **${job.role}** en **${job.company}**.\n\nTiene ${profile.experience.length} posiciones en su historial, con más de 5 años de experiencia profesional en desarrollo web.`;
+    },
+  },
+  {
+    keywords: [
+      "proyecto",
+      "project",
+      "portafolio",
+      "construy",
+      "hizo",
+      "desarrolló",
+    ],
+    response: () =>
+      `Proyectos destacados:\n\n${featuredProjects()}\n\nPuedes ver más en la sección de proyectos.`,
+  },
+  {
+    keywords: [
+      "estudio",
+      "carrera",
+      "universidad",
+      "formaci",
+      "academ",
+      "titulo",
+      "titulacion",
+    ],
+    response: () => {
+      const edu = profile.academic[0];
+      return `Estudió **${edu.degree}** en el ${edu.institution} (${edu.period.start}–${edu.period.end}). ${edu.description}`;
+    },
+  },
+  {
+    keywords: ["certif", "certificacion", "aws", "scrum", "mongodb"],
+    response: () => {
+      const certs = profile.certifications
+        .map((c) => `• **${c.name}** — ${c.issuer} (${c.date})`)
+        .join("\n");
+      return `Certificaciones obtenidas:\n\n${certs}`;
+    },
+  },
+  {
+    keywords: [
+      "logro",
+      "premio",
+      "award",
+      "reconocimiento",
+      "hackathon",
+      "charla",
+      "publicacion",
+    ],
+    response: () => {
+      const items = profile.achievements
+        .map((a) => `• **${a.title}** (${a.date})\n  ${a.description}`)
+        .join("\n");
+      return `Logros y reconocimientos:\n\n${items}`;
+    },
+  },
+  {
+    keywords: [
+      "contacto",
+      "email",
+      "correo",
+      "llamar",
+      "whatsapp",
+      "linkedin",
+      "github",
+    ],
+    response: () =>
+      `Puedes contactar a **${profile.personal.name}** por:\n• Email: ${profile.personal.email}\n• LinkedIn: ${profile.personal.socials.linkedin}\n• GitHub: ${profile.personal.socials.github}`,
+  },
+  {
+    keywords: [
+      "quien",
+      "quien es",
+      "sobre mi",
+      "sobre ti",
+      "sobre reynaldo",
+      "acerca de",
+      "presentate",
+      "nombre",
+    ],
+    response: () =>
+      `Soy el asistente de **${profile.personal.name}**, ${profile.personal.role} ubicado en ${profile.personal.location}.\n\n${profile.bio.summary}`,
+  },
+  {
+    keywords: ["angular", "frontend", "react", "vue"],
+    response: () =>
+      `**${profile.personal.name}** es experto en **Angular** (su stack principal). Tiene nivel avanzado en TypeScript y maneja standalone components con signals. Ha liderado migraciones de aplicaciones legacy ASP/PHP a Angular moderno en Canal Once.`,
+  },
+  {
+    keywords: ["node", "backend", "api", "servidor", "express", "nest"],
+    response: () =>
+      `En backend trabaja con **Node.js**, **Express** y **.NET Core**. Ha construido APIs REST, sistemas de manufactura y reportes KPI con SQL Server, Oracle y MySQL.`,
+  },
+  // ── Intents: Cómo funciona la página ─────────────────────────────────────
+  {
+    keywords: [
+      "ia simulada",
+      "como funciona la ia",
+      "como funciona el chat",
+      "como funciona el asistente",
+      "inteligencia artificial",
+      "chatbot",
+      "openai",
+      "gemini",
+      "motor de intents",
+    ],
+    response: () =>
+      `El asistente que estás usando es una **IA simulada** que corre en el backend de Express.\n\nFunciona con un motor de detección de intención basado en palabras clave (keywords). Para cada consulta normaliza el texto, busca coincidencias en un catálogo de intents y responde con información real del perfil en JSON.\n\nLa arquitectura está preparada para reemplazar este motor por **OpenAI** o **Gemini** sin cambiar los componentes del frontend.`,
+  },
+  {
+    keywords: [
+      "como esta hecha la pagina",
+      "como fue construida",
+      "arquitectura de la pagina",
+      "tecnologia de la pagina",
+      "tech stack de la pagina",
+      "como funciona la pagina",
+      "como esta construida",
+      "arquitectura",
+    ],
+    response: () =>
+      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — standalone components + signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos (simula base de datos)\n• **IA simulada** — motor de intents por keywords en el backend\n• **localtunnel** — para exposición pública desde localhost\n\nPuedes verlo en detalle en la sección **"Cómo funciona"** de la página.`,
+  },
+  {
+    keywords: [
+      "flujo",
+      "dato",
+      "json",
+      "como viaja",
+      "request",
+      "respuesta",
+      "endpoint",
+    ],
+    response: () =>
+      `El flujo de datos funciona así:\n\n1. **profile.json** → Express lee y expone los datos\n2. **GET /api/profile** → Angular hace una sola llamada al iniciar\n3. **signal<Profile>** → el perfil se guarda en el store central\n4. **computed()** → los filtros (skills, proyectos) derivan del signal sin re-fetch\n5. **GET /api/ai/ask?query=...** → el chat envía consultas al backend en tiempo real\n\nTodo el filtrado y ordenamiento ocurre en el cliente.`,
+  },
+  {
+    keywords: ["signal", "signals", "estado", "store", "rxjs", "reactivo"],
+    response: () =>
+      `El estado de la app se gestiona con **Signals de Angular 20** (sin RxJS ni NgRx).\n\n• \`ProfileStore\` — servicio central con \`signal<Profile>\`\n• \`computed()\` — deriva skills y proyectos filtrados sin mutar el estado\n• Los componentes solo leen señales, nunca las modifican directamente\n• Filtros de categoría cambian signals locales; la UI reacciona automáticamente.`,
+  },
+  {
+    keywords: [
+      "tema",
+      "theme",
+      "color",
+      "modo oscuro",
+      "modo claro",
+      "dark",
+      "light",
+      "paleta",
+    ],
+    response: () =>
+      `La página tiene un **sistema de temas dinámico**:\n\n• **Dark mode** — paleta oscura por defecto (#0a0a10)\n• **Light mode** — tonos pastel suaves (#f0f0fa)\n• **Color primario y secundario** editables con presets o color libre\n• El tema se persiste en \`localStorage\` y se restaura al recargar\n• Puedes abrirlo con el ícono ⚙️ flotante en la esquina inferior derecha.`,
+  },
+  {
+    keywords: [
+      "localtunnel",
+      "tunnel",
+      "url publica",
+      "exponer",
+      "compartir",
+      "acceso externo",
+    ],
+    response: () =>
+      `Para exponer la app públicamente desde localhost se usa **localtunnel**.\n\nSolo ejecuta:\n\`npm run tunnel\`\n\nEsto genera dos URLs públicas temporales:\n• API → https://cv-api.loca.lt\n• App → https://cv-portfolio.loca.lt\n\nNo requiere cuenta ni configuración adicional.`,
+  },
+  {
+    keywords: [
+      "seccion",
+      "pagina",
+      "navegacion",
+      "que tiene",
+      "que muestra",
+      "contenido",
+    ],
+    response: () =>
+      `La página tiene **7 secciones principales**:\n\n1. 🦸 **Hero** — presentación, avatar y redes\n2. 👤 **Sobre mí** — bio y formación académica\n3. 💡 **Skills** — tecnologías con filtro por categoría\n4. 💼 **Experiencia** — timeline laboral expandible\n5. 🚀 **Proyectos** — cards con filtros por tipo\n6. 🏆 **Logros y Certificaciones**\n7. ⚙️ **Cómo funciona** — arquitectura técnica de la página\n\nMás el **chat IA** y el **selector de tema** como elementos flotantes.`,
+  },
+];
+
+// ── Resolvers ─────────────────────────────────────────────────────────────────
+
+const resolveLocally = (query) => {
+  const q = normalize(query);
+  const match = intents.find((intent) =>
+    intent.keywords.some((kw) => q.includes(normalize(kw))),
+  );
+  if (match)
+    return { answer: match.response(), source: "local-ai", confidence: 0.9 };
+  return {
+    answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos, formación\n• Cómo funciona esta página, arquitectura, tecnologías\n• La IA simulada, signals, flujo de datos\n• Temas visuales, localtunnel, secciones de la página`,
+    source: "local-ai",
+    confidence: 0.2,
+  };
+};
+
+// Stub para futura integración real con OpenAI / Gemini
+// const resolveWithAI = async (query) => { ... };
+
+// ── Controller ────────────────────────────────────────────────────────────────
+
+const askAI = (req, res) => {
+  const { query } = req.query;
+
+  if (!query || typeof query !== "string" || query.trim().length === 0) {
+    return res
+      .status(400)
+      .json({ error: 'El parámetro "query" es requerido.' });
+  }
+
+  if (query.length > 300) {
+    return res
+      .status(400)
+      .json({ error: "La consulta no puede superar 300 caracteres." });
+  }
+
+  const result = resolveLocally(query.trim());
+  res.json({
+    query: query.trim(),
+    ...result,
+    timestamp: new Date().toISOString(),
+    mode: "simulated", // Cambiar a "openai" cuando se integre la API real
+  });
+};
+
+module.exports = { askAI };

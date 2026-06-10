@@ -1,0 +1,57 @@
+<section id="experience" class="experience section">
+  <div class="container">
+    <app-section-title tag="// 03" title="Experiencia" subtitle="Historial profesional" />
+
+    <div class="experience__timeline">
+      @for (job of store.experience(); track job.id) {
+        <div class="experience__item">
+          <div
+            class="experience__line-dot"
+            [class.experience__line-dot--current]="job.current"
+          ></div>
+
+          <div
+            class="experience__card"
+            [class.experience__card--expanded]="expandedId() === job.id"
+            (click)="toggle(job.id)"
+          >
+            <div class="experience__card-header">
+              <div class="experience__meta">
+                <span class="experience__period">{{
+                  formatPeriod(job.period.start, job.period.end)
+                }}</span>
+                @if (job.current) {
+                  <app-badge text="Actual" variant="success" />
+                }
+              </div>
+              <h3 class="experience__role">{{ job.role }}</h3>
+              <p class="experience__company">{{ job.company }}</p>
+            </div>
+
+            @if (expandedId() === job.id) {
+              <div class="experience__detail">
+                <p class="experience__desc">{{ job.description }}</p>
+
+                <div class="experience__techs">
+                  @for (tech of job.technologies; track tech) {
+                    <span class="experience__tech">{{ tech }}</span>
+                  }
+                </div>
+
+                <ul class="experience__achievements">
+                  @for (a of job.achievements; track a) {
+                    <li>{{ a }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <span class="experience__toggle-hint">
+              {{ expandedId() === job.id ? '▲ Ocultar' : '▼ Ver detalle' }}
+            </span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

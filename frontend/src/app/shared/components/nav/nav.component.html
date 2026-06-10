@@ -1,0 +1,35 @@
+<nav class="nav">
+  <div class="nav__logo" (click)="scrollTo('hero')">
+    <span class="nav__logo-bracket">&lt;</span>RJPC
+    <span class="nav__logo-bracket">/&gt;</span>
+  </div>
+
+  <ul class="nav__links">
+    @for (item of items(); track item.fragment) {
+      <li>
+        <button class="nav__link" (click)="scrollTo(item.fragment)">
+          {{ item.label }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <button
+    class="nav__burger"
+    [class.nav__burger--open]="menuOpen()"
+    (click)="menuOpen.set(!menuOpen())"
+    aria-label="Menú"
+  >
+    <span></span><span></span><span></span>
+  </button>
+
+  @if (menuOpen()) {
+    <div class="nav__mobile-menu">
+      @for (item of items(); track item.fragment) {
+        <button class="nav__mobile-link" (click)="scrollTo(item.fragment)">
+          {{ item.label }}
+        </button>
+      }
+    </div>
+  }
+</nav>

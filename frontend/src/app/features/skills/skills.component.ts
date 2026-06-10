@@ -1,0 +1,63 @@
+import { Component, inject } from '@angular/core';
+import { SkillCategory, SkillLevel } from '../../core/models/profile.model';
+import { ProfileStore } from '../../core/services/profile.store';
+import { BadgeComponent } from '../../shared/components/badge/badge.component';
+import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
+import { TagChipComponent } from '../../shared/components/tag-chip/tag-chip.component';
+
+const LEVEL_ORDER: Record<SkillLevel, number> = {
+  expert: 4,
+  advanced: 3,
+  intermediate: 2,
+  basic: 1,
+};
+const LEVEL_LABEL: Record<SkillLevel, string> = {
+  expert: 'Experto',
+  advanced: 'Avanzado',
+  intermediate: 'Intermedio',
+  basic: 'Básico',
+};
+const LEVEL_VARIANT = {
+  expert: 'accent',
+  advanced: 'success',
+  intermediate: 'warning',
+  basic: 'muted',
+} as const;
+
+interface CategoryOption {
+  value: SkillCategory | 'all';
+  label: string;
+}
+
+@Component({
+  selector: 'app-skills',
+  imports: [SectionTitleComponent, TagChipComponent, BadgeComponent],
+  templateUrl: './skills.component.html',
+  styleUrl: './skills.component.scss',
+})
+export class SkillsComponent {
+  readonly store = inject(ProfileStore);
+
+  readonly categories: CategoryOption[] = [
+    { value: 'all', label: 'Todas' },
+    { value: 'frontend', label: 'Frontend' },
+    { value: 'backend', label: 'Backend' },
+    { value: 'devops', label: 'DevOps' },
+    { value: 'tools', label: 'Herramientas' },
+    { value: 'soft', label: 'Soft Skills' },
+  ];
+
+  levelLabel(level: SkillLevel): string {
+    return LEVEL_LABEL[level];
+  }
+  levelVariant(level: SkillLevel) {
+    return LEVEL_VARIANT[level];
+  }
+  levelDots(level: SkillLevel): number[] {
+    return Array.from({ length: 4 }, (_, i) => (i < LEVEL_ORDER[level] ? 1 : 0));
+  }
+
+  selectCategory(value: string): void {
+    this.store.setSkillCategory(value as SkillCategory | 'all');
+  }
+}

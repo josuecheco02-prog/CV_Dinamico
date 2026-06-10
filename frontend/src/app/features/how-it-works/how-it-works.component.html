@@ -1,0 +1,88 @@
+<section id="how-it-works" class="how section">
+  <div class="container">
+    <app-section-title
+      tag="// 06"
+      title="Cómo funciona esta página"
+      subtitle="Arquitectura técnica y flujo de datos"
+    />
+
+    <!-- Stack -->
+    <div class="how__stack-grid">
+      @for (tech of stack; track tech.name) {
+        <div class="how__tech-card" [style.--tech-color]="tech.color">
+          <div class="how__tech-dot"></div>
+          <div class="how__tech-name">{{ tech.name }}</div>
+          <div class="how__tech-role">{{ tech.role }}</div>
+        </div>
+      }
+    </div>
+
+    <!-- Diagrama de flujo -->
+    <div class="how__divider">
+      <span>Flujo de datos</span>
+    </div>
+
+    <div class="how__flow">
+      @for (step of flow; track step.step) {
+        <div class="how__flow-item">
+          <div class="how__flow-number">{{ step.step }}</div>
+          <div class="how__flow-content">
+            <div class="how__flow-title">{{ step.title }}</div>
+            <p class="how__flow-desc">{{ step.desc }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Diagrama de arquitectura CSS -->
+    <div class="how__diagram">
+      <div class="how__arch-row">
+        <div class="how__arch-node how__arch-node--angular">
+          <div class="how__arch-node-dot"></div>
+          <div class="how__arch-node-tech">Angular 20</div>
+          <div class="how__arch-node-role">Signals · SPA</div>
+          <code class="how__arch-node-port">:4200</code>
+        </div>
+
+        <div class="how__arch-connector">
+          <span class="how__arch-connector-label">GET /api/*</span>
+          <div class="how__arch-connector-track">
+            <div class="how__arch-connector-line"></div>
+            <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
+          </div>
+          <span class="how__arch-connector-label">JSON response</span>
+        </div>
+
+        <div class="how__arch-node how__arch-node--express">
+          <div class="how__arch-node-dot"></div>
+          <div class="how__arch-node-tech">Express.js</div>
+          <div class="how__arch-node-role">REST API</div>
+          <code class="how__arch-node-port">:3000</code>
+        </div>
+
+        <div class="how__arch-connector how__arch-connector--simple">
+          <div class="how__arch-connector-track">
+            <div class="how__arch-connector-line"></div>
+          </div>
+        </div>
+
+        <div class="how__arch-node how__arch-node--data">
+          <div class="how__arch-node-dot"></div>
+          <div class="how__arch-node-tech">profile.json</div>
+          <div class="how__arch-node-role">Fuente de datos</div>
+        </div>
+      </div>
+
+      <div class="how__arch-sub">
+        <div class="how__arch-sub-node">
+          <div class="how__arch-sub-tech">localtunnel</div>
+          <div class="how__arch-sub-role">URL pública temporal</div>
+        </div>
+        <div class="how__arch-sub-node">
+          <div class="how__arch-sub-tech">Admin Panel</div>
+          <div class="how__arch-sub-role">PUT /profile · drag & drop</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

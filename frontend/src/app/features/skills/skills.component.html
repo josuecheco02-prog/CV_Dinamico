@@ -1,0 +1,40 @@
+<section id="skills" class="skills section">
+  <div class="container">
+    <app-section-title
+      tag="// 02"
+      title="Skills"
+      subtitle="Tecnologías y herramientas que uso en el día a día"
+    />
+
+    <div class="skills__filters">
+      @for (cat of categories; track cat.value) {
+        <app-tag-chip
+          [label]="cat.label"
+          [value]="cat.value"
+          [active]="store.activeSkillCategory() === cat.value"
+          (selected)="selectCategory($event)"
+        />
+      }
+    </div>
+
+    <div class="skills__grid">
+      @for (skill of store.skills(); track skill.id) {
+        <div class="skills__card">
+          <div class="skills__card-top">
+            <span class="skills__name">{{ skill.name }}</span>
+            <app-badge [text]="levelLabel(skill.level)" [variant]="levelVariant(skill.level)" />
+          </div>
+          <div class="skills__dots">
+            @for (dot of levelDots(skill.level); track $index) {
+              <span class="skills__dot" [class.skills__dot--filled]="dot === 1"></span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (store.skills().length === 0) {
+      <p class="skills__empty">No hay skills en esta categoría.</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,101 @@
+import { AfterViewChecked, Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ProfileStore } from '../core/services/profile.store';
+
+interface Message {
+  role: 'user' | 'ai';
+  text: string;
+  timestamp: Date;
+  loading?: boolean;
+}
+
+@Component({
+  selector: 'app-ai-chat',
+  imports: [FormsModule],
+  templateUrl: './ai-chat.component.html',
+  styleUrl: './ai-chat.component.scss',
+})
+export class AiChatComponent implements AfterViewChecked {
+  @ViewChild('messagesContainer') private messagesContainer!: ElementRef<HTMLDivElement>;
+
+  private readonly store = inject(ProfileStore);
+
+  readonly open = signal(false);
+  readonly messages = signal<Message[]>([
+    {
+      role: 'ai',
+      text: '¡Hola! Soy el asistente de este CV. Puedes preguntarme sobre habilidades, experiencia, proyectos o formación. ¿En qué te puedo ayudar?',
+      timestamp: new Date(),
+    },
+  ]);
+  readonly inputValue = signal('');
+  readonly sending = signal(false);
+
+  private shouldScroll = false;
+
+  ngAfterViewChecked(): void {
+    if (this.shouldScroll) {
+      this.scrollBottom();
+      this.shouldScroll = false;
+    }
+  }
+
+  toggleChat(): void {
+    this.open.update((v) => !v);
+  }
+
+  send(): void {
+    const query = this.inputValue().trim();
+    if (!query || this.sending()) return;
+
+    this.messages.update((msgs) => [
+      ...msgs,
+      { role: 'user', text: query, timestamp: new Date() },
+      { role: 'ai', text: '', timestamp: new Date(), loading: true },
+    ]);
+    this.inputValue.set('');
+    this.sending.set(true);
+    this.shouldScroll = true;
+
+    this.store.askAI(query).subscribe({
+      next: (res) => {
+        this.messages.update((msgs) => {
+          const copy = [...msgs];
+          const lastIdx = copy.length - 1;
+          copy[lastIdx] = { role: 'ai', text: res.answer, timestamp: new Date() };
+          return copy;
+        });
+        this.sending.set(false);
+        this.shouldScroll = true;
+      },
+      error: () => {
+        this.messages.update((msgs) => {
+          const copy = [...msgs];
+          const lastIdx = copy.length - 1;
+          copy[lastIdx] = {
+            role: 'ai',
+            text: 'No pude conectarme con el backend. Verifica que el servidor esté corriendo en el puerto 3000.',
+            timestamp: new Date(),
+          };
+          return copy;
+        });
+        this.sending.set(false);
+        this.shouldScroll = true;
+      },
+    });
+  }
+
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
+  private scrollBottom(): void {
+    if (this.messagesContainer) {
+      const el = this.messagesContainer.nativeElement;
+      el.scrollTop = el.scrollHeight;
+    }
+  }
+}

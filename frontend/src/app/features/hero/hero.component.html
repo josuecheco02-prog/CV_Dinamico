@@ -1,0 +1,118 @@
+<section id="hero" class="hero">
+  <div class="hero__bg-grid"></div>
+  <div class="hero__content">
+    @if (store.loading()) {
+      <div class="hero__skeleton"></div>
+    }
+
+    @if (store.profile(); as p) {
+      <div class="hero__inner">
+        <div class="hero__avatar-wrap">
+          <div class="hero__avatar-container">
+            <img [src]="p.personal.avatar" [alt]="p.personal.name" class="hero__avatar" />
+            @if (auth.isAdmin()) {
+              <label
+                class="hero__avatar-upload"
+                [class.hero__avatar-upload--loading]="uploading()"
+                title="Cambiar foto"
+              >
+                @if (uploading()) {
+                  <svg
+                    class="hero__upload-spinner"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    width="18"
+                    height="18"
+                  >
+                    <path
+                      d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+                    />
+                  </svg>
+                } @else {
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    width="18"
+                    height="18"
+                  >
+                    <path
+                      d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+                    />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                }
+                <input
+                  type="file"
+                  accept="image/*"
+                  class="hero__avatar-file-input"
+                  (change)="onFileSelected($event)"
+                  [disabled]="uploading()"
+                />
+              </label>
+            }
+          </div>
+          <span class="hero__status">● Disponible para proyectos</span>
+          @if (uploadError()) {
+            <span class="hero__upload-error">{{ uploadError() }}</span>
+          }
+        </div>
+
+        <div class="hero__text">
+          <p class="hero__greeting">Hola, soy</p>
+          <h1 class="hero__name">{{ p.personal.name }}</h1>
+          <h2 class="hero__role">{{ p.personal.role }}</h2>
+          <p class="hero__tagline">{{ p.personal.tagline }}</p>
+
+          <div class="hero__actions">
+            <button class="btn btn--primary" (click)="scrollTo('projects')">Ver proyectos</button>
+            <button class="btn btn--outline" (click)="scrollTo('about')">Sobre mí</button>
+          </div>
+
+          <div class="hero__socials">
+            <a
+              [href]="p.personal.socials.linkedin"
+              target="_blank"
+              rel="noopener"
+              class="hero__social-link"
+              aria-label="LinkedIn"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+                <path
+                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+                />
+              </svg>
+            </a>
+            <a [href]="'mailto:' + p.personal.email" class="hero__social-link" aria-label="Email">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="20"
+                height="20"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (store.error(); as err) {
+      <p class="hero__error">{{ err }}</p>
+    }
+  </div>
+
+  <div class="hero__scroll-hint" (click)="scrollTo('about')">
+    <span>Scroll</span>
+    <div class="hero__scroll-arrow"></div>
+  </div>
+</section>

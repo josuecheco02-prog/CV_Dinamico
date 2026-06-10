@@ -1,0 +1,542 @@
+@if (open() && draft(); as d) {
+  <div class="ep-overlay" (click)="close()">
+    <div class="ep-drawer" (click)="$event.stopPropagation()">
+      <!-- Header -->
+      <header class="ep-drawer__header">
+        <h2 class="ep-drawer__title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="18"
+            height="18"
+          >
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+          </svg>
+          Editar perfil
+        </h2>
+        <button class="ep-drawer__close" (click)="close()" title="Cerrar">✕</button>
+      </header>
+
+      <!-- Tabs -->
+      <nav class="ep-tabs">
+        @for (tab of tabs; track tab.id) {
+          <button
+            class="ep-tabs__btn"
+            [class.ep-tabs__btn--active]="activeTab() === tab.id"
+            (click)="activeTab.set(tab.id)"
+          >
+            {{ tab.label }}
+          </button>
+        }
+      </nav>
+
+      <!-- Body -->
+      <div class="ep-drawer__body">
+        <!-- ── PERSONAL ─────────────────────────────────────────────── -->
+        @if (activeTab() === 'personal') {
+          <div class="ep-section">
+            <div class="ep-grid-2">
+              <div class="ep-field">
+                <label class="ep-label">Nombre</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.name"
+                  (ngModelChange)="updatePersonal('name', $event)"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Rol / Título</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.role"
+                  (ngModelChange)="updatePersonal('role', $event)"
+                />
+              </div>
+              <div class="ep-field ep-field--full">
+                <label class="ep-label">Tagline</label>
+                <textarea
+                  class="ep-input ep-textarea"
+                  rows="2"
+                  [ngModel]="d.personal.tagline"
+                  (ngModelChange)="updatePersonal('tagline', $event)"
+                ></textarea>
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Ubicación</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.location"
+                  (ngModelChange)="updatePersonal('location', $event)"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Email</label>
+                <input
+                  class="ep-input"
+                  type="email"
+                  [ngModel]="d.personal.email"
+                  (ngModelChange)="updatePersonal('email', $event)"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Teléfono</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.phone"
+                  (ngModelChange)="updatePersonal('phone', $event)"
+                />
+              </div>
+            </div>
+            <h4 class="ep-subheading">Redes sociales</h4>
+            <div class="ep-grid-2">
+              <div class="ep-field">
+                <label class="ep-label">GitHub</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.socials.github"
+                  (ngModelChange)="updateSocial('github', $event)"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">LinkedIn</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.socials.linkedin"
+                  (ngModelChange)="updateSocial('linkedin', $event)"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label">Portfolio</label>
+                <input
+                  class="ep-input"
+                  [ngModel]="d.personal.socials.portfolio"
+                  (ngModelChange)="updateSocial('portfolio', $event)"
+                />
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- ── BIO ──────────────────────────────────────────────────── -->
+        @if (activeTab() === 'bio') {
+          <div class="ep-section">
+            <div class="ep-field">
+              <label class="ep-label">Resumen / Sobre mí</label>
+              <textarea
+                class="ep-input ep-textarea"
+                rows="5"
+                [ngModel]="d.bio.summary"
+                (ngModelChange)="updateBioSummary($event)"
+              ></textarea>
+            </div>
+
+            <div class="ep-field">
+              <label class="ep-label">Puntos destacados</label>
+              @for (h of d.bio.highlights; track $index) {
+                <div class="ep-list-row">
+                  <input
+                    class="ep-input"
+                    [ngModel]="h"
+                    (ngModelChange)="updateHighlight($index, $event)"
+                    placeholder="Punto destacado"
+                  />
+                  <button class="ep-remove-btn" (click)="removeHighlight($index)" title="Eliminar">
+                    ✕
+                  </button>
+                </div>
+              }
+              <button class="ep-add-btn" (click)="addHighlight()">+ Agregar punto</button>
+            </div>
+          </div>
+        }
+
+        <!-- ── SKILLS ───────────────────────────────────────────────── -->
+        @if (activeTab() === 'skills') {
+          <div class="ep-section">
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.skills.length }} habilidades</span>
+              <button class="ep-add-btn" (click)="addSkill()">+ Agregar</button>
+            </div>
+            @for (skill of d.skills; track skill.id; let i = $index) {
+              <div class="ep-card">
+                <div class="ep-grid-3">
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Nombre</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="skill.name"
+                      (ngModelChange)="updateSkill(i, 'name', $event)"
+                      placeholder="ej. Angular"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Categoría</label>
+                    <select
+                      class="ep-input ep-select"
+                      [ngModel]="skill.category"
+                      (ngModelChange)="updateSkill(i, 'category', $event)"
+                    >
+                      @for (cat of skillCategories; track cat) {
+                        <option [value]="cat">{{ cat }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Nivel</label>
+                    <select
+                      class="ep-input ep-select"
+                      [ngModel]="skill.level"
+                      (ngModelChange)="updateSkill(i, 'level', $event)"
+                    >
+                      @for (lvl of skillLevels; track lvl) {
+                        <option [value]="lvl">{{ lvl }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+                <button class="ep-card__remove" (click)="removeSkill(i)">✕ Eliminar</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ── EXPERIENCE ────────────────────────────────────────────── -->
+        @if (activeTab() === 'experience') {
+          <div class="ep-section">
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.experience.length }} posiciones</span>
+              <button class="ep-add-btn" (click)="addExperience()">+ Agregar</button>
+            </div>
+            @for (exp of d.experience; track exp.id; let i = $index) {
+              <div class="ep-card">
+                <div class="ep-grid-2">
+                  <div class="ep-field">
+                    <label class="ep-label">Empresa</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.company"
+                      (ngModelChange)="updateExp(i, 'company', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Rol</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.role"
+                      (ngModelChange)="updateExp(i, 'role', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Inicio (YYYY-MM)</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.period.start"
+                      (ngModelChange)="updateExpPeriod(i, 'start', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Fin (YYYY-MM o vacío)</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.period.end ?? ''"
+                      (ngModelChange)="updateExpPeriod(i, 'end', $event)"
+                      placeholder="Presente"
+                    />
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Descripción</label>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="3"
+                      [ngModel]="exp.description"
+                      (ngModelChange)="updateExp(i, 'description', $event)"
+                    ></textarea>
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Tecnologías (separadas por coma)</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.technologies.join(', ')"
+                      (ngModelChange)="updateExpList(i, 'technologies', $event)"
+                    />
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Logros (separados por coma)</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.achievements.join(', ')"
+                      (ngModelChange)="updateExpList(i, 'achievements', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label ep-label--inline">
+                      <input
+                        type="checkbox"
+                        [ngModel]="exp.current"
+                        (ngModelChange)="updateExp(i, 'current', $event)"
+                      />
+                      Trabajo actual
+                    </label>
+                  </div>
+                </div>
+                <button class="ep-card__remove" (click)="removeExperience(i)">✕ Eliminar</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ── PROJECTS ──────────────────────────────────────────────── -->
+        @if (activeTab() === 'projects') {
+          <div class="ep-section">
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.projects.length }} proyectos</span>
+              <button class="ep-add-btn" (click)="addProject()">+ Agregar</button>
+            </div>
+            @for (proj of d.projects; track proj.id; let i = $index) {
+              <div class="ep-card">
+                <div class="ep-grid-2">
+                  <div class="ep-field">
+                    <label class="ep-label">Nombre</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.name"
+                      (ngModelChange)="updateProject(i, 'name', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Categoría</label>
+                    <select
+                      class="ep-input ep-select"
+                      [ngModel]="proj.category"
+                      (ngModelChange)="updateProject(i, 'category', $event)"
+                    >
+                      @for (cat of projectCategories; track cat) {
+                        <option [value]="cat">{{ cat }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Estado</label>
+                    <select
+                      class="ep-input ep-select"
+                      [ngModel]="proj.status"
+                      (ngModelChange)="updateProject(i, 'status', $event)"
+                    >
+                      @for (s of projectStatuses; track s) {
+                        <option [value]="s">{{ s }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label ep-label--inline">
+                      <input
+                        type="checkbox"
+                        [ngModel]="proj.featured"
+                        (ngModelChange)="updateProject(i, 'featured', $event)"
+                      />
+                      Destacado
+                    </label>
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Descripción</label>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="2"
+                      [ngModel]="proj.description"
+                      (ngModelChange)="updateProject(i, 'description', $event)"
+                    ></textarea>
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Tecnologías (separadas por coma)</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.technologies.join(', ')"
+                      (ngModelChange)="updateProjectTechs(i, $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Repo URL</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.links.repo"
+                      (ngModelChange)="updateProjectLink(i, 'repo', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Demo URL</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.links.demo"
+                      (ngModelChange)="updateProjectLink(i, 'demo', $event)"
+                    />
+                  </div>
+                </div>
+                <button class="ep-card__remove" (click)="removeProject(i)">✕ Eliminar</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ── LOGROS ────────────────────────────────────────────────── -->
+        @if (activeTab() === 'logros') {
+          <div class="ep-section">
+            <h4 class="ep-subheading">Certificaciones</h4>
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.certifications.length }}</span>
+              <button class="ep-add-btn" (click)="addCert()">+ Agregar</button>
+            </div>
+            @for (cert of d.certifications; track cert.id; let i = $index) {
+              <div class="ep-card">
+                <div class="ep-grid-2">
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Nombre</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.name"
+                      (ngModelChange)="updateCert(i, 'name', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Emisor</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.issuer"
+                      (ngModelChange)="updateCert(i, 'issuer', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Fecha</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.date"
+                      (ngModelChange)="updateCert(i, 'date', $event)"
+                    />
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">URL Credencial</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.credentialUrl"
+                      (ngModelChange)="updateCert(i, 'credentialUrl', $event)"
+                    />
+                  </div>
+                </div>
+                <button class="ep-card__remove" (click)="removeCert(i)">✕ Eliminar</button>
+              </div>
+            }
+
+            <h4 class="ep-subheading" style="margin-top: 1.5rem">Reconocimientos</h4>
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.achievements.length }}</span>
+              <button class="ep-add-btn" (click)="addAchievement()">+ Agregar</button>
+            </div>
+            @for (ach of d.achievements; track ach.id; let i = $index) {
+              <div class="ep-card">
+                <div class="ep-grid-2">
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Título</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="ach.title"
+                      (ngModelChange)="updateAchievement(i, 'title', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Fecha</label>
+                    <input
+                      class="ep-input"
+                      [ngModel]="ach.date"
+                      (ngModelChange)="updateAchievement(i, 'date', $event)"
+                    />
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label">Tipo</label>
+                    <select
+                      class="ep-input ep-select"
+                      [ngModel]="ach.type"
+                      (ngModelChange)="updateAchievement(i, 'type', $event)"
+                    >
+                      @for (t of achievementTypes; track t) {
+                        <option [value]="t">{{ t }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field ep-field--full">
+                    <label class="ep-label">Descripción</label>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="2"
+                      [ngModel]="ach.description"
+                      (ngModelChange)="updateAchievement(i, 'description', $event)"
+                    ></textarea>
+                  </div>
+                </div>
+                <button class="ep-card__remove" (click)="removeAchievement(i)">✕ Eliminar</button>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- ── SECTIONS ───────────────────────────────────────────────── -->
+        @if (activeTab() === 'sections') {
+          <div class="ep-section">
+            <p class="ep-sections-hint">
+              Arrastra las filas para reordenar. Usa el toggle para ocultar una sección del
+              portfolio sin eliminarla.
+            </p>
+            <div class="ep-sections-list">
+              @for (section of d.sections; track section.id; let i = $index) {
+                <div
+                  class="ep-section-row"
+                  [class.ep-section-row--dragging]="dragFrom() === i"
+                  [class.ep-section-row--dragover]="dragOver() === i"
+                  draggable="true"
+                  (dragstart)="onDragStart(i)"
+                  (dragover)="onDragOver($event, i)"
+                  (dragleave)="onDragLeave()"
+                  (drop)="onDrop($event, i)"
+                  (dragend)="onDragEnd()"
+                >
+                  <span class="ep-section-row__handle" title="Arrastrar">⠿</span>
+                  <span class="ep-section-row__label">{{ section.label }}</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="section.visible"
+                    (click)="toggleSectionVisible(i)"
+                    [title]="section.visible ? 'Ocultar sección' : 'Mostrar sección'"
+                  >
+                    {{ section.visible ? 'Visible' : 'Oculta' }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <!-- /body -->
+
+      <!-- Footer -->
+      <footer class="ep-drawer__footer">
+        @if (saveSuccess()) {
+          <span class="ep-success">✓ Cambios guardados</span>
+        }
+        @if (saveError()) {
+          <span class="ep-error">{{ saveError() }}</span>
+        }
+        <div class="ep-drawer__actions">
+          <button class="btn btn--outline" (click)="close()">Cancelar</button>
+          <button class="btn btn--primary" (click)="save()" [disabled]="saving()">
+            @if (saving()) {
+              Guardando…
+            } @else {
+              Guardar cambios
+            }
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+}
