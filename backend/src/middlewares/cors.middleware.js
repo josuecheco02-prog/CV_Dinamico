@@ -3,7 +3,6 @@ const cors = require("cors");
 const allowedOrigins = [
   process.env.FRONTEND_URL || "http://localhost:4200",
   "http://localhost:4200",
-  /\.loca\.lt$/
 ];
 
 const corsOptions = {
