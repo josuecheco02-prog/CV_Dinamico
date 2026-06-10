@@ -1,7 +1,7 @@
 <section id="certifications" class="certs section">
   <div class="container">
     <app-section-title
-      tag="// 05"
+      sectionId="certifications"
       title="Logros y Certificaciones"
       subtitle="Reconocimientos y aprendizaje continuo"
     />
@@ -10,7 +10,7 @@
       <div class="certs__layout">
         <div class="certs__col">
           <h3 class="certs__col-heading">Certificaciones</h3>
-          @for (cert of p.certifications; track cert.id) {
+          @for (cert of store.certifications(); track cert.id) {
             <div class="certs__card">
               <div class="certs__card-icon">🎓</div>
               <div class="certs__card-info">
@@ -33,7 +33,7 @@
 
         <div class="certs__col">
           <h3 class="certs__col-heading">Logros</h3>
-          @for (ach of p.achievements; track ach.id) {
+          @for (ach of store.achievements(); track ach.id) {
             <div class="certs__achievement">
               <span class="certs__achievement-icon">{{ typeIcon(ach.type) }}</span>
               <div>

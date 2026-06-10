@@ -1,7 +1,7 @@
 <section id="about" class="about section">
   <div class="container">
     <app-section-title
-      tag="// 01"
+      sectionId="about"
       title="Sobre mí"
       subtitle="Mi trayectoria y formación académica"
     />
@@ -19,7 +19,7 @@
 
         <div class="about__academic">
           <h3 class="about__academic-heading">Formación académica</h3>
-          @for (edu of p.academic; track edu.id) {
+          @for (edu of store.academic(); track edu.id) {
             <div class="about__edu-card">
               <div class="about__edu-inner">
                 <div class="about__edu-front">

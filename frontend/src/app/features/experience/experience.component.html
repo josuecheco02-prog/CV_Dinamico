@@ -1,6 +1,10 @@
 <section id="experience" class="experience section">
   <div class="container">
-    <app-section-title tag="// 03" title="Experiencia" subtitle="Historial profesional" />
+    <app-section-title
+      sectionId="experience"
+      title="Experiencia"
+      subtitle="Historial profesional"
+    />
 
     <div class="experience__timeline">
       @for (job of store.experience(); track job.id) {
