@@ -2,17 +2,40 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
+  Academic,
+  Achievement,
   AiResponse,
+  Certification,
   DEFAULT_SECTIONS,
+  Experience,
   Profile,
+  Project,
   ProjectCategory,
   Section,
+  Skill,
   SkillCategory,
 } from '../models/profile.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {
   private readonly http = inject(HttpClient);
+
+  private normalizeItems<T extends { id: string }>(
+    items: T[] | undefined,
+  ): Array<T & { order: number; visible: boolean }> {
+    return (items ?? []).map((item, index) => {
+      const entity = item as T & { order?: number; visible?: boolean };
+      return {
+        ...item,
+        order: typeof entity.order === 'number' ? entity.order : index,
+        visible: typeof entity.visible === 'boolean' ? entity.visible : true,
+      };
+    });
+  }
+
+  private orderedVisible<T extends { order: number; visible: boolean }>(items: T[]): T[] {
+    return [...items].filter((item) => item.visible).sort((a, b) => a.order - b.order);
+  }
 
   // ── Estado ────────────────────────────────────────────────────────────────
   readonly profile = signal<Profile | null>(null);
@@ -26,20 +49,30 @@ export class ProfileStore {
   // ── Derivados ─────────────────────────────────────────────────────────────
   readonly skills = computed(() => {
     const cat = this.activeSkillCategory();
-    const all = this.profile()?.skills ?? [];
+    const all = this.orderedVisible(this.normalizeItems<Skill>(this.profile()?.skills));
     return cat === 'all' ? all : all.filter((s) => s.category === cat);
   });
 
   readonly projects = computed(() => {
     const cat = this.activeProjectCategory();
-    const all = this.profile()?.projects ?? [];
+    const all = this.orderedVisible(this.normalizeItems<Project>(this.profile()?.projects));
     return cat === 'all' ? all : all.filter((p) => p.category === cat);
   });
 
   readonly experience = computed(() =>
-    [...(this.profile()?.experience ?? [])].sort(
-      (a, b) => new Date(b.period.start).getTime() - new Date(a.period.start).getTime(),
-    ),
+    this.orderedVisible(this.normalizeItems<Experience>(this.profile()?.experience)),
+  );
+
+  readonly academic = computed(() =>
+    this.orderedVisible(this.normalizeItems<Academic>(this.profile()?.academic)),
+  );
+
+  readonly certifications = computed(() =>
+    this.orderedVisible(this.normalizeItems<Certification>(this.profile()?.certifications)),
+  );
+
+  readonly achievements = computed(() =>
+    this.orderedVisible(this.normalizeItems<Achievement>(this.profile()?.achievements)),
   );
 
   readonly sections = computed((): Section[] => {
@@ -47,6 +80,25 @@ export class ProfileStore {
     if (!s?.length) return DEFAULT_SECTIONS;
     return [...s].sort((a, b) => a.order - b.order);
   });
+
+  readonly sectionIndexById = computed(() => {
+    const orderedVisible = this.sections().filter(
+      (section) => section.visible && section.id !== 'hero',
+    );
+    return orderedVisible.reduce(
+      (acc, section, index) => {
+        acc[section.id] = index + 1;
+        return acc;
+      },
+      {} as Record<string, number>,
+    );
+  });
+
+  sectionTag(sectionId: string): string {
+    const index = this.sectionIndexById()[sectionId];
+    if (!index) return '//';
+    return `// ${String(index).padStart(2, '0')}`;
+  }
 
   // ── Acciones ──────────────────────────────────────────────────────────────
   load(): void {
@@ -58,6 +110,12 @@ export class ProfileStore {
         if (data.personal?.avatar?.startsWith('/uploads/')) {
           data.personal.avatar = `http://localhost:3000${data.personal.avatar}`;
         }
+        data.skills = this.normalizeItems<Skill>(data.skills);
+        data.experience = this.normalizeItems<Experience>(data.experience);
+        data.projects = this.normalizeItems<Project>(data.projects);
+        data.certifications = this.normalizeItems<Certification>(data.certifications);
+        data.achievements = this.normalizeItems<Achievement>(data.achievements);
+        data.academic = this.normalizeItems<Academic>(data.academic);
         this.profile.set(data);
         this.loading.set(false);
       },

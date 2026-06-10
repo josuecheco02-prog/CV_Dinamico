@@ -31,6 +31,8 @@ export interface Academic {
   institution: string;
   period: Period;
   description: string;
+  order: number;
+  visible: boolean;
 }
 
 export type SkillCategory = 'frontend' | 'backend' | 'devops' | 'tools' | 'soft';
@@ -42,6 +44,8 @@ export interface Skill {
   category: SkillCategory;
   level: SkillLevel;
   icon: string;
+  order: number;
+  visible: boolean;
 }
 
 export interface Experience {
@@ -53,6 +57,8 @@ export interface Experience {
   description: string;
   technologies: string[];
   achievements: string[];
+  order: number;
+  visible: boolean;
 }
 
 export type ProjectCategory = 'web' | 'mobile' | 'api' | 'oss';
@@ -72,6 +78,8 @@ export interface Project {
   status: ProjectStatus;
   featured: boolean;
   links: ProjectLinks;
+  order: number;
+  visible: boolean;
 }
 
 export interface Certification {
@@ -81,6 +89,8 @@ export interface Certification {
   date: string;
   credentialUrl: string;
   badge: string;
+  order: number;
+  visible: boolean;
 }
 
 export type AchievementType = 'award' | 'recognition' | 'publication' | 'talk';
@@ -91,6 +101,8 @@ export interface Achievement {
   description: string;
   date: string;
   type: AchievementType;
+  order: number;
+  visible: boolean;
 }
 
 export interface Profile {
