@@ -3,9 +3,11 @@ import { Component, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { ProfileStore } from '../../core/services/profile.store';
+import { TooltipDirective } from '../../shared/directives';
 
 @Component({
   selector: 'app-hero',
+  imports: [TooltipDirective],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })

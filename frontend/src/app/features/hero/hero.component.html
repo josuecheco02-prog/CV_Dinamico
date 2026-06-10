@@ -68,8 +68,16 @@
           <p class="hero__tagline">{{ p.personal.tagline }}</p>
 
           <div class="hero__actions">
-            <button class="btn btn--primary" (click)="scrollTo('projects')">Ver proyectos</button>
-            <button class="btn btn--outline" (click)="scrollTo('about')">Sobre mí</button>
+            <button
+              class="btn btn--primary"
+              (click)="scrollTo('projects')"
+              pcTooltip="Ver Proyectos propios"
+            >
+              Ver proyectos
+            </button>
+            <button class="btn btn--outline" (click)="scrollTo('about')" pcTooltip="Sobre mí">
+              Sobre mí
+            </button>
           </div>
 
           <div class="hero__socials">
@@ -79,6 +87,7 @@
               rel="noopener"
               class="hero__social-link"
               aria-label="LinkedIn"
+              pcTooltip="Perfil LinkedIn"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
                 <path
@@ -112,7 +121,6 @@
   </div>
 
   <div class="hero__scroll-hint" (click)="scrollTo('about')">
-    <span>Scroll</span>
     <div class="hero__scroll-arrow"></div>
   </div>
 </section>
