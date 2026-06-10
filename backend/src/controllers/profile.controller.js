@@ -1,3 +1,34 @@
+// ── Restaurar getExperience ───────────────────────────────────────────────
+const getExperience = (req, res) => {
+  const { current } = req.query;
+  const experience =
+    current === "true"
+      ? profile.experience.filter((e) => e.current)
+      : profile.experience;
+  res.json(experience);
+};
+// ── Registrar visita única ─────────────────────────────────────────────────
+const registerVisit = (req, res) => {
+  let userId = req.body.userId;
+  if (!userId || typeof userId !== "string") {
+    return res.status(400).json({ error: "Falta userId" });
+  }
+  try {
+    const current = JSON.parse(fs.readFileSync(PROFILE_PATH, "utf8"));
+    if (!Array.isArray(current.userIds)) current.userIds = [];
+    if (!current.userIds.includes(userId)) {
+      current.userIds.push(userId);
+      current.visits = (current.visits || 0) + 1;
+      fs.writeFileSync(PROFILE_PATH, JSON.stringify(current, null, 2), "utf8");
+      // Sincroniza el objeto en memoria
+      profile.userIds = current.userIds;
+      profile.visits = current.visits;
+    }
+    res.json({ visits: current.visits });
+  } catch {
+    res.status(500).json({ error: "No se pudo registrar la visita." });
+  }
+};
 const path = require("path");
 const fs = require("fs");
 const multer = require("multer");
@@ -36,15 +67,9 @@ const getSkills = (req, res) => {
   const skills = category
     ? profile.skills.filter((s) => s.category === category)
     : profile.skills;
-  res.json(skills);
-};
-
-const getExperience = (req, res) => {
-  const { current } = req.query;
-  const experience =
-    current === "true"
-      ? profile.experience.filter((e) => e.current)
-      : profile.experience;
+  current === "true"
+    ? profile.experience.filter((e) => e.current)
+    : profile.experience;
   res.json(experience);
 };
 
@@ -89,6 +114,15 @@ const uploadAvatar = (req, res) => {
 };
 
 // ── Update full profile ───────────────────────────────────────────────────────
+const normalizeArray = (arr, key = "id") => {
+  if (!Array.isArray(arr)) return [];
+  return arr.map((item, idx) => ({
+    ...item,
+    order: typeof item.order === "number" ? item.order : idx,
+    visible: typeof item.visible === "boolean" ? item.visible : true,
+  }));
+};
+
 const updateProfile = (req, res) => {
   const body = req.body;
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -102,6 +136,13 @@ const updateProfile = (req, res) => {
     if (body.personal) {
       merged.personal = { ...current.personal, ...body.personal };
     }
+    // Normalizar arrays con order y visible
+    if (body.skills) merged.skills = normalizeArray(body.skills);
+    if (body.experience) merged.experience = normalizeArray(body.experience);
+    if (body.projects) merged.projects = normalizeArray(body.projects);
+    if (body.certifications)
+      merged.certifications = normalizeArray(body.certifications);
+    if (body.academic) merged.academic = normalizeArray(body.academic);
     fs.writeFileSync(PROFILE_PATH, JSON.stringify(merged, null, 2), "utf8");
     // Sincroniza el objeto en memoria
     Object.assign(profile, merged);
@@ -110,6 +151,36 @@ const updateProfile = (req, res) => {
     res.status(500).json({ error: "No se pudo guardar el perfil." });
   }
 };
+
+// Métodos para agregar elementos a cada array (skills, experience, projects, certifications, academic)
+function addItemToArray(arrayName) {
+  return (req, res) => {
+    const item = req.body;
+    if (!item || typeof item !== "object") {
+      return res.status(400).json({ error: "Elemento inválido." });
+    }
+    try {
+      const current = JSON.parse(fs.readFileSync(PROFILE_PATH, "utf8"));
+      if (!Array.isArray(current[arrayName])) current[arrayName] = [];
+      const arr = current[arrayName];
+      item.order = typeof item.order === "number" ? item.order : arr.length;
+      item.visible = typeof item.visible === "boolean" ? item.visible : true;
+      arr.push(item);
+      current[arrayName] = arr;
+      fs.writeFileSync(PROFILE_PATH, JSON.stringify(current, null, 2), "utf8");
+      profile[arrayName] = arr;
+      res.json(item);
+    } catch {
+      res.status(500).json({ error: "No se pudo agregar el elemento." });
+    }
+  };
+}
+
+const addSkill = addItemToArray("skills");
+const addExperience = addItemToArray("experience");
+const addProject = addItemToArray("projects");
+const addCertification = addItemToArray("certifications");
+const addAcademic = addItemToArray("academic");
 
 module.exports = {
   getFullProfile,
@@ -122,4 +193,10 @@ module.exports = {
   avatarUpload,
   uploadAvatar,
   updateProfile,
+  registerVisit,
+  addSkill,
+  addExperience,
+  addProject,
+  addCertification,
+  addAcademic,
 };

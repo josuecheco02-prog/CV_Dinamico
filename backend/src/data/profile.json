@@ -20,7 +20,8 @@
       "Desarrollo FullStack en entornos de manufactura automotriz (Robert Bosch)",
       "Manejo de metodologías ágiles: SCRUM, SCRUMBAN y Kanban con Jira",
       "Pruebas unitarias con Karma y Jasmine para garantizar calidad de código",
-      "Inglés intermedio — comunicación técnica en equipos multidisciplinarios"
+      "Inglés intermedio — comunicación técnica en equipos multidisciplinarios",
+      "Manejo de la IA usando practicas de Spec Driven Development"
     ]
   },
   "academic": [
@@ -32,7 +33,9 @@
         "start": "2022",
         "end": "2024"
       },
-      "description": "Formación orientada al diseño, desarrollo y gestión de proyectos de software con enfoque en arquitecturas modernas, patrones de diseño y ciclo de vida del software."
+      "description": "Formación orientada al diseño, desarrollo y gestión de proyectos de software con enfoque en arquitecturas modernas, patrones de diseño y ciclo de vida del software.",
+      "order": 0,
+      "visible": true
     },
     {
       "id": "ac-2",
@@ -42,7 +45,9 @@
         "start": "2020",
         "end": "2022"
       },
-      "description": "Especialización en desarrollo de software multiplataforma, bases de datos, redes y programación orientada a objetos."
+      "description": "Especialización en desarrollo de software multiplataforma, bases de datos, redes y programación orientada a objetos.",
+      "order": 1,
+      "visible": true
     },
     {
       "id": "ac-3",
@@ -52,7 +57,9 @@
         "start": "2017",
         "end": "2020"
       },
-      "description": "Formación general con énfasis en informática, programación básica, matemáticas y ciencias."
+      "description": "Formación general con énfasis en informática, programación básica, matemáticas y ciencias.",
+      "order": 2,
+      "visible": true
     }
   ],
   "skills": [
@@ -61,154 +68,207 @@
       "name": "Angular",
       "category": "frontend",
       "level": "advanced",
-      "icon": "angular"
+      "icon": "angular",
+      "order": 0,
+      "visible": true
     },
     {
       "id": "sk-2",
       "name": ".NET Core",
       "category": "backend",
       "level": "advanced",
-      "icon": "dotnet"
+      "icon": "dotnet",
+      "order": 1,
+      "visible": true
     },
     {
       "id": "sk-3",
       "name": "Laravel",
       "category": "backend",
       "level": "intermediate",
-      "icon": "laravel"
+      "icon": "laravel",
+      "order": 2,
+      "visible": true
     },
     {
       "id": "sk-4",
       "name": "React Native",
       "category": "frontend",
       "level": "intermediate",
-      "icon": "react"
+      "icon": "react",
+      "order": 3,
+      "visible": true
     },
     {
       "id": "sk-5",
       "name": "ReactJS & VueJS",
       "category": "frontend",
       "level": "basic",
-      "icon": "react"
+      "icon": "react",
+      "order": 4,
+      "visible": true
     },
     {
       "id": "sk-6",
       "name": "Karma & Jasmine",
       "category": "frontend",
       "level": "intermediate",
-      "icon": "jasmine"
+      "icon": "jasmine",
+      "order": 5,
+      "visible": true
     },
     {
       "id": "sk-7",
       "name": "UI/UX",
       "category": "frontend",
       "level": "intermediate",
-      "icon": "figma"
+      "icon": "figma",
+      "order": 6,
+      "visible": true
     },
     {
       "id": "sk-8",
       "name": "SQL Server",
       "category": "backend",
       "level": "intermediate",
-      "icon": "microsoftsqlserver"
+      "icon": "microsoftsqlserver",
+      "order": 7,
+      "visible": true
     },
     {
       "id": "sk-9",
       "name": "Oracle",
       "category": "backend",
       "level": "intermediate",
-      "icon": "oracle"
+      "icon": "oracle",
+      "order": 8,
+      "visible": true
     },
     {
       "id": "sk-10",
       "name": "MySQL",
       "category": "backend",
       "level": "intermediate",
-      "icon": "mysql"
+      "icon": "mysql",
+      "order": 9,
+      "visible": true
     },
     {
       "id": "sk-11",
       "name": "Elastic Search",
       "category": "backend",
       "level": "intermediate",
-      "icon": "elasticsearch"
+      "icon": "elasticsearch",
+      "order": 10,
+      "visible": true
     },
     {
       "id": "sk-12",
       "name": "API REST",
       "category": "backend",
       "level": "advanced",
-      "icon": "api"
+      "icon": "api",
+      "order": 11,
+      "visible": true
     },
     {
       "id": "sk-13",
       "name": "Git",
       "category": "devops",
       "level": "intermediate",
-      "icon": "git"
+      "icon": "git",
+      "order": 12,
+      "visible": true
     },
     {
       "id": "sk-14",
       "name": "GitLab / CI-CD",
       "category": "devops",
       "level": "intermediate",
-      "icon": "gitlab"
+      "icon": "gitlab",
+      "order": 13,
+      "visible": true
     },
     {
       "id": "sk-15",
       "name": "Power BI",
       "category": "tools",
       "level": "intermediate",
-      "icon": "powerbi"
+      "icon": "powerbi",
+      "order": 14,
+      "visible": true
     },
     {
       "id": "sk-16",
       "name": "Arduino",
       "category": "tools",
       "level": "intermediate",
-      "icon": "arduino"
+      "icon": "arduino",
+      "order": 15,
+      "visible": true
     },
     {
       "id": "sk-17",
       "name": "Switching & Routing",
       "category": "tools",
       "level": "intermediate",
-      "icon": "cisco"
+      "icon": "cisco",
+      "order": 16,
+      "visible": true
     },
     {
       "id": "sk-18",
       "name": "Adm. Servidor MS",
       "category": "tools",
       "level": "intermediate",
-      "icon": "windows"
+      "icon": "windows",
+      "order": 17,
+      "visible": true
     },
     {
       "id": "sk-19",
       "name": "SCRUM / SCRUMBAN / Kanban",
       "category": "soft",
       "level": "advanced",
-      "icon": "jira"
+      "icon": "jira",
+      "order": 18,
+      "visible": true
     },
     {
       "id": "sk-20",
       "name": "Liderazgo",
       "category": "soft",
       "level": "advanced",
-      "icon": "people"
+      "icon": "people",
+      "order": 19,
+      "visible": true
     },
     {
       "id": "sk-21",
       "name": "Resolución de problemas",
       "category": "soft",
       "level": "advanced",
-      "icon": "lightbulb"
+      "icon": "lightbulb",
+      "order": 20,
+      "visible": true
     },
     {
       "id": "sk-22",
       "name": "Trabajo en equipo",
       "category": "soft",
       "level": "advanced",
-      "icon": "team"
+      "icon": "team",
+      "order": 21,
+      "visible": true
+    },
+    {
+      "id": "skill-1776367299788",
+      "name": "Playwright",
+      "category": "devops",
+      "level": "intermediate",
+      "icon": "",
+      "order": 22,
+      "visible": true
     }
   ],
   "experience": [
@@ -237,7 +297,9 @@
         "Optimización del rendimiento y experiencia de usuario en aplicaciones internas",
         "Colaboración con equipos multidisciplinarios para integrar soluciones de IA",
         "Implementación de pruebas end-to-end con Playwright"
-      ]
+      ],
+      "order": 0,
+      "visible": true
     },
     {
       "id": "ex-1",
@@ -265,7 +327,9 @@
         "Diseño de interfaces de usuario con base en prototipos de Figma",
         "Dirección y asignación de actividades del equipo de desarrollo",
         "Desarrollo y mantenimiento de pruebas unitarias con Karma y Jasmine"
-      ]
+      ],
+      "order": 1,
+      "visible": true
     },
     {
       "id": "ex-2",
@@ -291,8 +355,16 @@
         "Semillero de Talento: evaluación y seguimiento del desempeño de becarios para facilitar su contratación",
         "App Service Canteen: gestión de servicios de comedor empresarial (préstamo de salas, pedidos especiales)",
         "Associates Offboard: encuestas de salida y generación de estadísticas para Recursos Humanos"
-      ]
+      ],
+      "order": 2,
+      "visible": true
     }
+  ],
+  "visits": 3,
+  "userIds": [
+    "23151642-a106-491c-9f9b-c2d7c0321c3b",
+    "3986dcd5-8efc-4fb6-953a-78f36f88da9f",
+    "eff8afc6-22a3-406f-9456-f54f4b483e88"
   ],
   "projects": [
     {
@@ -312,7 +384,9 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "order": 0,
+      "visible": true
     },
     {
       "id": "pr-2",
@@ -330,7 +404,9 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "order": 1,
+      "visible": true
     },
     {
       "id": "pr-3",
@@ -348,10 +424,13 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "order": 2,
+      "visible": true
     },
     {
       "id": "pr-4",
+      "order": 3,
       "name": "App Service Canteen",
       "description": "Módulo para gestionar los servicios del comedor empresarial: préstamo de salas, pedidos especiales y administración de solicitudes del personal.",
       "technologies": [
@@ -365,10 +444,12 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "visible": true
     },
     {
       "id": "pr-5",
+      "order": 4,
       "name": "Associates Offboard",
       "description": "Herramienta para realizar encuestas de salida a empleados y generar estadísticas analíticas para el área de Recursos Humanos de Robert Bosch.",
       "technologies": [
@@ -383,10 +464,12 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "visible": true
     },
     {
       "id": "pr-6",
+      "order": 5,
       "name": "Semillero de Talento",
       "description": "Sistema de evaluación y seguimiento del desempeño de becarios para facilitar el proceso de contratación formal dentro de la empresa.",
       "technologies": [
@@ -400,7 +483,8 @@
       "links": {
         "repo": "",
         "demo": ""
-      }
+      },
+      "visible": true
     }
   ],
   "certifications": [
@@ -410,7 +494,9 @@
       "issuer": "Comunicación técnica en equipos multidisciplinarios",
       "date": "2024",
       "credentialUrl": "",
-      "badge": "english"
+      "badge": "english",
+      "order": 0,
+      "visible": true
     },
     {
       "id": "cert-2",
@@ -418,7 +504,9 @@
       "issuer": "Cisco Systems — Switching, Routing y Administración de Redes",
       "date": "2023",
       "credentialUrl": "",
-      "badge": "cisco"
+      "badge": "cisco",
+      "order": 1,
+      "visible": true
     },
     {
       "id": "cert-3",
@@ -426,7 +514,9 @@
       "issuer": "Mendix — Desarrollo rápido de aplicaciones low-code",
       "date": "2024",
       "credentialUrl": "",
-      "badge": "mendix"
+      "badge": "mendix",
+      "order": 2,
+      "visible": true
     }
   ],
   "achievements": [
@@ -435,21 +525,27 @@
       "title": "Liderazgo de reingeniería — XEIPN Canal Once",
       "description": "Responsable técnico de la migración completa de sistemas internos heredados (ASP/PHP) a una arquitectura modular moderna con Angular y Laravel.",
       "date": "2024-08",
-      "type": "recognition"
+      "type": "recognition",
+      "order": 0,
+      "visible": true
     },
     {
       "id": "ach-2",
       "title": "Desarrollo dual en entorno automotriz — Robert Bosch",
       "description": "Participación en el programa dual de la UTVT, desarrollando 6 aplicaciones internas en producción para manufactura y Recursos Humanos durante 2 años.",
       "date": "2024-07",
-      "type": "recognition"
+      "type": "recognition",
+      "order": 1,
+      "visible": true
     },
     {
       "id": "ach-3",
       "title": "Titulación — Ingeniería en Desarrollo y Gestión de Software",
       "description": "Egresado con honores de la carrera de Ingeniería en Desarrollo y Gestión de Software de la Universidad Tecnológica del Valle de Toluca.",
       "date": "2024",
-      "type": "award"
+      "type": "award",
+      "order": 2,
+      "visible": true
     }
   ],
   "sections": [
@@ -466,27 +562,27 @@
       "order": 1
     },
     {
+      "id": "about",
+      "label": "Sobre mí",
+      "visible": true,
+      "order": 2
+    },
+    {
       "id": "experience",
       "label": "Experiencia",
       "visible": true,
-      "order": 2
+      "order": 3
     },
     {
       "id": "projects",
       "label": "Proyectos",
       "visible": true,
-      "order": 3
+      "order": 4
     },
     {
       "id": "certifications",
       "label": "Certificaciones",
       "visible": true,
-      "order": 4
-    },
-    {
-      "id": "about",
-      "label": "Sobre mí",
-      "visible": false,
       "order": 5
     },
     {
