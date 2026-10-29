@@ -1,5 +1,5 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, ElementRef, inject, output, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 import {
@@ -18,13 +18,23 @@ import {
 } from '../../../core/models/profile.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfileStore } from '../../../core/services/profile.store';
+import { PdfCertificationStore } from '../../../core/services/pdf-certification.store';
+import { InputFilterDirective } from '../../directives/input-filter.directive';
 
-type Tab = 'personal' | 'bio' | 'skills' | 'experience' | 'projects' | 'logros' | 'sections';
+type Tab =
+  | 'personal'
+  | 'bio'
+  | 'skills'
+  | 'experience'
+  | 'projects'
+  | 'logros'
+  | 'pdf-certifications'
+  | 'sections';
 type ItemCollectionKey = 'skills' | 'experience' | 'projects' | 'certifications' | 'achievements';
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [FormsModule],
+  imports: [FormsModule, InputFilterDirective],
   templateUrl: './edit-profile.component.html',
   styleUrl: './edit-profile.component.scss',
 })
@@ -32,7 +42,9 @@ export class EditProfileComponent {
   private readonly http = inject(HttpClient);
   readonly auth = inject(AuthService);
   readonly store = inject(ProfileStore);
+  readonly pdfCertificates = inject(PdfCertificationStore);
   @ViewChild('drawerBody') private drawerBody?: ElementRef<HTMLDivElement>;
+  @ViewChild('pdfFileInput') private pdfFileInput?: ElementRef<HTMLInputElement>;
 
   private focusNewItem(collection: ItemCollectionKey): void {
     requestAnimationFrame(() => {
@@ -124,10 +136,19 @@ export class EditProfileComponent {
   }
 
   readonly open = signal(false);
+  readonly openChange = output<boolean>();
   readonly activeTab = signal<Tab>('personal');
   readonly saving = signal(false);
   readonly saveError = signal('');
   readonly saveSuccess = signal(false);
+  readonly selectedPdf = signal<File | null>(null);
+  readonly pdfName = signal('');
+  readonly pdfIssuer = signal('');
+  readonly pdfDate = signal('');
+  readonly pdfSaving = signal(false);
+  readonly pdfRemovingId = signal('');
+  readonly pdfError = signal('');
+  readonly pdfSuccess = signal('');
 
   draft = signal<Profile | null>(null);
 
@@ -145,8 +166,14 @@ export class EditProfileComponent {
     { id: 'experience', label: 'Experiencia' },
     { id: 'projects', label: 'Proyectos' },
     { id: 'logros', label: 'Logros' },
+    { id: 'pdf-certifications', label: 'Certificados PDF' },
     { id: 'sections', label: 'Secciones' },
   ];
+
+  selectTab(tab: Tab): void {
+    this.activeTab.set(tab);
+    if (tab === 'pdf-certifications') this.pdfCertificates.load();
+  }
 
   openDrawer(): void {
     const p = this.store.profile();
@@ -160,11 +187,94 @@ export class EditProfileComponent {
 
   close(): void {
     this.open.set(false);
+    this.openChange.emit(false);
+  }
+
+  toggleDrawer(): void {
+    if (this.open()) this.close();
+    else this.openDrawer();
+  }
+
+  selectPdf(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.pdfError.set('');
+    this.pdfSuccess.set('');
+    if (
+      file &&
+      ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf'))
+    ) {
+      this.pdfError.set('Selecciona un archivo PDF válido.');
+      this.clearPdfSelection();
+      return;
+    }
+    if (file && file.size > 7_500_000) {
+      this.pdfError.set('El archivo no puede superar los 7.5 MB.');
+      this.clearPdfSelection();
+      return;
+    }
+    this.selectedPdf.set(file);
+  }
+
+  clearPdfSelection(): void {
+    if (this.pdfFileInput) this.pdfFileInput.nativeElement.value = '';
+    this.selectedPdf.set(null);
+  }
+
+  isPhoneValid(phone: string): boolean {
+    return /^\d{10}$/.test(phone);
+  }
+
+  uploadPdf(): void {
+    const file = this.selectedPdf();
+    const name = this.pdfName().trim();
+    if (!file || !name || this.pdfSaving()) return;
+
+    this.pdfSaving.set(true);
+    this.pdfError.set('');
+    this.pdfSuccess.set('');
+    this.pdfCertificates.upload(file, name, this.pdfIssuer().trim(), this.pdfDate().trim()).subscribe({
+      next: () => {
+        this.clearPdfSelection();
+        this.pdfName.set('');
+        this.pdfIssuer.set('');
+        this.pdfDate.set('');
+        this.pdfSaving.set(false);
+        this.pdfSuccess.set('Certificado agregado.');
+        this.pdfCertificates.load(true);
+      },
+      error: (response: { error?: { error?: string } }) => {
+        this.pdfError.set(response.error?.error ?? 'No se pudo subir el certificado.');
+        this.pdfSaving.set(false);
+      },
+    });
+  }
+
+  removePdf(id: string): void {
+    this.pdfRemovingId.set(id);
+    this.pdfError.set('');
+    this.pdfSuccess.set('');
+    this.pdfCertificates.remove(id).subscribe({
+      next: () => {
+        this.pdfRemovingId.set('');
+        this.pdfSuccess.set('Certificado eliminado.');
+        this.pdfCertificates.load(true);
+      },
+      error: (response: { error?: { error?: string } }) => {
+        this.pdfError.set(response.error?.error ?? 'No se pudo eliminar el certificado.');
+        this.pdfRemovingId.set('');
+      },
+    });
   }
 
   save(): void {
     const d = this.draft();
     if (!d) return;
+    if (!this.isPhoneValid(d.personal.phone)) {
+      this.activeTab.set('personal');
+      this.saveError.set('El teléfono debe contener exactamente 10 dígitos.');
+      return;
+    }
     const normalizedDraft = this.buildSaveDraft(d);
     this.draft.set(normalizedDraft);
     this.saving.set(true);
@@ -189,8 +299,12 @@ export class EditProfileComponent {
           this.saveSuccess.set(true);
           setTimeout(() => this.saveSuccess.set(false), 2500);
         },
-        error: () => {
-          this.saveError.set('Error al guardar. Inténtalo de nuevo.');
+        error: (response: HttpErrorResponse) => {
+          this.saveError.set(
+            response.status === 401
+              ? 'La sesión de administrador expiró. Inicia sesión nuevamente para guardar.'
+              : (response.error?.error ?? 'Error al guardar. Inténtalo de nuevo.'),
+          );
           this.saving.set(false);
         },
       });
