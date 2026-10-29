@@ -17,6 +17,12 @@ export class ExperienceComponent {
     this.expandedId.update((current) => (current === id ? null : id));
   }
 
+  toggleOnKeyboard(event: KeyboardEvent, id: string): void {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    this.toggle(id);
+  }
+
   formatPeriod(start: string, end: string | null): string {
     const fmt = (d: string) => {
       const [year, month] = d.split('-');

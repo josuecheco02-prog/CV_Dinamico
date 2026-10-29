@@ -17,7 +17,12 @@
           <div
             class="experience__card surface-card"
             [class.experience__card--expanded]="expandedId() === job.id"
+            role="button"
+            tabindex="0"
+            [attr.aria-expanded]="expandedId() === job.id"
+            [attr.aria-controls]="'experience-detail-' + job.id"
             (click)="toggle(job.id)"
+            (keydown)="toggleOnKeyboard($event, job.id)"
           >
             <div class="experience__card-header">
               <div class="experience__meta">
@@ -33,7 +38,7 @@
             </div>
 
             @if (expandedId() === job.id) {
-              <div class="experience__detail">
+              <div class="experience__detail" [id]="'experience-detail-' + job.id">
                 <p class="experience__desc">{{ job.description }}</p>
 
                 <div class="experience__techs">
