@@ -1,45 +1,52 @@
-<app-nav />
-<cookie-banner />
-<visit-counter />
-<main>
-  @for (section of store.sections(); track section.id) {
-    @if (section.visible) {
-      <div scrollReveal>
-        @switch (section.id) {
-          @case ('hero') {
-            <app-hero />
+<div [attr.inert]="cookie.accepted() ? null : ''">
+  <app-nav />
+  <visit-counter />
+  <main>
+    @for (section of store.sections(); track section.id) {
+      @if (section.visible) {
+        <div scrollReveal>
+          @switch (section.id) {
+            @case ('hero') {
+              <app-hero />
+            }
+            @case ('about') {
+              <app-about />
+            }
+            @case ('skills') {
+              <app-skills />
+            }
+            @case ('experience') {
+              <app-experience />
+            }
+            @case ('projects') {
+              <app-projects />
+            }
+            @case ('certifications') {
+              <app-certifications />
+            }
+            @case ('pdf-certifications') {
+              <app-pdf-certifications />
+            }
+            @case ('how-it-works') {
+              <app-how-it-works />
+            }
           }
-          @case ('about') {
-            <app-about />
-          }
-          @case ('skills') {
-            <app-skills />
-          }
-          @case ('experience') {
-            <app-experience />
-          }
-          @case ('projects') {
-            <app-projects />
-          }
-          @case ('certifications') {
-            <app-certifications />
-          }
-          @case ('how-it-works') {
-            <app-how-it-works />
-          }
-        }
-      </div>
+        </div>
+      }
     }
-  }
-</main>
-<footer class="footer">
-  <div class="container">
-    <p class="footer__text">
-      Construido con <span class="footer__accent">Angular 20</span> +
-      <span class="footer__accent">Express.js</span>
-    </p>
-  </div>
-</footer>
-<app-ai-chat />
-<app-theme-picker pcTooltip="Selector de tema" />
-<app-admin-panel />
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <p class="footer__text">
+        Construido con <span class="footer__accent">Angular 20</span> +
+        <span class="footer__accent">Express.js</span>
+      </p>
+    </div>
+  </footer>
+  <app-ai-chat />
+  <app-admin-panel />
+</div>
+@if (!cookie.accepted()) {
+  <div class="cookie-consent-backdrop" aria-hidden="true"></div>
+}
+<cookie-banner />
