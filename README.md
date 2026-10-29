@@ -163,7 +163,22 @@ npm run start:backend
 
 # Solo frontend
 npm run start:frontend
+
+# Revisar el código con ESLint
+npm run lint
+
+# Aplicar automáticamente las correcciones disponibles
+npm run lint:fix
 ```
+
+ESLint incluye las reglas recomendadas de SonarJS para detectar problemas comunes
+de errores, mantenibilidad y seguridad en JavaScript y TypeScript. Para análisis
+completo del proyecto con SonarQube, configura también el servidor o SonarCloud.
+Husky ejecuta `npm run lint` antes de cada `git push`; si el análisis falla, el
+push se cancela. También valida el formato Conventional Commits antes de cada
+commit, por ejemplo `feat: agrega modo oscuro` o `fix(api): valida el perfil`.
+Para habilitar los hooks después de clonar el proyecto, instala las dependencias
+de la raíz con `npm install`.
 
 ---
 
