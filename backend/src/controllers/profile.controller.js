@@ -65,10 +65,7 @@ const getSkills = (req, res) => {
   const skills = category
     ? profile.skills.filter((s) => s.category === category)
     : profile.skills;
-  current === "true"
-    ? profile.experience.filter((e) => e.current)
-    : profile.experience;
-  res.json(experience);
+  res.json(skills);
 };
 
 const getProjects = (req, res) => {
@@ -140,7 +137,7 @@ const uploadAvatar = async (req, res) => {
 };
 
 // ── Update full profile ───────────────────────────────────────────────────────
-const normalizeArray = (arr, key = "id") => {
+const normalizeArray = (arr) => {
   if (!Array.isArray(arr)) return [];
   return arr.map((item, idx) => ({
     ...item,
