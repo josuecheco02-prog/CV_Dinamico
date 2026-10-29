@@ -18,6 +18,7 @@ const {
   avatarUpload,
   updateProfile,
   registerVisit,
+  getVisitCount,
 } = require("../controllers/profile.controller");
 
 const router = Router();
@@ -47,7 +48,7 @@ router.post(
 router.put("/", requireAuth, updateProfile);
 // Endpoints para agregar elementos a cada array
 
-// Ruta para registrar visita única
+router.get("/visits", requireAuth, getVisitCount);
 router.post("/visit", registerVisit);
 
 module.exports = router;

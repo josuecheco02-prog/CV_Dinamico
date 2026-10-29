@@ -24,9 +24,21 @@ const registerVisit = (req, res) => {
       profile.userIds = current.userIds;
       profile.visits = current.visits;
     }
-    res.json({ visits: current.visits });
+    res.json({ registered: true });
   } catch {
     res.status(500).json({ error: "No se pudo registrar la visita." });
+  }
+};
+
+const getVisitCount = (_req, res) => {
+  try {
+    const current = JSON.parse(fs.readFileSync(PROFILE_PATH, "utf8"));
+    profile.visits = Number.isInteger(current.visits) ? current.visits : 0;
+    profile.userIds = Array.isArray(current.userIds) ? current.userIds : [];
+    res.json({ visits: profile.visits });
+  } catch (error) {
+    console.error("No se pudo consultar el contador de visitas:", error);
+    res.status(500).json({ error: "No se pudo consultar el contador de visitas." });
   }
 };
 const path = require("path");
@@ -53,6 +65,8 @@ const avatarUpload = multer({
 const getFullProfile = (req, res) => {
   const publicProfile = { ...profile };
   delete publicProfile.pdfCertifications;
+  delete publicProfile.visits;
+  delete publicProfile.userIds;
   res.json(publicProfile);
 };
 
@@ -217,6 +231,7 @@ module.exports = {
   uploadAvatar,
   updateProfile,
   registerVisit,
+  getVisitCount,
   addSkill,
   addExperience,
   addProject,
