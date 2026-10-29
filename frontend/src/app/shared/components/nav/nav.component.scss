@@ -27,12 +27,16 @@
   position: relative;
 
   &__logo {
+    padding: 0;
+    border: 0;
+    background: none;
     font-family: var(--font-mono);
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--color-text-primary);
     cursor: pointer;
     user-select: none;
+    text-align: left;
 
     &-bracket {
       color: var(--color-accent);

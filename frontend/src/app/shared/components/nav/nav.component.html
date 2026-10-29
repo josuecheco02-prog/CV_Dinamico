@@ -1,8 +1,13 @@
 <nav class="nav">
-  <div class="nav__logo" (click)="scrollTo('hero')" aria-label="Reynaldo Josué Pacheco Chávez">
+  <button
+    class="nav__logo"
+    type="button"
+    (click)="scrollTo('hero')"
+    aria-label="Ir al inicio: Reynaldo Josué Pacheco Chávez"
+  >
     <span class="nav__logo-bracket">&lt;</span>RJPC
     <span class="nav__logo-bracket">/&gt;</span>
-  </div>
+  </button>
 
   <ul class="nav__links">
     @for (item of items(); track item.fragment) {
