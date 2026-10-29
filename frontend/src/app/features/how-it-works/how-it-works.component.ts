@@ -34,13 +34,13 @@ export class HowItWorksComponent {
       color: '#ed64a6',
     },
     {
-      name: 'Netlify',
-      role: 'Despliegue frontend · CD automático desde GitHub',
+      name: 'Multer',
+      role: 'Recepción y validación de archivos PDF',
       color: '#00c7b7',
     },
     {
-      name: 'Render',
-      role: 'Despliegue backend · Node.js · API REST en la nube',
+      name: 'ESLint + Husky',
+      role: 'Análisis de código y validación antes de commit y push',
       color: '#a855f7',
     },
   ];
@@ -54,7 +54,7 @@ export class HowItWorksComponent {
     {
       step: '02',
       title: 'HTTP → Angular',
-      desc: 'ProfileStore usa HttpClient para hacer un único GET /api/profile al cargar la app. El perfil completo se almacena en un signal central.',
+      desc: 'ProfileStore usa HttpClient para cargar el perfil en un signal central. Los metadatos de certificados PDF se consultan aparte y bajo demanda.',
     },
     {
       step: '03',
@@ -68,13 +68,18 @@ export class HowItWorksComponent {
     },
     {
       step: '05',
-      title: 'Deploy → producción',
-      desc: 'El frontend se despliega en Netlify y el backend en Render, ambos con CD automático desde GitHub. La app queda accesible públicamente de forma permanente.',
+      title: 'Acceso → Panel administrador',
+      desc: 'El acceso limita a cinco los intentos fallidos por IP durante 15 minutos. Solo se conserva una sesión activa; el token protege la edición y la carga o eliminación de certificados.',
     },
     {
       step: '06',
-      title: 'Secciones → Orden dinámico',
+      title: 'Perfil → Cambios guardados',
       desc: 'El admin puede reordenar y ocultar secciones desde un panel con drag & drop nativo. El nuevo orden se persiste en profile.json vía PUT /profile, y el frontend refleja los cambios en tiempo real sin recargar.',
+    },
+    {
+      step: '07',
+      title: 'Certificados → Visor PDF',
+      desc: 'Al acercarse a la sección pública se solicitan sus metadatos. El PDF se abre en un diálogo superpuesto que bloquea el scroll del contenido de fondo.',
     },
   ];
 }
