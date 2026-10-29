@@ -1,6 +1,6 @@
-# ✅ Implementación completa — CV Interactivo
+# CV Interactivo
 
-> Full Stack · Angular 20 + Express.js · IA Simulada · Netlify + Render
+> Full Stack · Angular 20 + Express.js · Asistente IA simulado · Administración de perfil
 
 ---
 
@@ -8,24 +8,33 @@
 
 ```
 perfil/
-├── package.json                        ← Scripts raíz (dev, tunnel, install:all)
+├── package.json                        ← Scripts raíz (dev, lint, install:all)
 ├── .gitignore
+├── eslint.config.mjs                   ← Reglas ESLint para backend, TypeScript y templates Angular
+├── .husky/                             ← Validaciones pre-commit, commit-msg y pre-push
+├── .vscode/                            ← Ajustes y extensión recomendada para ESLint
 │
 ├── backend/
-│   ├── package.json
-│   ├── .env                            ← PORT, FRONTEND_URL
-│   └── src/
-│       ├── app.js                      ← Bootstrap Express
+│   ├── package.json                    ← Scripts y dependencias del API
+│   ├── .env                            ← PORT, FRONTEND_URL, ADMIN_PASSWORD
+│   ├── src/
+│       ├── app.js                      ← Bootstrap Express y archivos estáticos
 │       ├── data/
 │       │   └── profile.json            ← Fuente de datos (simula BD)
 │       ├── controllers/
 │       │   ├── profile.controller.js   ← Lógica de endpoints de perfil
+│       │   ├── pdf-certification.controller.js ← Gestión de certificados PDF
+│       │   ├── auth.controller.js      ← Sesión única de administración
 │       │   └── ai.controller.js        ← Motor de IA simulada
 │       ├── routes/
 │       │   ├── profile.routes.js
+│       │   ├── auth.routes.js
 │       │   └── ai.routes.js
 │       └── middlewares/
+│           ├── auth.middleware.js      ← Protección de rutas administrativas
 │           └── cors.middleware.js
+│   └── tests/
+│       └── auth.test.js                ← Pruebas de sesión, rate limit y PDFs
 │
 └── frontend/
     └── src/
@@ -42,7 +51,9 @@ perfil/
             │   ├── models/
             │   │   └── profile.model.ts     ← Interfaces TypeScript completas
             │   └── services/
-            │       └── profile.store.ts     ← Signal store centralizado
+            │       ├── profile.store.ts     ← Estado reactivo del perfil
+            │       ├── auth.service.ts      ← Sesión de administrador
+            │       └── pdf-certification.store.ts ← API y carga de certificados
             ├── features/
             │   ├── hero/                    ← Sección intro, avatar, social links
             │   ├── about/                   ← Bio + formación académica
@@ -50,14 +61,19 @@ perfil/
             │   ├── experience/              ← Timeline expandible
             │   ├── projects/               ← Cards con filtros por tipo
             │   ├── certifications/          ← Certificaciones + logros
-            │   └── how-it-works/            ← Stack, flujo y diagrama de arquitectura
+            │   ├── pdf-certifications/      ← Listado bajo demanda y visor PDF
+            │   └── how-it-works/            ← Stack y flujo de datos
             ├── ai-chat/                     ← Chat flotante con IA
             └── shared/
-                └── components/
+                ├── components/
                     ├── nav/                 ← Navbar sticky + menú mobile
+                    ├── admin-panel/         ← Acceso y ajustes de administración
+                    ├── edit-profile/        ← Edición de perfil y carga de PDFs
                     ├── section-title/       ← Encabezado reutilizable de sección
                     ├── badge/               ← Chip de estado/nivel
                     └── tag-chip/            ← Botón de filtro seleccionable
+                └── directives/
+                    └── input-filter.directive.ts ← Filtro reutilizable de entrada
 ```
 
 ---
@@ -74,7 +90,24 @@ perfil/
 | `GET` | `/api/profile/projects` | Proyectos | `?featured=true`, `?category=web\|api\|mobile\|oss` |
 | `GET` | `/api/profile/certifications` | Certificaciones + logros | — |
 | `GET` | `/api/profile/academic` | Formación académica | — |
+| `PUT` | `/api/profile` | Guarda el perfil (requiere token admin) | JSON: perfil actualizado |
+| `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | — |
+| `POST` | `/api/profile/pdf-certifications` | Sube un PDF (requiere token admin; máximo 7.5 MB) | multipart: `pdf`, `name`, `issuer`, `date` |
+| `DELETE` | `/api/profile/pdf-certifications/:id` | Elimina un certificado (requiere token admin) | — |
+| `POST` | `/api/auth/login` | Inicia sesión de administración | JSON: `password` |
+| `GET` | `/api/auth/session` | Valida el token de sesión actual | Header: `x-admin-token` |
+| `POST` | `/api/auth/logout` | Cierra la sesión (requiere token admin) | Header: `x-admin-token` |
 | `GET` | `/api/ai/ask` | Consulta al asistente IA | `?query=texto` |
+
+`GET /api/profile` no incluye los metadatos de los certificados PDF. La sección
+pública solicita el listado cuando se aproxima a la pantalla; los archivos se
+sirven desde `/uploads/certifications/:id.pdf`.
+
+El panel de administración admite una sola sesión activa. Los cambios al perfil
+y las operaciones protegidas de PDFs requieren el token de esa sesión. Se permiten
+cinco intentos fallidos por IP cada 15 minutos. Los PDFs se limitan a 7.5 MB; el
+archivo se guarda en `backend/public/uploads/certifications/` y sus metadatos en
+`backend/src/data/profile.json`.
 
 ---
 
@@ -95,6 +128,22 @@ ProfileStore (Angular)
                 │
                 ▼
         Feature Components  ──→  leen signals, renderizan UI
+
+Visitante se acerca a Certificaciones PDF
+     │
+     ▼  GET /api/profile/pdf-certifications
+PdfCertificationStore  ──→  obtiene metadatos bajo demanda
+     │
+     ▼  selecciona certificado
+Visor PDF  ──→  solicita el archivo y bloquea el scroll del fondo
+
+Administrador inicia sesión
+     │
+     ▼  POST /api/auth/login
+Express  ──→  limita intentos y mantiene un token activo
+     │
+     ├──▶ PUT /api/profile                       guarda cambios del perfil
+     └──▶ POST /api/profile/pdf-certifications   sube certificados
 
 Usuario escribe en chat
      │
@@ -117,9 +166,11 @@ AiChatComponent  ──→  muestra respuesta con animación
 | 04 | Experiencia | `ExperienceComponent` | Timeline expandible por tarjeta |
 | 05 | Proyectos | `ProjectsComponent` | Filtro por tipo, cards con links |
 | 06 | Certificaciones | `CertificationsComponent` | Grid certs + logros con íconos |
-| 07 | Cómo funciona | `HowItWorksComponent` | Stack coloreado, flujo y diagrama ASCII |
+| 07 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda y visor modal |
+| 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo, sesión admin y PDFs |
 | — | Chat IA | `AiChatComponent` | FAB flotante, typing indicator, Enter para enviar |
-| — | Navbar | `NavComponent` | Scroll spy, sticky, menú mobile hamburguesa |
+| — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
+| — | Navbar | `NavComponent` | Navegación sticky y menú mobile |
 
 ---
 
@@ -169,16 +220,24 @@ npm run lint
 
 # Aplicar automáticamente las correcciones disponibles
 npm run lint:fix
+
+# Ejecutar pruebas del backend
+npm test --prefix backend
+
+# Compilar el frontend
+npm run build --prefix frontend
 ```
 
 ESLint incluye las reglas recomendadas de SonarJS para detectar problemas comunes
-de errores, mantenibilidad y seguridad en JavaScript y TypeScript. Para análisis
-completo del proyecto con SonarQube, configura también el servidor o SonarCloud.
-Husky ejecuta `npm run lint` antes de cada `git push`; si el análisis falla, el
-push se cancela. También valida el formato Conventional Commits antes de cada
-commit, por ejemplo `feat: agrega modo oscuro` o `fix(api): valida el perfil`.
-Para habilitar los hooks después de clonar el proyecto, instala las dependencias
-de la raíz con `npm install`.
+de errores, mantenibilidad y seguridad en JavaScript, TypeScript y templates
+Angular. VS Code puede mostrar los diagnósticos al escribir y ofrecer correcciones
+al guardar; instala la extensión recomendada `dbaeumer.vscode-eslint`.
+
+Husky ejecuta `npm run lint` antes de cada commit y cada push. Commitlint valida
+el formato Conventional Commits antes de cada commit; usa asuntos en minúsculas,
+por ejemplo `feat: agrega modo oscuro` o `fix(api): valida el perfil`. Para
+habilitar los hooks después de clonar el proyecto, instala las dependencias de
+la raíz con `npm install`.
 
 ---
 
@@ -194,18 +253,21 @@ de la raíz con `npm install`.
 | Runtime | Node.js | — |
 | Datos | JSON (profile.json) | — |
 | Orquestación | concurrently | 8.x |
-| Despliegue | Netlify (frontend) + Render (backend) | — |
+| Calidad | ESLint + SonarJS + Husky + Commitlint | — |
 
 ---
 
 ## Buenas prácticas aplicadas
 
-- **Un único GET** al iniciar la app; filtrado 100% en cliente con `computed()`
-- **Signal store** centralizado (`ProfileStore`) — los componentes solo leen, nunca mutilan estado directamente
+- **Carga inicial del perfil** con un GET; los filtros locales usan `computed()`. La lista PDF se consulta bajo demanda.
+- **Signal store** centralizado (`ProfileStore`) — el perfil se actualiza en el estado compartido tras confirmación de la API
 - **Standalone components** — sin módulos Angular, imports explícitos por componente
 - **`input()` / `output()`** en lugar de decoradores `@Input` / `@Output`
 - **`@if` / `@for`** (flujo de control nativo) — sin `*ngIf` ni `*ngFor`
 - **CORS restrictivo** — solo permite el origen del frontend configurado en `.env`
+- **Sesión admin única** — token en memoria, rutas protegidas y límite de intentos de acceso
+- **Certificados PDF** — validación del archivo y carga de metadatos bajo demanda
+- **Validación de entradas** — teléfono de 10 dígitos, filtro de caracteres configurado y límites de archivo
 - **Validación en API** — longitud máxima de query, tipo y presencia verificados antes de procesar
+- **Lint en flujo de trabajo** — ESLint en VS Code, pre-commit y pre-push; Commitlint en commit-msg
 - **BEM** para todos los estilos, variables CSS globales, sin `ngClass` / `ngStyle`
-- **Sin `console.log`** en producción salvo el arranque del servidor
