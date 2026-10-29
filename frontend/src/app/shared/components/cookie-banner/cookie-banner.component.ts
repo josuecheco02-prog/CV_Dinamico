@@ -13,7 +13,7 @@ import { CookieConsentService } from './cookie-consent.service';
           Este sitio utiliza cookies para contar visitas únicas. Al continuar, aceptas el uso de
           cookies.
         </span>
-        <button type="button" autofocus (click)="accept()" pcTooltip="Aceptar cookies">
+        <button type="button" (click)="accept()" pcTooltip="Aceptar cookies">
           Aceptar
         </button>
       </div>
