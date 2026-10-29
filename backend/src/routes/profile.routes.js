@@ -1,6 +1,12 @@
 const { Router } = require("express");
 const requireAuth = require("../middlewares/auth.middleware");
 const {
+  getPdfCertifications,
+  parsePdfUpload,
+  uploadPdfCertification,
+  deletePdfCertification,
+} = require("../controllers/pdf-certification.controller");
+const {
   getFullProfile,
   getPersonal,
   getSkills,
@@ -23,6 +29,14 @@ router.get("/experience", getExperience);
 router.get("/projects", getProjects);
 router.get("/certifications", getCertifications);
 router.get("/academic", getAcademic);
+router.get("/pdf-certifications", getPdfCertifications);
+router.post(
+  "/pdf-certifications",
+  requireAuth,
+  parsePdfUpload,
+  uploadPdfCertification,
+);
+router.delete("/pdf-certifications/:id", requireAuth, deletePdfCertification);
 router.post(
   "/avatar",
   requireAuth,
