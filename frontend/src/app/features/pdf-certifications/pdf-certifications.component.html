@@ -1,0 +1,76 @@
+<section id="pdf-certifications" class="pdf-certs section">
+  <div class="container">
+    <app-section-title
+      sectionId="pdf-certifications"
+      title="Certificaciones en PDF"
+      subtitle="Documentos de acreditación y formación profesional"
+    />
+
+    @if (store.loading()) {
+      <p class="pdf-certs__status" role="status">Cargando certificaciones…</p>
+    } @else if (store.error()) {
+      <div class="pdf-certs__status" role="alert">
+        <p>{{ store.error() }}</p>
+        <button class="pdf-certs__retry" (click)="store.load(true)">Reintentar</button>
+      </div>
+    } @else if (store.certificates().length === 0) {
+      <p class="pdf-certs__status">Próximamente se agregarán certificados para consultar.</p>
+    } @else {
+      <div class="pdf-certs__grid">
+        @for (certificate of store.certificates(); track certificate.id) {
+          <button
+            class="pdf-certs__card surface-card"
+            (click)="openViewer(certificate)"
+            [attr.aria-label]="'Ver certificado PDF: ' + certificate.name"
+          >
+            <span class="pdf-certs__icon" aria-hidden="true">PDF</span>
+            <span class="pdf-certs__details">
+              <span class="pdf-certs__name">{{ certificate.name }}</span>
+              @if (certificate.issuer) {
+                <span class="pdf-certs__issuer">{{ certificate.issuer }}</span>
+              }
+              @if (certificate.date) {
+                <span class="pdf-certs__date">{{ certificate.date }}</span>
+              }
+            </span>
+            <span class="pdf-certs__open" aria-hidden="true">Ver ↗</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+@if (selectedCertificate(); as certificate) {
+  <dialog
+    #viewerDialog
+    class="pdf-viewer"
+    aria-labelledby="pdf-viewer-title"
+    tabindex="-1"
+    (keydown.escape)="closeViewer()"
+    (click)="closeViewerOnBackdrop($event)"
+    (close)="closeViewer()"
+  >
+    <header class="pdf-viewer__header">
+      <div class="pdf-viewer__heading">
+        <h2 id="pdf-viewer-title">{{ certificate.name }}</h2>
+        @if (certificate.issuer || certificate.date) {
+          <p>
+            {{ certificate.issuer }}{{ certificate.issuer && certificate.date ? ' · ' : ''
+            }}{{ certificate.date }}
+          </p>
+        }
+      </div>
+      <div class="pdf-viewer__actions">
+        <a [href]="store.pdfUrl(certificate.id)" target="_blank" rel="noopener">
+          Abrir en otra pestaña ↗
+        </a>
+        <button (click)="closeViewer()" aria-label="Cerrar visor">✕</button>
+      </div>
+    </header>
+    <iframe
+      [src]="store.pdfResourceUrl(certificate.id)"
+      [title]="'Visor de ' + certificate.name"
+    ></iframe>
+  </dialog>
+}

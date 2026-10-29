@@ -1,0 +1,118 @@
+import {
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { PdfCertification } from '../../core/models/profile.model';
+import { PdfCertificationStore } from '../../core/services/pdf-certification.store';
+import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
+
+@Component({
+  selector: 'app-pdf-certifications',
+  imports: [SectionTitleComponent],
+  templateUrl: './pdf-certifications.component.html',
+  styleUrl: './pdf-certifications.component.scss',
+})
+export class PdfCertificationsComponent implements OnInit, OnDestroy {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private observer?: IntersectionObserver;
+
+  readonly store = inject(PdfCertificationStore);
+  readonly selectedCertificate = signal<PdfCertification | null>(null);
+  private readonly viewerDialog = viewChild<ElementRef<HTMLDialogElement>>('viewerDialog');
+  private scrollLock?: {
+    scrollY: number;
+    bodyPosition: string;
+    bodyTop: string;
+    bodyWidth: string;
+    bodyOverflow: string;
+    htmlOverflow: string;
+  };
+  private readonly syncViewerDialog = effect(() => {
+    const certificate = this.selectedCertificate();
+    const dialog = this.viewerDialog()?.nativeElement;
+
+    if (!certificate) {
+      if (dialog?.open) dialog.close();
+      this.unlockPageScroll();
+      return;
+    }
+
+    if (dialog && !dialog.open) {
+      this.lockPageScroll();
+      dialog.showModal();
+    }
+  });
+
+  ngOnInit(): void {
+    if (!('IntersectionObserver' in globalThis)) {
+      this.store.load();
+      return;
+    }
+
+    this.observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          this.store.load();
+          this.observer?.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    this.observer.observe(this.elementRef.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.unlockPageScroll();
+  }
+
+  openViewer(certificate: PdfCertification): void {
+    this.selectedCertificate.set(certificate);
+  }
+
+  closeViewer(): void {
+    this.selectedCertificate.set(null);
+  }
+
+  closeViewerOnBackdrop(event: MouseEvent): void {
+    if (event.target === this.viewerDialog()?.nativeElement) this.closeViewer();
+  }
+
+  private lockPageScroll(): void {
+    if (this.scrollLock) return;
+    const body = document.body;
+    const html = document.documentElement;
+    const scrollY = window.scrollY;
+    this.scrollLock = {
+      scrollY,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      htmlOverflow: html.style.overflow,
+    };
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    html.style.overflow = 'hidden';
+  }
+
+  private unlockPageScroll(): void {
+    const lockedStyles = this.scrollLock;
+    if (!lockedStyles) return;
+    document.body.style.position = lockedStyles.bodyPosition;
+    document.body.style.top = lockedStyles.bodyTop;
+    document.body.style.width = lockedStyles.bodyWidth;
+    document.body.style.overflow = lockedStyles.bodyOverflow;
+    document.documentElement.style.overflow = lockedStyles.htmlOverflow;
+    this.scrollLock = undefined;
+    window.scrollTo(0, lockedStyles.scrollY);
+  }
+}
