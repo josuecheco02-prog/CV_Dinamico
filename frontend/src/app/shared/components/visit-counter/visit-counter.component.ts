@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
+import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { TooltipDirective } from '../../directives';
 
@@ -8,7 +9,7 @@ import { TooltipDirective } from '../../directives';
   standalone: true,
   imports: [CommonModule, TooltipDirective],
   template: `
-    @if (visits() !== null) {
+    @if (auth.isAdmin() && visits() !== null) {
       <div pcTooltip="Número de visitas únicas" class="visit-counter">
         <span>Visitas: {{ visits() }}</span>
       </div>
@@ -17,8 +18,19 @@ import { TooltipDirective } from '../../directives';
   styleUrl: './visit-counter.component.scss',
 })
 export class VisitCounterComponent implements OnInit, OnDestroy {
+  readonly auth = inject(AuthService);
   visits = signal<number | null>(null);
   private handler = () => this.updateVisits();
+
+  constructor() {
+    effect(() => {
+      if (this.auth.isAdmin()) {
+        this.loadVisitCount();
+      } else {
+        this.visits.set(null);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.updateVisits();
@@ -42,10 +54,27 @@ export class VisitCounterComponent implements OnInit, OnDestroy {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId }),
     })
-      .then((res) => res.json())
-      .then((data) => {
+      .then((res) => {
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+      })
+      .catch((error: unknown) => {
+        console.error('No se pudo registrar la visita:', error);
+      });
+  }
+
+  private loadVisitCount(): void {
+    fetch(`${environment.api}/profile/visits`, {
+      headers: { 'x-admin-token': this.auth.getToken() },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data: { visits?: unknown }) => {
         if (typeof data.visits === 'number') this.visits.set(data.visits);
       })
-      .catch(() => this.visits.set(null));
+      .catch((error: unknown) => {
+        console.error('No se pudo cargar el contador de visitas:', error);
+      });
   }
 }
