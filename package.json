@@ -3,13 +3,25 @@
   "version": "1.0.0",
   "description": "CV interactivo — scripts raíz para orquestar backend y frontend",
   "scripts": {
-    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
     "dev": "concurrently --names \"API,NG\" --prefix-colors \"green,cyan\" \"npm run dev --prefix backend\" \"npm run start --prefix frontend\"",
+    "lint": "eslint backend/src frontend/src --ext .js,.ts,.html",
+    "lint:fix": "eslint backend/src frontend/src --ext .js,.ts,.html --fix",
+    "prepare": "husky",
     "start:backend": "npm run dev --prefix backend",
     "start:frontend": "npm run start --prefix frontend"
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^9.0.0",
+    "angular-eslint": "^20.0.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^9.0.0",
+    "eslint-plugin-sonarjs": "^4.2.2",
+    "globals": "^16.0.0",
+    "husky": "^9.1.7",
+    "typescript-eslint": "^8.0.0"
   },
   "dependencies": {
     "@angular/cdk": "^21.2.6"
