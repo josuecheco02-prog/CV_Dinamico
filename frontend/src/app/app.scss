@@ -5,13 +5,25 @@
 
   &__text {
     text-align: center;
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     font-size: 0.85rem;
     font-family: var(--font-mono);
   }
 
   &__accent {
-    color: var(--color-accent);
+    color: #c4b5fd;
     font-weight: 600;
   }
+}
+
+.cookie-consent-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(0 0 0 / 12%);
+  backdrop-filter: blur(6px);
+}
+
+html.theme-light .footer__accent {
+  color: #6d28d9;
 }
