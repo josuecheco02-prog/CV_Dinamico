@@ -9,12 +9,12 @@ import { HeroComponent } from './features/hero/hero.component';
 import { HowItWorksComponent } from './features/how-it-works/how-it-works.component';
 import { ProjectsComponent } from './features/projects/projects.component';
 import { SkillsComponent } from './features/skills/skills.component';
+import { PdfCertificationsComponent } from './features/pdf-certifications/pdf-certifications.component';
+import { CookieConsentService } from './shared/components/cookie-banner/cookie-consent.service';
 import { AdminPanelComponent } from './shared/components/admin-panel/admin-panel.component';
 import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-banner.component';
 import { NavComponent } from './shared/components/nav/nav.component';
-import { ThemePickerComponent } from './shared/components/theme-picker/theme-picker.component';
 import { VisitCounterComponent } from './shared/components/visit-counter/visit-counter.component';
-import { TooltipDirective } from './shared/directives';
 import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directive';
 
 @Component({
@@ -27,20 +27,20 @@ import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directi
     ExperienceComponent,
     ProjectsComponent,
     CertificationsComponent,
+    PdfCertificationsComponent,
     HowItWorksComponent,
     AiChatComponent,
-    ThemePickerComponent,
     AdminPanelComponent,
     CookieBannerComponent,
     VisitCounterComponent,
     ScrollRevealDirective,
-    TooltipDirective,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
   private readonly _theme = inject(ThemeService);
+  readonly cookie = inject(CookieConsentService);
   readonly store = inject(ProfileStore);
 
   constructor() {
