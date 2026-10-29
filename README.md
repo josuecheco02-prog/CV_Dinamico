@@ -90,6 +90,8 @@ perfil/
 | `GET` | `/api/profile/projects` | Proyectos | `?featured=true`, `?category=web\|api\|mobile\|oss` |
 | `GET` | `/api/profile/certifications` | Certificaciones + logros | — |
 | `GET` | `/api/profile/academic` | Formación académica | — |
+| `GET` | `/api/profile/visits` | Consulta el total de visitas únicas (requiere token admin) | Header: `x-admin-token` |
+| `POST` | `/api/profile/visit` | Registra una visita tras aceptar cookies; no devuelve el total | JSON: `userId` |
 | `PUT` | `/api/profile` | Guarda el perfil (requiere token admin) | JSON: perfil actualizado |
 | `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | — |
 | `POST` | `/api/profile/pdf-certifications` | Sube un PDF (requiere token admin; máximo 7.5 MB) | multipart: `pdf`, `name`, `issuer`, `date` |
