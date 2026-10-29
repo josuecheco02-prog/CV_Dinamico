@@ -31,17 +31,13 @@ const registerVisit = (req, res) => {
 };
 const path = require("path");
 const fs = require("fs");
+const { randomUUID } = require("crypto");
 const multer = require("multer");
+const sharp = require("sharp");
 const profile = require("../data/profile.json");
 
 const PROFILE_PATH = path.join(__dirname, "../data/profile.json");
 const UPLOADS_DIR = path.join(__dirname, "../../public/uploads");
-
-// ── Multer: almacenamiento en disco ──────────────────────────────────────────
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-  filename: (_req, _file, cb) => cb(null, "avatar.jpg"),
-});
 
 const fileFilter = (_req, file, cb) => {
   if (file.mimetype.startsWith("image/")) cb(null, true);
@@ -49,13 +45,15 @@ const fileFilter = (_req, file, cb) => {
 };
 
 const avatarUpload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB
 });
 
 const getFullProfile = (req, res) => {
-  res.json(profile);
+  const publicProfile = { ...profile };
+  delete publicProfile.pdfCertifications;
+  res.json(publicProfile);
 };
 
 const getPersonal = (req, res) => {
@@ -93,9 +91,37 @@ const getAcademic = (req, res) => {
 };
 
 // ── Avatar upload ─────────────────────────────────────────────────────────────
-const uploadAvatar = (req, res) => {
+const uploadAvatar = async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No se recibió ningún archivo." });
+  }
+
+  let image;
+  try {
+    image = sharp(req.file.buffer, { limitInputPixels: 40000000 }).rotate();
+    await image.metadata();
+  } catch {
+    return res.status(400).json({ error: "El archivo no contiene una imagen válida." });
+  }
+
+  let optimizedAvatar;
+  try {
+    optimizedAvatar = await image
+      .resize(480, 480, { fit: "cover", position: sharp.strategy.attention })
+      .jpeg({ quality: 82, mozjpeg: true })
+      .toBuffer();
+  } catch {
+    return res.status(400).json({ error: "No se pudo procesar la imagen del avatar." });
+  }
+
+  const tempPath = path.join(UPLOADS_DIR, `.avatar-${randomUUID()}.tmp`);
+  try {
+    await fs.promises.writeFile(tempPath, optimizedAvatar, { flag: "wx" });
+    await fs.promises.rename(tempPath, path.join(UPLOADS_DIR, "avatar.jpg"));
+  } catch (error) {
+    await fs.promises.rm(tempPath, { force: true });
+    console.error("No se pudo guardar la imagen del avatar:", error);
+    return res.status(500).json({ error: "No se pudo guardar la imagen del avatar." });
   }
 
   const baseUrl = `${req.protocol}://${req.get("host")}`;
