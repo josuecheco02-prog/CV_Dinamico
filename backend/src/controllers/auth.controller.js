@@ -11,7 +11,13 @@ const login = (req, res) => {
   }
 
   if (password.trim() !== process.env.ADMIN_PASSWORD) {
-    return res.status(401).json({ error: "Credenciales incorrectas." });
+    const resetTime = req.rateLimit?.resetTime;
+    const resetAt = resetTime instanceof Date ? resetTime.getTime() : Date.now();
+    return res.status(401).json({
+      error: "La contraseña es incorrecta.",
+      remainingAttempts: req.rateLimit?.remaining ?? 0,
+      retryAfterSeconds: Math.max(0, Math.ceil((resetAt - Date.now()) / 1000)),
+    });
   }
 
   activeToken = randomUUID();

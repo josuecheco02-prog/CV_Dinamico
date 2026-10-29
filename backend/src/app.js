@@ -10,6 +10,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ── Middlewares ─────────────────────────────────────────────────────
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 app.use(corsMiddleware);
 app.use(express.json());
 app.use("/uploads", express.static(path.join(__dirname, "../public/uploads")));
@@ -30,6 +32,7 @@ app.use((req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
 // Error handler
 app.use((err, req, res, next) => {
   console.error(err.message);
+  if (res.headersSent) return next(err);
   res.status(500).json({ error: "Error interno del servidor" });
 });
 
