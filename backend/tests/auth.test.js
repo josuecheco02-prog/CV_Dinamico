@@ -49,10 +49,15 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
 
   const profileResponse = await request("/api/profile");
   assert.equal(profileResponse.status, 200);
-  assert.equal(Object.hasOwn(await profileResponse.json(), "pdfCertifications"), false);
+  const publicProfile = await profileResponse.json();
+  assert.equal(Object.hasOwn(publicProfile, "pdfCertifications"), false);
+  assert.equal(Object.hasOwn(publicProfile, "visits"), false);
+  assert.equal(Object.hasOwn(publicProfile, "userIds"), false);
   const backendSkills = await request("/api/profile/skills?category=backend");
   assert.equal(backendSkills.status, 200);
   assert.ok((await backendSkills.json()).every((skill) => skill.category === "backend"));
+  const visitCount = await request("/api/profile/visits");
+  assert.equal(visitCount.status, 401);
   const publicPdfs = await request("/api/profile/pdf-certifications");
   assert.equal(publicPdfs.status, 200);
   const certificates = await publicPdfs.json();
@@ -83,6 +88,11 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   assert.equal(firstLogin.status, 200);
   const firstToken = (await firstLogin.json()).token;
   assert.equal((await protectedRequest(firstToken)).status, 200);
+  const authorizedVisitCount = await request("/api/profile/visits", {
+    headers: { "x-admin-token": firstToken },
+  });
+  assert.equal(authorizedVisitCount.status, 200);
+  assert.equal(typeof (await authorizedVisitCount.json()).visits, "number");
 
   const secondLogin = await login("test-admin-password");
   assert.equal(secondLogin.status, 200);
