@@ -93,6 +93,13 @@ export interface Certification {
   visible: boolean;
 }
 
+export interface PdfCertification {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+}
+
 export type AchievementType = 'award' | 'recognition' | 'publication' | 'talk';
 
 export interface Achievement {
@@ -140,5 +147,6 @@ export const DEFAULT_SECTIONS: Section[] = [
   { id: 'experience', label: 'Experiencia', visible: true, order: 3 },
   { id: 'projects', label: 'Proyectos', visible: true, order: 4 },
   { id: 'certifications', label: 'Certificaciones', visible: true, order: 5 },
-  { id: 'how-it-works', label: 'Cómo funciona', visible: true, order: 6 },
+  { id: 'pdf-certifications', label: 'Certificados PDF', visible: true, order: 6 },
+  { id: 'how-it-works', label: 'Cómo funciona', visible: true, order: 7 },
 ];
