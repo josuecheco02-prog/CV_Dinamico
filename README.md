@@ -189,14 +189,19 @@ El motor de IA en `ai.controller.js` detecta la intención de la consulta por co
 | `experiencia`, `trabajo`, `empresa` | Puesto actual + historial |
 | `proyecto`, `portafolio` | Proyectos destacados |
 | `estudio`, `carrera`, `formaci` | Formación académica |
-| `certif`, `aws`, `scrum` | Certificaciones obtenidas |
+| `certif`, `aws`, `scrum` | Certificaciones y certificados PDF |
+| `pdf`, `visor pdf` | Visor público y gestión administrativa de certificados PDF |
 | `logro`, `premio`, `hackathon` | Logros y reconocimientos |
 | `contacto`, `email`, `linkedin` | Datos de contacto |
 | `quien`, `bio`, `sobre` | Presentación general |
-| `angular`, `frontend` | Detalles stack frontend |
-| `node`, `backend`, `api` | Detalles stack backend |
+| `angular`, `frontend` | Habilidades frontend y experiencia relacionada |
+| `node`, `backend`, `api` | Habilidades backend del perfil y stack de esta aplicación |
+| `visitas`, `cookies` | Registro con consentimiento y contador visible solo para el admin |
+| `admin`, `panel admin` | Sesión única y gestión del perfil |
+| `arquitectura`, `como funciona la pagina` | Stack y funciones actuales, sin afirmar un despliegue configurado |
+| `desplegad`, `despliegue` | Indica que el despliegue sigue pendiente |
 
-> **Listo para swap real:** reemplazar `resolveLocally()` por `resolveWithAI()` con una llamada a OpenAI / Gemini sin modificar el resto de la arquitectura.
+> El chat actual es una IA simulada por intents y palabras clave; no realiza llamadas a OpenAI ni Gemini.
 
 ---
 

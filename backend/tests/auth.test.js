@@ -7,12 +7,14 @@ process.env.ADMIN_PASSWORD = "test-admin-password";
 const authRoutes = require("../src/routes/auth.routes");
 const requireAuth = require("../src/middlewares/auth.middleware");
 const profileRoutes = require("../src/routes/profile.routes");
+const aiRoutes = require("../src/routes/ai.routes");
 
 const app = express();
 app.set("trust proxy", 1);
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/ai", aiRoutes);
 app.get("/protected", requireAuth, (_req, res) => res.json({ ok: true }));
 
 let server;
@@ -56,6 +58,22 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   const backendSkills = await request("/api/profile/skills?category=backend");
   assert.equal(backendSkills.status, 200);
   assert.ok((await backendSkills.json()).every((skill) => skill.category === "backend"));
+  const askAI = async (query) => {
+    const response = await request(`/api/ai/ask?query=${encodeURIComponent(query)}`);
+    assert.equal(response.status, 200);
+    return (await response.json()).answer;
+  };
+  const currentJobAnswer = await askAI("¿Dónde trabaja actualmente?");
+  assert.match(currentJobAnswer, /Grupo Salinas - Banco Azteca/);
+  assert.doesNotMatch(currentJobAnswer, /más de 5 años/);
+  const architectureAnswer = await askAI("¿Cómo está construida la página?");
+  assert.match(architectureAnswer, /Certificaciones PDF/);
+  assert.match(architectureAnswer, /Contador de visitas/);
+  assert.doesNotMatch(architectureAnswer, /Netlify|Render/);
+  const sectionsAnswer = await askAI("¿Cuántas secciones tiene la página?");
+  assert.match(sectionsAnswer, /8 secciones visibles/);
+  assert.match(await askAI("¿Dónde está desplegada?"), /todavía no está configurado/);
+  assert.match(await askAI("¿Qué nivel tiene Angular?"), /Angular.*advanced/);
   const visitCount = await request("/api/profile/visits");
   assert.equal(visitCount.status, 401);
   const publicPdfs = await request("/api/profile/pdf-certifications");

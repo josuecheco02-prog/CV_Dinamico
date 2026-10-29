@@ -16,19 +16,36 @@ const normalize = (text) =>
 
 const topSkills = (n = 5) =>
   profile.skills
-    .filter((s) => ["expert", "advanced"].includes(s.level))
+    .filter((s) => s.visible !== false && ["expert", "advanced"].includes(s.level))
     .slice(0, n)
     .map((s) => s.name)
-    .join(", ");
+    .join(", ") || "no hay habilidades con ese nivel registradas";
 
 const currentJob = () =>
   profile.experience.find((e) => e.current) || profile.experience[0];
 
 const featuredProjects = () =>
   profile.projects
-    .filter((p) => p.featured)
+    .filter((p) => p.featured && p.visible !== false)
     .map((p) => `**${p.name}**: ${p.description}`)
     .join("\n");
+
+const sectionNames = {
+  hero: "Presentación",
+  about: "Sobre mí",
+  skills: "Habilidades",
+  experience: "Experiencia",
+  projects: "Proyectos",
+  certifications: "Certificaciones y logros",
+  "pdf-certifications": "Certificaciones PDF",
+  "how-it-works": "Cómo funciona",
+};
+
+const visibleSectionNames = () =>
+  (profile.sections ?? [])
+    .filter((section) => section.visible !== false)
+    .sort((a, b) => a.order - b.order)
+    .map((section) => sectionNames[section.id] ?? section.id);
 
 // ── Intent detection ─────────────────────────────────────────────────────────
 
@@ -49,7 +66,7 @@ const intents = [
       "herramienta",
     ],
     response: () =>
-      `**${profile.personal.name}** domina principalmente: ${topSkills(6)}.\n\nSu stack principal es Angular + TypeScript en frontend y Node.js / NestJS en backend. También tiene experiencia con Docker, PostgreSQL y MongoDB.`,
+      `Las habilidades registradas en el perfil con nivel avanzado o experto son: ${topSkills(10)}. Para ver el resto de tecnologías y sus niveles, consulta la sección de habilidades del CV.`,
   },
   {
     keywords: [
@@ -62,7 +79,7 @@ const intents = [
     ],
     response: () => {
       const job = currentJob();
-      return `Actualmente trabaja como **${job.role}** en **${job.company}**.\n\nTiene ${profile.experience.length} posiciones en su historial, con más de 5 años de experiencia profesional en desarrollo web.`;
+      return `Actualmente trabaja como **${job.role}** en **${job.company}**.\n\nEl perfil incluye ${profile.experience.length} experiencias laborales.`;
     },
   },
   {
@@ -78,6 +95,43 @@ const intents = [
       `Proyectos destacados:\n\n${featuredProjects()}\n\nPuedes ver más en la sección de proyectos.`,
   },
   {
+    keywords: ["certificaciones pdf", "certificados pdf", "visor pdf", "subir pdf", "pdf"],
+    response: () => {
+      const certificates = profile.pdfCertifications ?? [];
+      const details = certificates
+        .map(
+          (certificate) =>
+            `• **${certificate.name}** — ${certificate.issuer} (${certificate.date})`,
+        )
+        .join("\n");
+      const certificateDetails = details
+        ? `\n\nCertificados disponibles:\n${details}`
+        : "\n\nAún no hay certificados PDF cargados.";
+      return (
+        "El portafolio cuenta con una sección pública para visualizar certificados PDF. " +
+        "El administrador puede iniciar sesión para agregar o eliminar certificados." +
+        certificateDetails
+      );
+    },
+  },
+  {
+    keywords: ["contador de visitas", "visitas", "cookies", "consentimiento"],
+    response: () =>
+      "El contador registra visitas únicas solo después de aceptar las cookies. El total únicamente se muestra y consulta desde la sesión autenticada del administrador.",
+  },
+  {
+    keywords: [
+      "administrador",
+      "admin",
+      "panel admin",
+      "iniciar sesion",
+      "intentos fallidos",
+      "cerrar sesion",
+    ],
+    response: () =>
+      "El panel de administración permite editar el perfil y gestionar certificados PDF. Solo se permite una sesión de administrador activa; después de cinco intentos fallidos de acceso se aplica un bloqueo temporal de 15 minutos.",
+  },
+  {
     keywords: [
       "estudio",
       "carrera",
@@ -89,7 +143,7 @@ const intents = [
     ],
     response: () => {
       const edu = profile.academic[0];
-      return `Estudió **${edu.degree}** en el ${edu.institution} (${edu.period.start}–${edu.period.end}). ${edu.description}`;
+      return `Estudió **${edu.degree}** en **${edu.institution}** (${edu.period.start}–${edu.period.end}). ${edu.description}`;
     },
   },
   {
@@ -98,7 +152,14 @@ const intents = [
       const certs = profile.certifications
         .map((c) => `• **${c.name}** — ${c.issuer} (${c.date})`)
         .join("\n");
-      return `Certificaciones obtenidas:\n\n${certs}`;
+      const pdfCerts = (profile.pdfCertifications ?? [])
+        .map((c) => `• **${c.name}** — ${c.issuer} (${c.date})`)
+        .join("\n");
+      const pdfDetails = pdfCerts ? `\n\nCertificados PDF:\n${pdfCerts}` : "";
+      return (
+        `Certificaciones y logros académicos:\n\n${certs || "No hay certificaciones registradas."}` +
+        pdfDetails
+      );
     },
   },
   {
@@ -141,19 +202,60 @@ const intents = [
       "acerca de",
       "presentate",
       "nombre",
+      "bio",
+      "presentacion",
     ],
     response: () =>
       `Soy el asistente de **${profile.personal.name}**, ${profile.personal.role} ubicado en ${profile.personal.location}.\n\n${profile.bio.summary}`,
   },
   {
     keywords: ["angular", "frontend", "react", "vue"],
-    response: () =>
-      `**${profile.personal.name}** es experto en **Angular** (su stack principal). Tiene nivel avanzado en TypeScript y maneja standalone components con signals. Ha liderado migraciones de aplicaciones legacy ASP/PHP a Angular moderno en Canal Once.`,
+    response: (query) => {
+      const normalizedQuery = normalize(query);
+      const requestedTechnology = ["angular", "react", "vue"].find((technology) =>
+        normalizedQuery.includes(technology),
+      );
+      const requestedSkill = profile.skills.find(
+        (skill) =>
+          skill.visible !== false &&
+          requestedTechnology &&
+          normalize(skill.name).includes(requestedTechnology),
+      );
+      const experience = profile.experience
+        .filter(
+          (job) =>
+            requestedTechnology &&
+            job.description.toLowerCase().includes(requestedTechnology),
+        )
+        .map((job) => `${job.role} en ${job.company}`)
+        .join("; ");
+      const frontendSkills = profile.skills
+        .filter((skill) => skill.visible !== false && skill.category === "frontend")
+        .map((skill) => `${skill.name} (${skill.level})`)
+        .join(", ");
+      const skillSummary = requestedSkill
+        ? `El perfil registra **${requestedSkill.name}** con nivel ${requestedSkill.level}.`
+        : `Las habilidades frontend registradas incluyen: ${frontendSkills}.`;
+      const experienceSummary = experience
+        ? ` Experiencia relacionada con ${requestedTechnology}: ${experience}.`
+        : "";
+      return `${skillSummary}${experienceSummary}`;
+    },
   },
   {
     keywords: ["node", "backend", "api", "servidor", "express", "nest"],
-    response: () =>
-      `En backend trabaja con **Node.js**, **Express** y **.NET Core**. Ha construido APIs REST, sistemas de manufactura y reportes KPI con SQL Server, Oracle y MySQL.`,
+    response: () => {
+      const backendSkills = profile.skills
+        .filter(
+          (skill) =>
+            skill.visible !== false &&
+            ["backend", "tools"].includes(skill.category) &&
+            ["advanced", "expert"].includes(skill.level),
+        )
+        .map((skill) => skill.name)
+        .join(", ");
+      return `En el perfil aparecen como habilidades backend de nivel avanzado: ${backendSkills || "no hay habilidades registradas con ese nivel"}. El portafolio, por su parte, utiliza Express.js y Node.js para su API.`;
+    },
   },
   // ── Intents: Cómo funciona la página ─────────────────────────────────────
   {
@@ -183,7 +285,7 @@ const intents = [
       "arquitectura",
     ],
     response: () =>
-      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — standalone components + signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos (simula base de datos)\n• **IA simulada** — motor de intents por keywords en el backend\n• **Netlify** — despliegue del frontend con CD automático\n• **Render** — despliegue del backend (Node.js en la nube)\n\nPuedes verlo en detalle en la sección **"Cómo funciona"** de la página.`,
+      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — componentes standalone y Signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos del perfil\n• **IA simulada** — detección local de intenciones por palabras clave\n• **Panel de administración** — edición de perfil con sesión única\n• **Certificaciones PDF** — carga administrativa y visor público\n• **Contador de visitas** — registro con consentimiento y total privado para el administrador\n\nEl despliegue aún no se ha configurado. Puedes ver el flujo en la sección **"Cómo funciona"** de la página.`,
   },
   {
     keywords: [
@@ -201,7 +303,7 @@ const intents = [
   {
     keywords: ["signal", "signals", "estado", "store", "rxjs", "reactivo"],
     response: () =>
-      `El estado de la app se gestiona con **Signals de Angular 20** (sin RxJS ni NgRx).\n\n• \`ProfileStore\` — servicio central con \`signal<Profile>\`\n• \`computed()\` — deriva skills y proyectos filtrados sin mutar el estado\n• Los componentes solo leen señales, nunca las modifican directamente\n• Filtros de categoría cambian signals locales; la UI reacciona automáticamente.`,
+      `El estado de la interfaz se gestiona con **Signals de Angular 20**.\n\n• \`ProfileStore\` — servicio central con \`signal<Profile>\`\n• \`computed()\` — deriva habilidades y proyectos filtrados\n• HttpClient usa observables para las solicitudes HTTP\n• Los filtros actualizan signals locales y la UI reacciona automáticamente.`,
   },
   {
     keywords: [
@@ -223,15 +325,12 @@ const intents = [
       "render",
       "deploy",
       "despliegue",
+      "desplegad",
       "produccion",
       "publicar",
-      "url publica",
-      "exponer",
-      "compartir",
-      "acceso externo",
     ],
     response: () =>
-      `La app está desplegada con:\n\n• **Netlify** → frontend (Angular) con CD automático desde GitHub\n• **Render** → backend (Express / Node.js) con CD automático desde GitHub\n\nCada push a la rama principal dispara un nuevo deploy en ambas plataformas de forma gratuita.`,
+      "El despliegue todavía no está configurado; se contempla como un siguiente paso del proyecto.",
   },
   {
     keywords: [
@@ -242,8 +341,16 @@ const intents = [
       "que muestra",
       "contenido",
     ],
-    response: () =>
-      `La página tiene **7 secciones principales**:\n\n1. 🦸 **Hero** — presentación, avatar y redes\n2. 👤 **Sobre mí** — bio y formación académica\n3. 💡 **Skills** — tecnologías con filtro por categoría\n4. 💼 **Experiencia** — timeline laboral expandible\n5. 🚀 **Proyectos** — cards con filtros por tipo\n6. 🏆 **Logros y Certificaciones**\n7. ⚙️ **Cómo funciona** — arquitectura técnica de la página\n\nMás el **chat IA** y el **selector de tema** como elementos flotantes.`,
+    response: () => {
+      const sections = visibleSectionNames();
+      const sectionList = sections
+        .map((name, index) => `${index + 1}. **${name}**`)
+        .join("\n");
+      return (
+        `La página tiene **${sections.length} secciones visibles**:\n\n${sectionList}` +
+        "\n\nTambién incluye el chat IA y el panel de administración."
+      );
+    },
   },
 ];
 
@@ -255,9 +362,9 @@ const resolveLocally = (query) => {
     intent.keywords.some((kw) => q.includes(normalize(kw))),
   );
   if (match)
-    return { answer: match.response(), source: "local-ai", confidence: 0.9 };
+    return { answer: match.response(query), source: "local-ai", confidence: 0.9 };
   return {
-    answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos, formación\n• Cómo funciona esta página, arquitectura, tecnologías\n• La IA simulada, signals, flujo de datos\n• Temas visuales, deploy, secciones de la página`,
+    answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos y formación\n• Certificaciones PDF y panel de administración\n• Cómo funciona esta página, su arquitectura y tecnologías\n• El contador de visitas, la IA simulada o sus secciones`,
     source: "local-ai",
     confidence: 0.2,
   };
