@@ -7,11 +7,11 @@
     />
 
     @if (store.profile(); as p) {
-      <div class="certs__layout">
+      <div class="certs__layout two-column-grid">
         <div class="certs__col">
           <h3 class="certs__col-heading">Certificaciones</h3>
           @for (cert of store.certifications(); track cert.id) {
-            <div class="certs__card">
+            <div class="certs__card surface-card">
               <div class="certs__card-icon">🎓</div>
               <div class="certs__card-info">
                 <div class="certs__card-name">{{ cert.name }}</div>
