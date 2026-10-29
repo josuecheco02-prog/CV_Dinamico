@@ -1,5 +1,7 @@
 # Guía de despliegue — Netlify (frontend) + Render (backend)
 
+> **Plan reemplazado:** esta guía contiene instrucciones anteriores que no contemplan Azure SQL Database Free, las cuotas actuales ni la dependencia local `file:..`. Para el plan vigente, sigue [docs/plan-despliegue-gratuito.md](docs/plan-despliegue-gratuito.md). No apliques los pasos antiguos de `PORT=3000` ni de cambiar `environment.ts` directamente.
+
 ## Requisitos previos
 
 - Repositorio en GitHub con el proyecto subido
