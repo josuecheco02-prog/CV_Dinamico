@@ -50,9 +50,22 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   const profileResponse = await request("/api/profile");
   assert.equal(profileResponse.status, 200);
   assert.equal(Object.hasOwn(await profileResponse.json(), "pdfCertifications"), false);
+  const backendSkills = await request("/api/profile/skills?category=backend");
+  assert.equal(backendSkills.status, 200);
+  assert.ok((await backendSkills.json()).every((skill) => skill.category === "backend"));
   const publicPdfs = await request("/api/profile/pdf-certifications");
   assert.equal(publicPdfs.status, 200);
-  assert.deepEqual(await publicPdfs.json(), []);
+  const certificates = await publicPdfs.json();
+  assert.ok(Array.isArray(certificates));
+  assert.ok(
+    certificates.every(
+      (certificate) =>
+        typeof certificate.id === "string" &&
+        typeof certificate.name === "string" &&
+        typeof certificate.issuer === "string" &&
+        typeof certificate.date === "string",
+    ),
+  );
   assert.equal(
     (
       await request("/api/profile/pdf-certifications", {
