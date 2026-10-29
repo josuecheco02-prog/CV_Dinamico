@@ -6,7 +6,7 @@
     "location": "Toluca, Estado de México, México",
     "email": "josue_checo02@hotmail.com",
     "phone": "5526636911",
-    "avatar": "http://localhost:3000/uploads/avatar.jpg?t=1774390733963",
+    "avatar": "http://localhost:3000/uploads/avatar.jpg?t=1793162306473",
     "socials": {
       "github": "",
       "linkedin": "https://www.linkedin.com/in/reynaldo-josué-pacheco-chávez-154249235?utm_source=share_via&utm_content=profile&utm_medium=member_android",
@@ -360,11 +360,15 @@
       "visible": true
     }
   ],
-  "visits": 3,
+  "visits": 7,
   "userIds": [
     "23151642-a106-491c-9f9b-c2d7c0321c3b",
     "3986dcd5-8efc-4fb6-953a-78f36f88da9f",
-    "eff8afc6-22a3-406f-9456-f54f4b483e88"
+    "eff8afc6-22a3-406f-9456-f54f4b483e88",
+    "3027c821-2fa1-4661-a0fe-bc02b90948a1",
+    "afe49c03-45e2-45d1-b976-ff3d6028f13d",
+    "0cd7bcef-b702-47f0-be7d-98bb78e26718",
+    "8662737f-f4ea-4c53-8c85-44ed52aa74a9"
   ],
   "projects": [
     {
@@ -586,10 +590,26 @@
       "order": 5
     },
     {
+      "id": "pdf-certifications",
+      "label": "Certificados PDF",
+      "visible": true,
+      "order": 6
+    },
+    {
       "id": "how-it-works",
       "label": "Cómo funciona",
       "visible": true,
-      "order": 6
+      "order": 7
+    }
+  ],
+  "pdfCertifications": [
+    {
+      "id": "82db0283-63bf-4f15-bcaf-171bb968bdd6",
+      "name": "vvv",
+      "issuer": "vvv",
+      "date": "vvvv",
+      "order": 0,
+      "visible": true
     }
   ]
 }
