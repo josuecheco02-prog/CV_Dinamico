@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000;
+  color: #fff;
   box-shadow: 0 4px 20px color-mix(in srgb, var(--color-accent) 40%, transparent);
   transition:
     transform 0.2s,
@@ -33,7 +33,7 @@
     position: absolute;
     top: -4px;
     right: -4px;
-    background: #3b82f6;
+    background: #1d4ed8;
     color: #fff;
     font-size: 0.55rem;
     font-weight: 700;
@@ -62,7 +62,8 @@
   @media (max-width: 480px) {
     width: calc(100vw - 2rem);
     right: 1rem;
-    bottom: 5rem;
+    bottom: 4.5rem;
+    max-height: calc(100dvh - 6rem);
   }
 
   &__header {
@@ -170,7 +171,7 @@
     border-radius: 8px;
     border: none;
     background: var(--color-accent);
-    color: #000;
+    color: #fff;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -208,7 +209,7 @@
 
     .ai-msg--user & {
       background: var(--color-accent);
-      color: #000;
+      color: #fff;
       border-bottom-right-radius: 4px;
     }
 
@@ -263,5 +264,14 @@
   40% {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .ai-fab {
+    right: 1rem;
+    bottom: 1rem;
+    width: 44px;
+    height: 44px;
   }
 }

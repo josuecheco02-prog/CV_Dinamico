@@ -1,4 +1,12 @@
-import { AfterViewChecked, Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import {
+  AfterViewChecked,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProfileStore } from '../core/services/profile.store';
 import { TooltipDirective } from '../shared/directives';
@@ -20,6 +28,7 @@ export class AiChatComponent implements AfterViewChecked {
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef<HTMLDivElement>;
 
   private readonly store = inject(ProfileStore);
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   readonly open = signal(false);
   readonly messages = signal<Message[]>([
@@ -43,6 +52,13 @@ export class AiChatComponent implements AfterViewChecked {
 
   toggleChat(): void {
     this.open.update((v) => !v);
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeOnOutsideClick(event: MouseEvent): void {
+    if (this.open() && !this.elementRef.nativeElement.contains(event.target as Node)) {
+      this.open.set(false);
+    }
   }
 
   send(): void {
