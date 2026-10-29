@@ -1,12 +1,4 @@
 .skills {
-  &__filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: center;
-    margin-bottom: 2.5rem;
-  }
-
   &__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -14,9 +6,6 @@
   }
 
   &__card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
     padding: 1rem 1.25rem;
     transition:
       border-color 0.2s,

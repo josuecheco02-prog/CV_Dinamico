@@ -6,7 +6,7 @@
       subtitle="Tecnologías y herramientas que uso en el día a día"
     />
 
-    <div class="skills__filters">
+    <div class="skills__filters filter-list">
       @for (cat of categories; track cat.value) {
         <app-tag-chip
           [label]="cat.label"
@@ -19,7 +19,7 @@
 
     <div class="skills__grid">
       @for (skill of store.skills(); track skill.id) {
-        <div class="skills__card">
+        <div class="skills__card surface-card">
           <div class="skills__card-top">
             <span class="skills__name">{{ skill.name }}</span>
             <app-badge [text]="levelLabel(skill.level)" [variant]="levelVariant(skill.level)" />
