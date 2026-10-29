@@ -8,12 +8,14 @@ import { CookieConsentService } from './cookie-consent.service';
   standalone: true,
   template: `
     @if (!cookie.accepted()) {
-      <div class="cookie-banner">
+      <div class="cookie-banner" role="alertdialog" aria-modal="true" aria-label="Aviso de cookies">
         <span>
           Este sitio utiliza cookies para contar visitas únicas. Al continuar, aceptas el uso de
           cookies.
         </span>
-        <button type="button" (click)="accept()" pcTooltip="Aceptar cookies">Aceptar</button>
+        <button type="button" autofocus (click)="accept()" pcTooltip="Aceptar cookies">
+          Aceptar
+        </button>
       </div>
     }
   `,
