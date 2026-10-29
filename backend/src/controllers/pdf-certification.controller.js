@@ -1,0 +1,139 @@
+const fs = require("fs");
+const path = require("path");
+const { randomUUID } = require("crypto");
+const multer = require("multer");
+const profile = require("../data/profile.json");
+
+const PROFILE_PATH = path.join(__dirname, "../data/profile.json");
+const PDF_DIRECTORY = path.join(__dirname, "../../public/uploads/certifications");
+const MAX_PDF_SIZE = 7_500_000;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const pdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_PDF_SIZE, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (
+      !["application/pdf", "application/octet-stream"].includes(file.mimetype) ||
+      path.extname(file.originalname).toLowerCase() !== ".pdf"
+    ) {
+      return callback(new Error("Solo se permiten archivos PDF."));
+    }
+    callback(null, true);
+  },
+});
+
+const parsePdfUpload = (req, res, next) => {
+  pdfUpload.single("pdf")(req, res, (error) => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "El PDF no puede superar los 7.5 MB." });
+    }
+    return res.status(400).json({ error: error.message });
+  });
+};
+
+const getPdfCertifications = (_req, res) => {
+  const certificates = Array.isArray(profile.pdfCertifications) ? profile.pdfCertifications : [];
+  res.json(
+    certificates
+      .filter((certificate) => certificate.visible !== false)
+      .sort((a, b) => a.order - b.order)
+      .map(({ id, name, issuer, date }) => ({ id, name, issuer, date })),
+  );
+};
+
+const uploadPdfCertification = async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "Selecciona un archivo PDF." });
+  }
+  if (!req.file.buffer.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
+    return res.status(400).json({ error: "El archivo no contiene un PDF válido." });
+  }
+
+  const name = typeof req.body.name === "string" ? req.body.name.trim() : "";
+  const issuer = typeof req.body.issuer === "string" ? req.body.issuer.trim() : "";
+  const date = typeof req.body.date === "string" ? req.body.date.trim() : "";
+  if (!name || name.length > 120 || issuer.length > 120 || date.length > 40) {
+    return res.status(400).json({
+      error: "Revisa los datos: el nombre es obligatorio y los campos exceden el límite permitido.",
+    });
+  }
+
+  const id = randomUUID();
+  const filePath = path.join(PDF_DIRECTORY, `${id}.pdf`);
+  const certificate = {
+    id,
+    name,
+    issuer,
+    date,
+    order: (profile.pdfCertifications ?? []).length,
+    visible: true,
+  };
+
+  try {
+    await fs.promises.mkdir(PDF_DIRECTORY, { recursive: true });
+    await fs.promises.writeFile(filePath, req.file.buffer, { flag: "wx" });
+    const updatedProfile = {
+      ...profile,
+      pdfCertifications: [...(profile.pdfCertifications ?? []), certificate],
+    };
+    fs.writeFileSync(PROFILE_PATH, JSON.stringify(updatedProfile, null, 2), "utf8");
+    profile.pdfCertifications = updatedProfile.pdfCertifications;
+  } catch (error) {
+    try {
+      await fs.promises.rm(filePath, { force: true });
+    } catch (cleanupError) {
+      console.error("No se pudo limpiar el archivo PDF temporal:", cleanupError);
+    }
+    console.error("No se pudo guardar la certificación PDF:", error);
+    return res.status(500).json({ error: "No se pudo guardar la certificación PDF." });
+  }
+
+  res.status(201).json(certificate);
+};
+
+const deletePdfCertification = async (req, res) => {
+  const { id } = req.params;
+  if (!UUID_PATTERN.test(id)) {
+    return res.status(400).json({ error: "Identificador de certificado inválido." });
+  }
+
+  const certificates = Array.isArray(profile.pdfCertifications) ? profile.pdfCertifications : [];
+  if (!certificates.some((certificate) => certificate.id === id)) {
+    return res.status(404).json({ error: "No se encontró la certificación PDF." });
+  }
+
+  const updatedProfile = {
+    ...profile,
+    pdfCertifications: certificates
+      .filter((certificate) => certificate.id !== id)
+      .map((certificate, order) => ({ ...certificate, order })),
+  };
+
+  try {
+    fs.writeFileSync(PROFILE_PATH, JSON.stringify(updatedProfile, null, 2), "utf8");
+    profile.pdfCertifications = updatedProfile.pdfCertifications;
+  } catch (error) {
+    console.error("No se pudo eliminar la certificación PDF:", error);
+    return res.status(500).json({ error: "No se pudo eliminar la certificación PDF." });
+  }
+
+  try {
+    await fs.promises.rm(path.join(PDF_DIRECTORY, `${id}.pdf`), { force: true });
+  } catch (error) {
+    console.error("No se pudo eliminar el archivo PDF:", error);
+    return res.status(500).json({
+      error: "Se quitó la certificación del perfil, pero no se pudo eliminar el archivo.",
+    });
+  }
+
+  res.json({ ok: true });
+};
+
+module.exports = {
+  getPdfCertifications,
+  parsePdfUpload,
+  uploadPdfCertification,
+  deletePdfCertification,
+};
