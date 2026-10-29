@@ -1,45 +1,7 @@
-<!-- FAB -->
-<button
-  class="tp-fab"
-  (click)="open.set(!open())"
-  [class.tp-fab--open]="open()"
-  aria-label="Personalizar tema"
-  title="Personalizar tema"
->
-  @if (open()) {
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      width="20"
-      height="20"
-    >
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-  } @else {
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      width="20"
-      height="20"
-    >
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
-      <circle cx="12" cy="12" r="1" />
-      <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-    </svg>
-  }
-</button>
-
-@if (open()) {
-  <div class="tp-panel">
-    <div class="tp-panel__header">
-      <span class="tp-panel__title">Tema</span>
-    </div>
+<div class="tp-panel">
+  <div class="tp-panel__header">
+    <span class="tp-panel__title">Tema</span>
+  </div>
 
     <!-- Toggle dark / light -->
     <div class="tp-panel__section">
@@ -158,5 +120,4 @@
       <span class="tp-preview__chip tp-preview__chip--primary">Primario</span>
       <span class="tp-preview__chip tp-preview__chip--secondary">Secundario</span>
     </div>
-  </div>
-}
+</div>

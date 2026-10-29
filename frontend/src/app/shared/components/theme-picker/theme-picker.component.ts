@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ThemeService } from '../../../core/services/theme.service';
 
@@ -10,5 +10,4 @@ import { ThemeService } from '../../../core/services/theme.service';
 })
 export class ThemePickerComponent {
   readonly theme = inject(ThemeService);
-  readonly open = signal(false);
 }
