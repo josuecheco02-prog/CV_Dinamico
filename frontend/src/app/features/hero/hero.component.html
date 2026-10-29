@@ -126,9 +126,14 @@
     }
   </div>
 
-  <div class="hero__scroll-hint" (click)="scrollTo('about')">
+  <button
+    class="hero__scroll-hint"
+    type="button"
+    aria-label="Desplazarse a la sección Sobre mí"
+    (click)="scrollTo('about')"
+  >
     <div class="hero__scroll-arrow"></div>
-  </div>
+  </button>
 </section>
 
 <dialog

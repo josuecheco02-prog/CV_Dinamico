@@ -218,7 +218,11 @@
     align-items: center;
     gap: 0.5rem;
     cursor: pointer;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--color-text-muted);
+    font: inherit;
     font-size: 0.7rem;
     font-family: var(--font-mono);
     text-transform: uppercase;
