@@ -1,9 +1,17 @@
 @if (open() && draft(); as d) {
-  <div class="ep-overlay" (click)="close()">
-    <div class="ep-drawer" (click)="$event.stopPropagation()">
+  <div class="ep-overlay" tabindex="-1" (click)="close()" (keydown.escape)="close()">
+    <div
+      class="ep-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-profile-title"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keydown)="$event.stopPropagation()"
+    >
       <!-- Header -->
       <header class="ep-drawer__header">
-        <h2 class="ep-drawer__title">
+        <h2 id="edit-profile-title" class="ep-drawer__title">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -33,55 +41,60 @@
       </nav>
 
       <!-- Body -->
-      <div #drawerBody class="ep-drawer__body" (keydown.enter)="onFieldEnter($event)">
+      <div
+        #drawerBody
+        class="ep-drawer__body"
+        tabindex="0"
+        (keydown.enter)="onFieldEnter($event)"
+      >
         <!-- ── PERSONAL ─────────────────────────────────────────────── -->
         @if (activeTab() === 'personal') {
           <div class="ep-section">
             <div class="ep-grid-2">
-              <div class="ep-field">
-                <label class="ep-label">Nombre</label>
+              <label class="ep-field">
+                <span class="ep-label">Nombre</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.name"
                   (ngModelChange)="updatePersonal('name', $event)"
                 />
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">Rol / Título</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Rol / Título</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.role"
                   (ngModelChange)="updatePersonal('role', $event)"
                 />
-              </div>
-              <div class="ep-field ep-field--full">
-                <label class="ep-label">Tagline</label>
+              </label>
+              <label class="ep-field ep-field--full">
+                <span class="ep-label">Tagline</span>
                 <textarea
                   class="ep-input ep-textarea"
                   rows="2"
                   [ngModel]="d.personal.tagline"
                   (ngModelChange)="updatePersonal('tagline', $event)"
                 ></textarea>
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">Ubicación</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Ubicación</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.location"
                   (ngModelChange)="updatePersonal('location', $event)"
                 />
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">Email</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Email</span>
                 <input
                   class="ep-input"
                   type="email"
                   [ngModel]="d.personal.email"
                   (ngModelChange)="updatePersonal('email', $event)"
                 />
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">Teléfono</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Teléfono</span>
                 <input
                   class="ep-input"
                   type="tel"
@@ -94,34 +107,34 @@
                 @if (d.personal.phone && !isPhoneValid(d.personal.phone)) {
                   <span class="ep-error">Ingresa exactamente 10 dígitos.</span>
                 }
-              </div>
+              </label>
             </div>
             <h4 class="ep-subheading">Redes sociales</h4>
             <div class="ep-grid-2">
-              <div class="ep-field">
-                <label class="ep-label">GitHub</label>
+              <label class="ep-field">
+                <span class="ep-label">GitHub</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.socials.github"
                   (ngModelChange)="updateSocial('github', $event)"
                 />
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">LinkedIn</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">LinkedIn</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.socials.linkedin"
                   (ngModelChange)="updateSocial('linkedin', $event)"
                 />
-              </div>
-              <div class="ep-field">
-                <label class="ep-label">Portfolio</label>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Portfolio</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.socials.portfolio"
                   (ngModelChange)="updateSocial('portfolio', $event)"
                 />
-              </div>
+              </label>
             </div>
           </div>
         }
@@ -129,22 +142,23 @@
         <!-- ── BIO ──────────────────────────────────────────────────── -->
         @if (activeTab() === 'bio') {
           <div class="ep-section">
-            <div class="ep-field">
-              <label class="ep-label">Resumen / Sobre mí</label>
+            <label class="ep-field">
+              <span class="ep-label">Resumen / Sobre mí</span>
               <textarea
                 class="ep-input ep-textarea"
                 rows="5"
                 [ngModel]="d.bio.summary"
                 (ngModelChange)="updateBioSummary($event)"
               ></textarea>
-            </div>
+            </label>
 
             <div class="ep-field">
-              <label class="ep-label">Puntos destacados</label>
-              @for (h of d.bio.highlights; track $index) {
+              <span class="ep-label">Puntos destacados</span>
+              @for (h of d.bio.highlights; track $index; let i = $index) {
                 <div class="ep-list-row">
                   <input
                     class="ep-input"
+                    [attr.aria-label]="'Punto destacado ' + (i + 1)"
                     [ngModel]="h"
                     (ngModelChange)="updateHighlight($index, $event)"
                     placeholder="Punto destacado"
@@ -187,8 +201,8 @@
                   </button>
                 </div>
                 <div class="ep-grid-3">
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Nombre</label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Nombre</span>
                     <input
                       class="ep-input"
                       data-new-focus="skills"
@@ -196,11 +210,12 @@
                       (ngModelChange)="updateSkill(i, 'name', $event)"
                       placeholder="ej. Angular"
                     />
-                  </div>
+                  </label>
                   <div class="ep-field">
-                    <label class="ep-label">Categoría</label>
+                    <span class="ep-label">Categoría</span>
                     <select
                       class="ep-input ep-select"
+                      aria-label="Categoría de habilidad"
                       [ngModel]="skill.category"
                       (ngModelChange)="updateSkill(i, 'category', $event)"
                     >
@@ -210,9 +225,10 @@
                     </select>
                   </div>
                   <div class="ep-field">
-                    <label class="ep-label">Nivel</label>
+                    <span class="ep-label">Nivel</span>
                     <select
                       class="ep-input ep-select"
+                      aria-label="Nivel de habilidad"
                       [ngModel]="skill.level"
                       (ngModelChange)="updateSkill(i, 'level', $event)"
                     >
@@ -256,65 +272,65 @@
                   </button>
                 </div>
                 <div class="ep-grid-2">
-                  <div class="ep-field">
-                    <label class="ep-label">Empresa</label>
+                  <label class="ep-field">
+                    <span class="ep-label">Empresa</span>
                     <input
                       class="ep-input"
                       data-new-focus="experience"
                       [ngModel]="exp.company"
                       (ngModelChange)="updateExp(i, 'company', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Rol</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Rol</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.role"
                       (ngModelChange)="updateExp(i, 'role', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Inicio (YYYY-MM)</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Inicio (YYYY-MM)</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.period.start"
                       (ngModelChange)="updateExpPeriod(i, 'start', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Fin (YYYY-MM o vacío)</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Fin (YYYY-MM o vacío)</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.period.end ?? ''"
                       (ngModelChange)="updateExpPeriod(i, 'end', $event)"
                       placeholder="Presente"
                     />
-                  </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Descripción</label>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Descripción</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="3"
                       [ngModel]="exp.description"
                       (ngModelChange)="updateExp(i, 'description', $event)"
                     ></textarea>
-                  </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Tecnologías (separadas por coma)</label>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Tecnologías (separadas por coma)</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.technologies.join(', ')"
                       (ngModelChange)="updateExpList(i, 'technologies', $event)"
                     />
-                  </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Logros (separados por coma)</label>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Logros (separados por coma)</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.achievements.join(', ')"
                       (ngModelChange)="updateExpList(i, 'achievements', $event)"
                     />
-                  </div>
+                  </label>
                   <div class="ep-field">
                     <label class="ep-label ep-label--inline">
                       <input
@@ -360,19 +376,20 @@
                   </button>
                 </div>
                 <div class="ep-grid-2">
-                  <div class="ep-field">
-                    <label class="ep-label">Nombre</label>
+                  <label class="ep-field">
+                    <span class="ep-label">Nombre</span>
                     <input
                       class="ep-input"
                       data-new-focus="projects"
                       [ngModel]="proj.name"
                       (ngModelChange)="updateProject(i, 'name', $event)"
                     />
-                  </div>
+                  </label>
                   <div class="ep-field">
-                    <label class="ep-label">Categoría</label>
+                    <span class="ep-label">Categoría</span>
                     <select
                       class="ep-input ep-select"
+                      aria-label="Categoría del proyecto"
                       [ngModel]="proj.category"
                       (ngModelChange)="updateProject(i, 'category', $event)"
                     >
@@ -382,9 +399,10 @@
                     </select>
                   </div>
                   <div class="ep-field">
-                    <label class="ep-label">Estado</label>
+                    <span class="ep-label">Estado</span>
                     <select
                       class="ep-input ep-select"
+                      aria-label="Estado del proyecto"
                       [ngModel]="proj.status"
                       (ngModelChange)="updateProject(i, 'status', $event)"
                     >
@@ -403,39 +421,39 @@
                       Destacado
                     </label>
                   </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Descripción</label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Descripción</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="2"
                       [ngModel]="proj.description"
                       (ngModelChange)="updateProject(i, 'description', $event)"
                     ></textarea>
-                  </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Tecnologías (separadas por coma)</label>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Tecnologías (separadas por coma)</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.technologies.join(', ')"
                       (ngModelChange)="updateProjectTechs(i, $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Repo URL</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Repo URL</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.links.repo"
                       (ngModelChange)="updateProjectLink(i, 'repo', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Demo URL</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Demo URL</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.links.demo"
                       (ngModelChange)="updateProjectLink(i, 'demo', $event)"
                     />
-                  </div>
+                  </label>
                 </div>
                 <button class="ep-card__remove" (click)="removeProject(i)">✕ Eliminar</button>
               </div>
@@ -472,39 +490,39 @@
                   </button>
                 </div>
                 <div class="ep-grid-2">
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Nombre</label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Nombre</span>
                     <input
                       class="ep-input"
                       data-new-focus="certifications"
                       [ngModel]="cert.name"
                       (ngModelChange)="updateCert(i, 'name', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Emisor</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Emisor</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.issuer"
                       (ngModelChange)="updateCert(i, 'issuer', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Fecha</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Fecha</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.date"
                       (ngModelChange)="updateCert(i, 'date', $event)"
                     />
-                  </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">URL Credencial</label>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">URL Credencial</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.credentialUrl"
                       (ngModelChange)="updateCert(i, 'credentialUrl', $event)"
                     />
-                  </div>
+                  </label>
                 </div>
                 <button class="ep-card__remove" (click)="removeCert(i)">✕ Eliminar</button>
               </div>
@@ -536,27 +554,28 @@
                   </button>
                 </div>
                 <div class="ep-grid-2">
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Título</label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Título</span>
                     <input
                       class="ep-input"
                       data-new-focus="achievements"
                       [ngModel]="ach.title"
                       (ngModelChange)="updateAchievement(i, 'title', $event)"
                     />
-                  </div>
-                  <div class="ep-field">
-                    <label class="ep-label">Fecha</label>
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">Fecha</span>
                     <input
                       class="ep-input"
                       [ngModel]="ach.date"
                       (ngModelChange)="updateAchievement(i, 'date', $event)"
                     />
-                  </div>
+                  </label>
                   <div class="ep-field">
-                    <label class="ep-label">Tipo</label>
+                    <span class="ep-label">Tipo</span>
                     <select
                       class="ep-input ep-select"
+                      aria-label="Tipo de reconocimiento"
                       [ngModel]="ach.type"
                       (ngModelChange)="updateAchievement(i, 'type', $event)"
                     >
@@ -565,15 +584,15 @@
                       }
                     </select>
                   </div>
-                  <div class="ep-field ep-field--full">
-                    <label class="ep-label">Descripción</label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">Descripción</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="2"
                       [ngModel]="ach.description"
                       (ngModelChange)="updateAchievement(i, 'description', $event)"
                     ></textarea>
-                  </div>
+                  </label>
                 </div>
                 <button class="ep-card__remove" (click)="removeAchievement(i)">✕ Eliminar</button>
               </div>
