@@ -9,7 +9,13 @@
       <div class="hero__inner">
         <div class="hero__avatar-wrap">
           <div class="hero__avatar-container">
-            <img [src]="p.personal.avatar" [alt]="p.personal.name" class="hero__avatar" />
+            <img
+              [src]="p.personal.avatar"
+              [alt]="p.personal.name"
+              class="hero__avatar"
+              width="480"
+              height="480"
+            />
             @if (auth.isAdmin()) {
               <label
                 class="hero__avatar-upload"
@@ -124,3 +130,122 @@
     <div class="hero__scroll-arrow"></div>
   </div>
 </section>
+
+<dialog
+  #cropDialog
+  class="avatar-crop-dialog"
+  aria-labelledby="avatar-crop-title"
+  (close)="endCropDrag()"
+  (cancel)="cancelCrop($event)"
+>
+  <div class="avatar-crop-dialog__content">
+    <header class="avatar-crop-dialog__header">
+      <div>
+        <h2 id="avatar-crop-title">Ajustar foto de perfil</h2>
+        <p>Arrastra la imagen para encuadrarla y ajusta el zoom.</p>
+      </div>
+      <button
+        type="button"
+        class="avatar-crop-dialog__close"
+        aria-label="Cerrar recorte"
+        [disabled]="uploading()"
+        (click)="closeCropDialog()"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div
+      class="avatar-crop-dialog__viewport"
+      [class.avatar-crop-dialog__viewport--dragging]="!uploading()"
+      role="img"
+      aria-label="Previsualización circular del recorte de la foto"
+      (pointerdown)="startCropDrag($event)"
+      (pointermove)="moveCrop($event)"
+      (pointerup)="endCropDrag()"
+      (pointercancel)="endCropDrag()"
+    >
+      <img
+        [src]="cropPreview()"
+        alt=""
+        draggable="false"
+        [style.width.%]="previewWidthPercent()"
+        [style.height.%]="previewHeightPercent()"
+        [style.left.%]="(100 - previewWidthPercent()) * cropOffsetX()"
+        [style.top.%]="(100 - previewHeightPercent()) * cropOffsetY()"
+      />
+    </div>
+
+    <div class="avatar-crop-dialog__controls">
+      <label>
+        <span>Zoom <output>{{ cropZoom().toFixed(1) }}×</output></span>
+        <input
+          type="range"
+          min="1"
+          max="3"
+          step="0.01"
+          [value]="cropZoom()"
+          [disabled]="uploading()"
+          (input)="setCropZoom($event)"
+        />
+      </label>
+
+      @if (previewWidthPercent() > 100.5) {
+        <label>
+          <span>Encuadre horizontal</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            [value]="cropOffsetX()"
+            [disabled]="uploading()"
+            (input)="setCropOffsetX($event)"
+          />
+        </label>
+      }
+
+      @if (previewHeightPercent() > 100.5) {
+        <label>
+          <span>Encuadre vertical</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            [value]="cropOffsetY()"
+            [disabled]="uploading()"
+            (input)="setCropOffsetY($event)"
+          />
+        </label>
+      }
+    </div>
+
+    <p class="avatar-crop-dialog__hint">
+      Formatos de imagen · hasta 15 MB y 40 megapíxeles
+    </p>
+
+    @if (uploadError()) {
+      <p class="avatar-crop-dialog__error" role="alert">{{ uploadError() }}</p>
+    }
+
+    <footer class="avatar-crop-dialog__actions">
+      <button
+        type="button"
+        class="btn btn--outline"
+        [disabled]="uploading()"
+        (click)="closeCropDialog()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        [disabled]="uploading()"
+        (click)="uploadCroppedAvatar()"
+      >
+        {{ uploading() ? 'Guardando…' : 'Guardar foto' }}
+      </button>
+    </footer>
+  </div>
+</dialog>

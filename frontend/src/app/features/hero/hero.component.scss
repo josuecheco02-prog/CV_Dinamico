@@ -65,6 +65,7 @@
     background: var(--color-surface);
     box-shadow: 0 0 40px color-mix(in srgb, var(--color-accent) 25%, transparent);
     display: block;
+    object-fit: cover;
   }
 
   &__avatar-upload {
@@ -229,6 +230,52 @@
     width: 1px;
     height: 40px;
     background: linear-gradient(to bottom, var(--color-accent), transparent);
+  }
+
+  @media (max-width: 480px) {
+    padding: 5.5rem 1rem 3rem;
+
+    &__inner {
+      gap: 1.5rem;
+    }
+
+    &__avatar {
+      width: 152px;
+      height: 152px;
+    }
+
+    &__name {
+      font-size: clamp(2rem, 8.5vw, 2.5rem);
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+
+    &__role {
+      font-size: clamp(1rem, 4.6vw, 1.2rem);
+    }
+
+    &__tagline {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    &__actions {
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+
+      .btn {
+        padding-inline: 1rem;
+      }
+    }
+
+    &__scroll-hint {
+      bottom: 1rem;
+    }
+
+    &__scroll-arrow {
+      height: 24px;
+    }
   }
 }
 
