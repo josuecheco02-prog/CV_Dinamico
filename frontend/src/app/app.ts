@@ -16,6 +16,7 @@ import { CookieBannerComponent } from './shared/components/cookie-banner/cookie-
 import { NavComponent } from './shared/components/nav/nav.component';
 import { VisitCounterComponent } from './shared/components/visit-counter/visit-counter.component';
 import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directive';
+import { TranslatePipe } from './shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-root',
@@ -34,6 +35,7 @@ import { ScrollRevealDirective } from './shared/directives/scroll-reveal.directi
     CookieBannerComponent,
     VisitCounterComponent,
     ScrollRevealDirective,
+    TranslatePipe,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
