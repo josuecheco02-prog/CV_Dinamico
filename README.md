@@ -70,6 +70,7 @@ perfil/
                     ├── admin-panel/         ← Acceso y ajustes de administración
                     ├── edit-profile/        ← Edición de perfil y carga de PDFs
                     ├── section-title/       ← Encabezado reutilizable de sección
+                    ├── empty-state/         ← Estado vacío reutilizable con título y subtítulo
                     ├── badge/               ← Chip de estado/nivel
                     └── tag-chip/            ← Botón de filtro seleccionable
                 └── directives/
@@ -129,7 +130,7 @@ ProfileStore (Angular)
      └──▶ computed() experiencia ordenada por fecha
                 │
                 ▼
-        Feature Components  ──→  leen signals, renderizan UI
+        Feature Components  ──→  leen signals, renderizan UI y estados vacíos reutilizables
 
 Visitante se acerca a Certificaciones PDF
      │
@@ -164,15 +165,26 @@ AiChatComponent  ──→  muestra respuesta con animación
 |---|---------|------------|----------------|
 | 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator |
 | 02 | Sobre mí | `AboutComponent` | Bio + cards de educación hover |
-| 03 | Skills | `SkillsComponent` | Filtro por categoría con chips |
-| 04 | Experiencia | `ExperienceComponent` | Timeline expandible por tarjeta |
-| 05 | Proyectos | `ProjectsComponent` | Filtro por tipo, cards con links |
-| 06 | Certificaciones | `CertificationsComponent` | Grid certs + logros con íconos |
-| 07 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda y visor modal |
+| 03 | Skills | `SkillsComponent` | Filtro por categoría y estado vacío reutilizable |
+| 04 | Experiencia | `ExperienceComponent` | Timeline expandible y estado vacío |
+| 05 | Proyectos | `ProjectsComponent` | Filtro por tipo, cards con links y estado vacío por categoría |
+| 06 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
+| 07 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, estado vacío y visor modal |
 | 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo, sesión admin y PDFs |
 | — | Chat IA | `AiChatComponent` | FAB flotante, typing indicator, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
 | — | Navbar | `NavComponent` | Navegación sticky y menú mobile |
+
+---
+
+## Idiomas
+
+La interfaz permite cambiar entre español e inglés desde el selector ES/EN de la
+barra de navegación. La preferencia se guarda en `localStorage` (`cv-language`)
+y actualiza el atributo `lang` del documento. Los textos de interfaz se mantienen
+en `frontend/src/app/i18n/es.json` y `frontend/src/app/i18n/en.json`; las plantillas
+usan `TranslatePipe` para resolverlos. El contenido editable del perfil continúa
+mostrándose en el idioma guardado en el perfil.
 
 ---
 

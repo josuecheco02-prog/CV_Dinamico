@@ -36,6 +36,13 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Languages
+
+The interface supports Spanish and English. Add matching source-text entries to
+`src/app/i18n/es.json` and `src/app/i18n/en.json`, then use the `translate` pipe
+in templates. The selected language is persisted in `localStorage`; profile
+content remains in the language supplied by the profile data.
+
 ## Running unit tests
 
 To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
