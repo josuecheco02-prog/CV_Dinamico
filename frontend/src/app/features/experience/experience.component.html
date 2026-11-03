@@ -2,65 +2,74 @@
   <div class="container">
     <app-section-title
       sectionId="experience"
-      title="Experiencia"
-      subtitle="Historial profesional"
+      [title]="'Experiencia' | translate"
+      [subtitle]="'Historial profesional' | translate"
     />
 
-    <div class="experience__timeline">
-      @for (job of store.experience(); track job.id) {
-        <div class="experience__item">
-          <div
-            class="experience__line-dot"
-            [class.experience__line-dot--current]="job.current"
-          ></div>
+    @if (store.profile()) {
+      @if (store.experience().length > 0) {
+        <div class="experience__timeline">
+          @for (job of store.experience(); track job.id) {
+            <div class="experience__item">
+              <div
+                class="experience__line-dot"
+                [class.experience__line-dot--current]="job.current"
+              ></div>
 
-          <div
-            class="experience__card surface-card"
-            [class.experience__card--expanded]="expandedId() === job.id"
-            role="button"
-            tabindex="0"
-            [attr.aria-expanded]="expandedId() === job.id"
-            [attr.aria-controls]="'experience-detail-' + job.id"
-            (click)="toggle(job.id)"
-            (keydown)="toggleOnKeyboard($event, job.id)"
-          >
-            <div class="experience__card-header">
-              <div class="experience__meta">
-                <span class="experience__period">{{
-                  formatPeriod(job.period.start, job.period.end)
-                }}</span>
-                @if (job.current) {
-                  <app-badge text="Actual" variant="success" />
-                }
-              </div>
-              <h3 class="experience__role">{{ job.role }}</h3>
-              <p class="experience__company">{{ job.company }}</p>
-            </div>
-
-            @if (expandedId() === job.id) {
-              <div class="experience__detail" [id]="'experience-detail-' + job.id">
-                <p class="experience__desc">{{ job.description }}</p>
-
-                <div class="experience__techs">
-                  @for (tech of job.technologies; track tech) {
-                    <span class="experience__tech">{{ tech }}</span>
-                  }
+              <div
+                class="experience__card surface-card"
+                [class.experience__card--expanded]="expandedId() === job.id"
+                role="button"
+                tabindex="0"
+                [attr.aria-expanded]="expandedId() === job.id"
+                [attr.aria-controls]="'experience-detail-' + job.id"
+                (click)="toggle(job.id)"
+                (keydown)="toggleOnKeyboard($event, job.id)"
+              >
+                <div class="experience__card-header">
+                  <div class="experience__meta">
+                    <span class="experience__period">{{
+                      formatPeriod(job.period.start, job.period.end)
+                    }}</span>
+                    @if (job.current) {
+                      <app-badge [text]="'Actual' | translate" variant="success" />
+                    }
+                  </div>
+                  <h3 class="experience__role">{{ job.role }}</h3>
+                  <p class="experience__company">{{ job.company }}</p>
                 </div>
 
-                <ul class="experience__achievements">
-                  @for (a of job.achievements; track a) {
-                    <li>{{ a }}</li>
-                  }
-                </ul>
-              </div>
-            }
+                @if (expandedId() === job.id) {
+                  <div class="experience__detail" [id]="'experience-detail-' + job.id">
+                    <p class="experience__desc">{{ job.description }}</p>
 
-            <span class="experience__toggle-hint">
-              {{ expandedId() === job.id ? '▲ Ocultar' : '▼ Ver detalle' }}
-            </span>
-          </div>
+                    <div class="experience__techs">
+                      @for (tech of job.technologies; track tech) {
+                        <span class="experience__tech">{{ tech }}</span>
+                      }
+                    </div>
+
+                    <ul class="experience__achievements">
+                      @for (a of job.achievements; track a) {
+                        <li>{{ a }}</li>
+                      }
+                    </ul>
+                  </div>
+                }
+
+                <span class="experience__toggle-hint">
+                  {{ (expandedId() === job.id ? '▲ Ocultar' : '▼ Ver detalle') | translate }}
+                </span>
+              </div>
+            </div>
+          }
         </div>
+      } @else {
+        <app-empty-state
+          [title]="'Sin experiencia disponible' | translate"
+          [subtitle]="'La experiencia profesional aparecerá aquí cuando haya información para mostrar.' | translate"
+        />
       }
-    </div>
+    }
   </div>
 </section>

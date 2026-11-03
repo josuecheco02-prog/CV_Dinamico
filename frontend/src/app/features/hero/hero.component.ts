@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { ProfileStore } from '../../core/services/profile.store';
 import { TooltipDirective } from '../../shared/directives';
 
 @Component({
   selector: 'app-hero',
-  imports: [TooltipDirective],
+  imports: [TooltipDirective, TranslatePipe],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })

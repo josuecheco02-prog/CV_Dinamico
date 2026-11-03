@@ -20,7 +20,7 @@
               <label
                 class="hero__avatar-upload"
                 [class.hero__avatar-upload--loading]="uploading()"
-                title="Cambiar foto"
+                [attr.title]="'Cambiar foto' | translate"
               >
                 @if (uploading()) {
                   <svg
@@ -61,14 +61,14 @@
               </label>
             }
           </div>
-          <span class="hero__status">● Disponible para proyectos</span>
+          <span class="hero__status">● {{ 'Disponible para proyectos' | translate }}</span>
           @if (uploadError()) {
-            <span class="hero__upload-error">{{ uploadError() }}</span>
+            <span class="hero__upload-error">{{ uploadError() | translate }}</span>
           }
         </div>
 
         <div class="hero__text">
-          <p class="hero__greeting">Hola, soy</p>
+          <p class="hero__greeting">{{ 'Hola, soy' | translate }}</p>
           <h1 class="hero__name">{{ p.personal.name }}</h1>
           <h2 class="hero__role">{{ p.personal.role }}</h2>
           <p class="hero__tagline">{{ p.personal.tagline }}</p>
@@ -77,12 +77,12 @@
             <button
               class="btn btn--primary"
               (click)="scrollTo('projects')"
-              pcTooltip="Ver Proyectos propios"
+              [pcTooltip]="'Ver Proyectos propios' | translate"
             >
-              Ver proyectos
+              {{ 'Ver proyectos' | translate }}
             </button>
-            <button class="btn btn--outline" (click)="scrollTo('about')" pcTooltip="Sobre mí">
-              Sobre mí
+            <button class="btn btn--outline" (click)="scrollTo('about')" [pcTooltip]="'Sobre mí' | translate">
+              {{ 'Sobre mí' | translate }}
             </button>
           </div>
 
@@ -93,7 +93,7 @@
               rel="noopener"
               class="hero__social-link"
               aria-label="LinkedIn"
-              pcTooltip="Perfil LinkedIn"
+              [pcTooltip]="'Perfil LinkedIn' | translate"
             >
               <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
                 <path
@@ -122,14 +122,14 @@
     }
 
     @if (store.error(); as err) {
-      <p class="hero__error">{{ err }}</p>
+      <p class="hero__error">{{ err | translate }}</p>
     }
   </div>
 
   <button
     class="hero__scroll-hint"
     type="button"
-    aria-label="Desplazarse a la sección Sobre mí"
+    [attr.aria-label]="'Desplazarse a la sección Sobre mí' | translate"
     (click)="scrollTo('about')"
   >
     <div class="hero__scroll-arrow"></div>
@@ -146,13 +146,13 @@
   <div class="avatar-crop-dialog__content">
     <header class="avatar-crop-dialog__header">
       <div>
-        <h2 id="avatar-crop-title">Ajustar foto de perfil</h2>
-        <p>Arrastra la imagen para encuadrarla y ajusta el zoom.</p>
+        <h2 id="avatar-crop-title">{{ 'Ajustar foto de perfil' | translate }}</h2>
+        <p>{{ 'Arrastra la imagen para encuadrarla y ajusta el zoom.' | translate }}</p>
       </div>
       <button
         type="button"
         class="avatar-crop-dialog__close"
-        aria-label="Cerrar recorte"
+        [attr.aria-label]="'Cerrar recorte' | translate"
         [disabled]="uploading()"
         (click)="closeCropDialog()"
       >
@@ -164,7 +164,7 @@
       class="avatar-crop-dialog__viewport"
       [class.avatar-crop-dialog__viewport--dragging]="!uploading()"
       role="img"
-      aria-label="Previsualización circular del recorte de la foto"
+      [attr.aria-label]="'Previsualización circular del recorte de la foto' | translate"
       (pointerdown)="startCropDrag($event)"
       (pointermove)="moveCrop($event)"
       (pointerup)="endCropDrag()"
@@ -197,7 +197,7 @@
 
       @if (previewWidthPercent() > 100.5) {
         <label>
-          <span>Encuadre horizontal</span>
+          <span>{{ 'Encuadre horizontal' | translate }}</span>
           <input
             type="range"
             min="0"
@@ -212,7 +212,7 @@
 
       @if (previewHeightPercent() > 100.5) {
         <label>
-          <span>Encuadre vertical</span>
+          <span>{{ 'Encuadre vertical' | translate }}</span>
           <input
             type="range"
             min="0"
@@ -227,7 +227,7 @@
     </div>
 
     <p class="avatar-crop-dialog__hint">
-      Formatos de imagen · hasta 15 MB y 40 megapíxeles
+      {{ 'Formatos de imagen · hasta 15 MB y 40 megapíxeles' | translate }}
     </p>
 
     @if (uploadError()) {
@@ -241,7 +241,7 @@
         [disabled]="uploading()"
         (click)="closeCropDialog()"
       >
-        Cancelar
+        {{ 'Cancelar' | translate }}
       </button>
       <button
         type="button"
@@ -249,7 +249,7 @@
         [disabled]="uploading()"
         (click)="uploadCroppedAvatar()"
       >
-        {{ uploading() ? 'Guardando…' : 'Guardar foto' }}
+        {{ (uploading() ? 'Guardando…' : 'Guardar foto') | translate }}
       </button>
     </footer>
   </div>

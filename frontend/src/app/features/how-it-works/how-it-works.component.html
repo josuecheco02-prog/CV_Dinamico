@@ -2,8 +2,8 @@
   <div class="container">
     <app-section-title
       sectionId="how-it-works"
-      title="Cómo funciona esta página"
-      subtitle="Arquitectura técnica y flujo de datos"
+      [title]="'Cómo funciona esta página' | translate"
+      [subtitle]="'Arquitectura técnica y flujo de datos' | translate"
     />
 
     <!-- Stack -->
@@ -12,14 +12,14 @@
         <div class="how__tech-card surface-card" [style.--tech-color]="tech.color">
           <div class="how__tech-dot"></div>
           <div class="how__tech-name">{{ tech.name }}</div>
-          <div class="how__tech-role">{{ tech.role }}</div>
+          <div class="how__tech-role">{{ tech.role | translate }}</div>
         </div>
       }
     </div>
 
     <!-- Diagrama de flujo -->
     <div class="how__divider">
-      <span>Flujo de datos</span>
+      <span>{{ 'Flujo de datos' | translate }}</span>
     </div>
 
     <div class="how__flow">
@@ -27,8 +27,8 @@
         <div class="how__flow-item">
           <div class="how__flow-number">{{ step.step }}</div>
           <div class="how__flow-content">
-            <div class="how__flow-title">{{ step.title }}</div>
-            <p class="how__flow-desc">{{ step.desc }}</p>
+            <div class="how__flow-title">{{ step.title | translate }}</div>
+            <p class="how__flow-desc">{{ step.desc | translate }}</p>
           </div>
         </div>
       }
@@ -40,7 +40,7 @@
         <div class="how__arch-node how__arch-node--angular">
           <div class="how__arch-node-dot"></div>
           <div class="how__arch-node-tech">Angular 20</div>
-          <div class="how__arch-node-role">Signals · SPA</div>
+          <div class="how__arch-node-role">{{ 'Signals · SPA' | translate }}</div>
           <code class="how__arch-node-port">:4200</code>
         </div>
 
@@ -50,7 +50,7 @@
             <div class="how__arch-connector-line"></div>
             <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
           </div>
-          <span class="how__arch-connector-label">JSON response</span>
+          <span class="how__arch-connector-label">{{ 'JSON response' | translate }}</span>
         </div>
 
         <div class="how__arch-node how__arch-node--express">
@@ -69,18 +69,18 @@
         <div class="how__arch-node how__arch-node--data">
           <div class="how__arch-node-dot"></div>
           <div class="how__arch-node-tech">profile.json</div>
-          <div class="how__arch-node-role">Fuente de datos</div>
+          <div class="how__arch-node-role">{{ 'Fuente de datos' | translate }}</div>
         </div>
       </div>
 
       <div class="how__arch-sub">
         <div class="how__arch-sub-node">
-          <div class="how__arch-sub-tech">Panel admin</div>
-          <div class="how__arch-sub-role">Sesión única · cambios protegidos</div>
+          <div class="how__arch-sub-tech">{{ 'Panel admin' | translate }}</div>
+          <div class="how__arch-sub-role">{{ 'Sesión única · cambios protegidos' | translate }}</div>
         </div>
         <div class="how__arch-sub-node">
-          <div class="how__arch-sub-tech">Certificados PDF</div>
-          <div class="how__arch-sub-role">Carga bajo demanda · visor público</div>
+          <div class="how__arch-sub-tech">{{ 'Certificados PDF' | translate }}</div>
+          <div class="how__arch-sub-role">{{ 'Carga bajo demanda · visor público' | translate }}</div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 interface TechItem {
   name: string;
@@ -14,7 +15,7 @@ interface FlowStep {
 
 @Component({
   selector: 'app-how-it-works',
-  imports: [SectionTitleComponent],
+  imports: [SectionTitleComponent, TranslatePipe],
   templateUrl: './how-it-works.component.html',
   styleUrl: './how-it-works.component.scss',
 })
@@ -59,7 +60,7 @@ export class HowItWorksComponent {
     {
       step: '03',
       title: 'Signals → UI',
-      desc: 'Los componentes leen computed() derivados del signal. Los filtros (categoría de skills, tipo de proyectos) modifican signals locales — sin re-fetch.',
+      desc: 'Los componentes leen computed() derivados del signal. Los filtros (categoría de skills, tipo de proyectos) modifican signals locales — sin re-fetch. Un componente compartido presenta estados vacíos.',
     },
     {
       step: '04',

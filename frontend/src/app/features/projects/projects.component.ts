@@ -2,8 +2,10 @@ import { Component, inject } from '@angular/core';
 import { ProjectCategory, ProjectStatus } from '../../core/models/profile.model';
 import { ProfileStore } from '../../core/services/profile.store';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
 import { TagChipComponent } from '../../shared/components/tag-chip/tag-chip.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 const STATUS_LABEL: Record<ProjectStatus, string> = {
   active: 'Activo',
@@ -19,7 +21,7 @@ interface CategoryOption {
 
 @Component({
   selector: 'app-projects',
-  imports: [SectionTitleComponent, TagChipComponent, BadgeComponent],
+  imports: [SectionTitleComponent, TagChipComponent, BadgeComponent, EmptyStateComponent, TranslatePipe],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss',
 })

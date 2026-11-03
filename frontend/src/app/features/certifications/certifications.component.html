@@ -2,46 +2,60 @@
   <div class="container">
     <app-section-title
       sectionId="certifications"
-      title="Logros y Certificaciones"
-      subtitle="Reconocimientos y aprendizaje continuo"
+      [title]="'Logros y Certificaciones' | translate"
+      [subtitle]="'Reconocimientos y aprendizaje continuo' | translate"
     />
 
     @if (store.profile(); as p) {
       <div class="certs__layout two-column-grid">
         <div class="certs__col">
-          <h3 class="certs__col-heading">Certificaciones</h3>
-          @for (cert of store.certifications(); track cert.id) {
-            <div class="certs__card surface-card">
-              <div class="certs__card-icon">🎓</div>
-              <div class="certs__card-info">
-                <div class="certs__card-name">{{ cert.name }}</div>
-                <div class="certs__card-issuer">{{ cert.issuer }}</div>
-                <div class="certs__card-date">{{ cert.date }}</div>
+          <h3 class="certs__col-heading">{{ 'Certificaciones' | translate }}</h3>
+          @if (store.certifications().length > 0) {
+            @for (cert of store.certifications(); track cert.id) {
+              <div class="certs__card surface-card">
+                <div class="certs__card-icon">🎓</div>
+                <div class="certs__card-info">
+                  <div class="certs__card-name">{{ cert.name }}</div>
+                  <div class="certs__card-issuer">{{ cert.issuer }}</div>
+                  <div class="certs__card-date">{{ cert.date }}</div>
+                </div>
+                @if (cert.credentialUrl) {
+                  <a
+                    [href]="cert.credentialUrl"
+                    target="_blank"
+                    rel="noopener"
+                    class="certs__card-link"
+                    >{{ 'Verificar ↗' | translate }}</a
+                  >
+                }
               </div>
-              @if (cert.credentialUrl) {
-                <a
-                  [href]="cert.credentialUrl"
-                  target="_blank"
-                  rel="noopener"
-                  class="certs__card-link"
-                  >Verificar ↗</a
-                >
-              }
-            </div>
+            }
+          } @else {
+            <app-empty-state
+              [title]="'Sin certificaciones' | translate"
+              [subtitle]="'Las certificaciones disponibles aparecerán aquí.' | translate"
+            />
           }
         </div>
 
         <div class="certs__col">
-          <h3 class="certs__col-heading">Logros</h3>
-          @for (ach of store.achievements(); track ach.id) {
-            <div class="certs__achievement">
-              <span class="certs__achievement-icon">{{ typeIcon(ach.type) }}</span>
-              <div>
-                <div class="certs__achievement-title">{{ ach.title }}</div>
-                <div class="certs__achievement-date">{{ ach.date }}</div>
-                <p class="certs__achievement-desc">{{ ach.description }}</p>
+          <h3 class="certs__col-heading">{{ 'Logros' | translate }}</h3>
+          @if (store.achievements().length > 0) {
+            @for (ach of store.achievements(); track ach.id) {
+              <div class="certs__achievement">
+                <span class="certs__achievement-icon">{{ typeIcon(ach.type) }}</span>
+                <div>
+                  <div class="certs__achievement-title">{{ ach.title }}</div>
+                  <div class="certs__achievement-date">{{ ach.date }}</div>
+                  <p class="certs__achievement-desc">{{ ach.description }}</p>
+                </div>
               </div>
-            </div>
+            }
+          } @else {
+            <app-empty-state
+              [title]="'Sin logros disponibles' | translate"
+              [subtitle]="'Los logros y reconocimientos aparecerán aquí.' | translate"
+            />
           }
         </div>
       </div>

@@ -2,8 +2,8 @@
   <div class="container">
     <app-section-title
       sectionId="about"
-      title="Sobre mí"
-      subtitle="Mi trayectoria y formación académica"
+      [title]="'Sobre mí' | translate"
+      [subtitle]="'Mi trayectoria y formación académica' | translate"
     />
 
     @if (store.profile(); as p) {
@@ -18,17 +18,17 @@
         </div>
 
         <div class="about__academic">
-          <h3 class="about__academic-heading">Formación académica</h3>
+          <h3 class="about__academic-heading">{{ 'Formación académica' | translate }}</h3>
           @for (edu of store.academic(); track edu.id) {
             <div class="about__edu-card">
               <div class="about__edu-inner">
                 <div class="about__edu-front">
                   <div class="about__edu-period">
-                    {{ edu.period.start }} – {{ edu.period.end ?? 'Presente' }}
+                    {{ edu.period.start }} – {{ (edu.period.end ?? 'Presente') | translate }}
                   </div>
                   <div class="about__edu-degree">{{ edu.degree }}</div>
                   <div class="about__edu-institution">{{ edu.institution }}</div>
-                  <span class="about__edu-hint">↻ ver detalle</span>
+                  <span class="about__edu-hint">{{ '↻ ver detalle' | translate }}</span>
                 </div>
                 <div class="about__edu-back">
                   <div class="about__edu-back-title">{{ edu.degree }}</div>

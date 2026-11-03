@@ -10,11 +10,13 @@ import {
 } from '@angular/core';
 import { PdfCertification } from '../../core/models/profile.model';
 import { PdfCertificationStore } from '../../core/services/pdf-certification.store';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 @Component({
   selector: 'app-pdf-certifications',
-  imports: [SectionTitleComponent],
+  imports: [SectionTitleComponent, EmptyStateComponent, TranslatePipe],
   templateUrl: './pdf-certifications.component.html',
   styleUrl: './pdf-certifications.component.scss',
 })

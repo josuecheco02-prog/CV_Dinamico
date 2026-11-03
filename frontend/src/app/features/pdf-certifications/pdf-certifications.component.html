@@ -2,26 +2,31 @@
   <div class="container">
     <app-section-title
       sectionId="pdf-certifications"
-      title="Certificaciones en PDF"
-      subtitle="Documentos de acreditación y formación profesional"
+      [title]="'Certificaciones en PDF' | translate"
+      [subtitle]="'Documentos de acreditación y formación profesional' | translate"
     />
 
     @if (store.loading()) {
-      <p class="pdf-certs__status" role="status">Cargando certificaciones…</p>
+      <p class="pdf-certs__status" role="status">{{ 'Cargando certificaciones…' | translate }}</p>
     } @else if (store.error()) {
       <div class="pdf-certs__status" role="alert">
         <p>{{ store.error() }}</p>
-        <button class="pdf-certs__retry" (click)="store.load(true)">Reintentar</button>
+        <button class="pdf-certs__retry" (click)="store.load(true)">
+          {{ 'Reintentar' | translate }}
+        </button>
       </div>
     } @else if (store.certificates().length === 0) {
-      <p class="pdf-certs__status">Próximamente se agregarán certificados para consultar.</p>
+      <app-empty-state
+        [title]="'Certificaciones próximamente' | translate"
+        [subtitle]="'Los certificados PDF estarán disponibles para consulta aquí.' | translate"
+      />
     } @else {
       <div class="pdf-certs__grid">
         @for (certificate of store.certificates(); track certificate.id) {
           <button
             class="pdf-certs__card surface-card"
             (click)="openViewer(certificate)"
-            [attr.aria-label]="'Ver certificado PDF: ' + certificate.name"
+            [attr.aria-label]="('Ver certificado PDF:' | translate) + ' ' + certificate.name"
           >
             <span class="pdf-certs__icon" aria-hidden="true">PDF</span>
             <span class="pdf-certs__details">
@@ -33,7 +38,7 @@
                 <span class="pdf-certs__date">{{ certificate.date }}</span>
               }
             </span>
-            <span class="pdf-certs__open" aria-hidden="true">Ver ↗</span>
+            <span class="pdf-certs__open" aria-hidden="true">{{ 'Ver ↗' | translate }}</span>
           </button>
         }
       </div>
@@ -63,14 +68,14 @@
       </div>
       <div class="pdf-viewer__actions">
         <a [href]="store.pdfUrl(certificate.id)" target="_blank" rel="noopener">
-          Abrir en otra pestaña ↗
+          {{ 'Abrir en otra pestaña ↗' | translate }}
         </a>
-        <button (click)="closeViewer()" aria-label="Cerrar visor">✕</button>
+        <button (click)="closeViewer()" [attr.aria-label]="'Cerrar visor' | translate">✕</button>
       </div>
     </header>
     <iframe
       [src]="store.pdfResourceUrl(certificate.id)"
-      [title]="'Visor de ' + certificate.name"
+      [title]="('Visor de' | translate) + ' ' + certificate.name"
     ></iframe>
   </dialog>
 }
