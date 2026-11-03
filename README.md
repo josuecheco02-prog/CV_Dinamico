@@ -369,21 +369,20 @@ uso o los registros de OOM muestran que hace falta.
 #### Respaldo y restauración
 
 Las copias de JSON y uploads verificadas se guardan fuera del repositorio y de
-los volúmenes Docker, en
-`C:\Users\josue\Documents\SAT\Proyectos\perfil\backups\cv-dinamico-20261103`.
+los volúmenes Docker, en `..\backups\cv-dinamico-20261103`, relativo a la raíz
+del proyecto.
 La política acordada es manual: conserva los respaldos necesarios y elimina los
 antiguos solo después de comprobar que existe otro respaldo válido. No hay
 retención automática ni tarea programada.
 
-El SQL Server local escribe los `.bak` en su carpeta de backups; en este equipo:
-`C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup`.
+El SQL Server local escribe los `.bak` en la carpeta de backups de la instancia,
+bajo `$env:ProgramFiles\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup`.
 Ese directorio lo administra el servicio SQL y no es una carpeta del proyecto.
 El respaldo de etapa 6 se verificó y restauró desde esa ubicación. Conserva una
 copia accesible para el operador antes de depender de ella como único respaldo.
 Antes de reconciliar el JSON con SQL se guardó
 `profile-before-reconciliation-20261103.json` en
-`C:\Users\josue\Documents\SAT\Proyectos\perfil\backups\cv-dinamico-20261103\operation-20261103-115314`;
-su SHA-256 es
+`..\backups\cv-dinamico-20261103\operation-20261103-115314`; su SHA-256 es
 `57F780E12B313F6AF0BAF80BE820FD926C25B262158CC5AB205AA07BE1643D0F`.
 
 Para obtener un respaldo SQL completo, usa PowerShell con una cuenta Windows
@@ -392,7 +391,8 @@ servicio SQL Server; en este equipo es `NT Service\MSSQLSERVER`.
 
 ```powershell
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backup = "C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\LaboratorioDocker-$stamp.bak"
+$sqlBackupDir = Join-Path $env:ProgramFiles 'Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup'
+$backup = Join-Path $sqlBackupDir "LaboratorioDocker-$stamp.bak"
 $safeBackup = $backup.Replace("'", "''")
 sqlcmd -S . -E -b -Q "BACKUP DATABASE [LaboratorioDocker] TO DISK=N'$safeBackup' WITH COPY_ONLY, INIT, CHECKSUM, COMPRESSION; RESTORE VERIFYONLY FROM DISK=N'$safeBackup' WITH CHECKSUM;"
 ```
@@ -400,11 +400,12 @@ sqlcmd -S . -E -b -Q "BACKUP DATABASE [LaboratorioDocker] TO DISK=N'$safeBackup'
 Respalda también los datos y archivos del host. Para que el JSON y los uploads
 sean una copia consistente, detén brevemente el backend durante la copia; el
 JSON puede no coincidir con SQL, así que conserva ambas fuentes y no las
-sincronices automáticamente:
+sincronices automáticamente. Ejecuta este bloque desde PowerShell en la raíz
+del proyecto; crea los respaldos en `..\backups`:
 
 ```powershell
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$backupDir = "C:\Users\josue\Documents\SAT\Proyectos\perfil\backups\cv-dinamico-$stamp"
+$backupDir = Join-Path (Split-Path -Parent (Get-Location)) "backups\cv-dinamico-$stamp"
 New-Item -ItemType Directory -Path $backupDir | Out-Null
 docker compose stop backend
 try {
