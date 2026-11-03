@@ -8,9 +8,9 @@ import { TagChipComponent } from '../../shared/components/tag-chip/tag-chip.comp
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 const STATUS_LABEL: Record<ProjectStatus, string> = {
-  active: 'Activo',
-  completed: 'Completado',
-  archived: 'Archivado',
+  active: 'activo',
+  completed: 'completado',
+  archived: 'archivado',
 };
 const STATUS_VARIANT = { active: 'success', completed: 'accent', archived: 'muted' } as const;
 
@@ -29,11 +29,11 @@ export class ProjectsComponent {
   readonly store = inject(ProfileStore);
 
   readonly categories: CategoryOption[] = [
-    { value: 'all', label: 'Todos' },
+    { value: 'all', label: 'todosProyectos' },
     { value: 'web', label: 'Web' },
     { value: 'api', label: 'API / CLI' },
-    { value: 'mobile', label: 'Mobile' },
-    { value: 'oss', label: 'Open Source' },
+    { value: 'mobile', label: 'mobileLabel' },
+    { value: 'oss', label: 'openSource' },
   ];
 
   statusLabel(s: ProjectStatus): string {

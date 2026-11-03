@@ -2,8 +2,8 @@
   <div class="container">
     <app-section-title
       sectionId="skills"
-      [title]="'Skills' | translate"
-      [subtitle]="'Tecnologías y herramientas que uso en el día a día' | translate"
+      [title]="'skills' | translate"
+      [subtitle]="'tecnologiasHerramientas' | translate"
     />
 
     <div class="skills__filters filter-list">
@@ -39,8 +39,8 @@
         </div>
       } @else {
         <app-empty-state
-          [title]="'Sin skills en esta categoría' | translate"
-          [subtitle]="'Prueba otra categoría para consultar las habilidades disponibles.' | translate"
+          [title]="'skillsCategoria' | translate"
+          [subtitle]="'pruebaOtra' | translate"
         />
       }
     }

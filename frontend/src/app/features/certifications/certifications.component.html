@@ -2,14 +2,14 @@
   <div class="container">
     <app-section-title
       sectionId="certifications"
-      [title]="'Logros y Certificaciones' | translate"
-      [subtitle]="'Reconocimientos y aprendizaje continuo' | translate"
+      [title]="'logrosCertificaciones' | translate"
+      [subtitle]="'reconocimientosAprendizaje' | translate"
     />
 
     @if (store.profile(); as p) {
       <div class="certs__layout two-column-grid">
         <div class="certs__col">
-          <h3 class="certs__col-heading">{{ 'Certificaciones' | translate }}</h3>
+          <h3 class="certs__col-heading">{{ 'certificaciones' | translate }}</h3>
           @if (store.certifications().length > 0) {
             @for (cert of store.certifications(); track cert.id) {
               <div class="certs__card surface-card">
@@ -25,21 +25,21 @@
                     target="_blank"
                     rel="noopener"
                     class="certs__card-link"
-                    >{{ 'Verificar ↗' | translate }}</a
+                    >{{ 'verificar' | translate }}</a
                   >
                 }
               </div>
             }
           } @else {
             <app-empty-state
-              [title]="'Sin certificaciones' | translate"
-              [subtitle]="'Las certificaciones disponibles aparecerán aquí.' | translate"
+              [title]="'certificaciones2' | translate"
+              [subtitle]="'certificacionesDisponibles' | translate"
             />
           }
         </div>
 
         <div class="certs__col">
-          <h3 class="certs__col-heading">{{ 'Logros' | translate }}</h3>
+          <h3 class="certs__col-heading">{{ 'logros' | translate }}</h3>
           @if (store.achievements().length > 0) {
             @for (ach of store.achievements(); track ach.id) {
               <div class="certs__achievement">
@@ -53,8 +53,8 @@
             }
           } @else {
             <app-empty-state
-              [title]="'Sin logros disponibles' | translate"
-              [subtitle]="'Los logros y reconocimientos aparecerán aquí.' | translate"
+              [title]="'logrosDisponibles' | translate"
+              [subtitle]="'logrosReconocimientos' | translate"
             />
           }
         </div>

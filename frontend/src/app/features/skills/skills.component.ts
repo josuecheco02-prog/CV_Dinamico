@@ -14,10 +14,10 @@ const LEVEL_ORDER: Record<SkillLevel, number> = {
   basic: 1,
 };
 const LEVEL_LABEL: Record<SkillLevel, string> = {
-  expert: 'Experto',
-  advanced: 'Avanzado',
-  intermediate: 'Intermedio',
-  basic: 'Básico',
+  expert: 'experto',
+  advanced: 'avanzado',
+  intermediate: 'intermedio',
+  basic: 'basico',
 };
 const LEVEL_VARIANT = {
   expert: 'accent',
@@ -41,12 +41,12 @@ export class SkillsComponent {
   readonly store = inject(ProfileStore);
 
   readonly categories: CategoryOption[] = [
-    { value: 'all', label: 'Todas' },
+    { value: 'all', label: 'todasSkills' },
     { value: 'frontend', label: 'Frontend' },
     { value: 'backend', label: 'Backend' },
     { value: 'devops', label: 'DevOps' },
-    { value: 'tools', label: 'Herramientas' },
-    { value: 'soft', label: 'Soft Skills' },
+    { value: 'tools', label: 'herramientas' },
+    { value: 'soft', label: 'softSkills' },
   ];
 
   levelLabel(level: SkillLevel): string {

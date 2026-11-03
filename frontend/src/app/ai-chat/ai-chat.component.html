@@ -3,8 +3,8 @@
   class="ai-fab"
   (click)="toggleChat()"
   [class.ai-fab--open]="open()"
-  [attr.aria-label]="'Asistente IA' | translate"
-  [pcTooltip]="'Chat AI' | translate"
+  [attr.aria-label]="'asistenteIa' | translate"
+  [pcTooltip]="'chatAi' | translate"
 >
   @if (open()) {
     <svg
@@ -39,10 +39,10 @@
     <div class="ai-panel__header">
       <div class="ai-panel__header-info">
         <div class="ai-panel__dot"></div>
-        <span class="ai-panel__title">{{ 'Asistente CV' | translate }}</span>
-        <span class="ai-panel__mode">{{ 'IA Simulada' | translate }}</span>
+        <span class="ai-panel__title">{{ 'asistenteCv' | translate }}</span>
+        <span class="ai-panel__mode">{{ 'iaSimulada' | translate }}</span>
       </div>
-      <button class="ai-panel__close" (click)="toggleChat()" [attr.aria-label]="'Cerrar' | translate">✕</button>
+      <button class="ai-panel__close" (click)="toggleChat()" [attr.aria-label]="'cerrar' | translate">✕</button>
     </div>
 
     <!-- Mensajes -->
@@ -69,7 +69,7 @@
       <input
         class="ai-panel__input"
         type="text"
-        [placeholder]="'Pregúntame algo sobre el perfil...' | translate"
+        [placeholder]="'preguntameAlgo' | translate"
         [ngModel]="inputValue()"
         (ngModelChange)="inputValue.set($event)"
         (keydown)="onKeydown($event)"
@@ -81,7 +81,7 @@
         class="ai-panel__send"
         (click)="send()"
         [disabled]="sending() || !inputValue().trim()"
-        [attr.aria-label]="'Enviar' | translate"
+        [attr.aria-label]="'enviar' | translate"
       >
         <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />

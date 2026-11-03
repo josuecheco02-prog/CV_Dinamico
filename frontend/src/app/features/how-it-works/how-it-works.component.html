@@ -2,8 +2,8 @@
   <div class="container">
     <app-section-title
       sectionId="how-it-works"
-      [title]="'Cómo funciona esta página' | translate"
-      [subtitle]="'Arquitectura técnica y flujo de datos' | translate"
+      [title]="'funcionaPagina' | translate"
+      [subtitle]="'arquitecturaTecnica' | translate"
     />
 
     <!-- Stack -->
@@ -19,7 +19,7 @@
 
     <!-- Diagrama de flujo -->
     <div class="how__divider">
-      <span>{{ 'Flujo de datos' | translate }}</span>
+      <span>{{ 'flujoDatos' | translate }}</span>
     </div>
 
     <div class="how__flow">
@@ -40,8 +40,21 @@
         <div class="how__arch-node how__arch-node--angular">
           <div class="how__arch-node-dot"></div>
           <div class="how__arch-node-tech">Angular 20</div>
-          <div class="how__arch-node-role">{{ 'Signals · SPA' | translate }}</div>
-          <code class="how__arch-node-port">:4200</code>
+          <div class="how__arch-node-role">{{ 'signalsSpa' | translate }}</div>
+          <code class="how__arch-node-port">:4200 dev</code>
+        </div>
+
+        <div class="how__arch-connector how__arch-connector--simple">
+          <div class="how__arch-connector-track">
+            <div class="how__arch-connector-line"></div>
+          </div>
+        </div>
+
+        <div class="how__arch-node how__arch-node--nginx">
+          <div class="how__arch-node-dot"></div>
+          <div class="how__arch-node-tech">Nginx</div>
+          <div class="how__arch-node-role">Docker · reverse proxy</div>
+          <code class="how__arch-node-port">:8080</code>
         </div>
 
         <div class="how__arch-connector">
@@ -50,14 +63,14 @@
             <div class="how__arch-connector-line"></div>
             <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
           </div>
-          <span class="how__arch-connector-label">{{ 'JSON response' | translate }}</span>
+          <span class="how__arch-connector-label">{{ 'jsonResponse' | translate }}</span>
         </div>
 
         <div class="how__arch-node how__arch-node--express">
           <div class="how__arch-node-dot"></div>
           <div class="how__arch-node-tech">Express.js</div>
           <div class="how__arch-node-role">REST API</div>
-          <code class="how__arch-node-port">:3000</code>
+          <code class="how__arch-node-port">:3000 internal</code>
         </div>
 
         <div class="how__arch-connector how__arch-connector--simple">
@@ -68,21 +81,70 @@
 
         <div class="how__arch-node how__arch-node--data">
           <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">profile.json</div>
-          <div class="how__arch-node-role">{{ 'Fuente de datos' | translate }}</div>
+          <div class="how__arch-node-tech">{{ 'repositorioPerfil2' | translate }}</div>
+          <div class="how__arch-node-role">{{ 'fuenteDatos' | translate }}</div>
         </div>
       </div>
 
       <div class="how__arch-sub">
         <div class="how__arch-sub-node">
-          <div class="how__arch-sub-tech">{{ 'Panel admin' | translate }}</div>
-          <div class="how__arch-sub-role">{{ 'Sesión única · cambios protegidos' | translate }}</div>
+          <div class="how__arch-sub-tech">{{ 'panelAdmin' | translate }}</div>
+          <div class="how__arch-sub-role">{{ 'sesionUnica' | translate }}</div>
         </div>
         <div class="how__arch-sub-node">
-          <div class="how__arch-sub-tech">{{ 'Certificados PDF' | translate }}</div>
-          <div class="how__arch-sub-role">{{ 'Carga bajo demanda · visor público' | translate }}</div>
+          <div class="how__arch-sub-tech">{{ 'certificadosPdf' | translate }}</div>
+          <div class="how__arch-sub-role">{{ 'cargaBajo' | translate }}</div>
         </div>
       </div>
+    </div>
+
+    <div class="how__divider">
+      <span>{{ 'operacionServidor' | translate }}</span>
+    </div>
+
+    <div class="how__operations">
+      <p class="how__operations-intro">
+        {{ 'ejecutaEstos' | translate }}
+      </p>
+
+      <div class="how__operation-grid">
+        <article class="how__operation-card surface-card">
+          <h3>{{ 'encenderReconstruir' | translate }}</h3>
+          <p>{{ 'iniciaAplicacion' | translate }}</p>
+          <code>docker compose up -d --build</code>
+        </article>
+
+        <article class="how__operation-card surface-card">
+          <h3>{{ 'apagarTemporalmente' | translate }}</h3>
+          <p>{{ 'detieneFrontend' | translate }}</p>
+          <code>docker compose stop</code>
+        </article>
+
+        <article class="how__operation-card surface-card">
+          <h3>{{ 'encenderReconstruir2' | translate }}</h3>
+          <p>{{ 'vuelveIniciar' | translate }}</p>
+          <code>docker compose start</code>
+        </article>
+
+        <article class="how__operation-card surface-card">
+          <h3>{{ 'aplicarCambios' | translate }}</h3>
+          <p>{{ 'despuesEditar' | translate }}</p>
+          <code>docker compose up -d --force-recreate</code>
+        </article>
+      </div>
+
+      <p class="how__operations-note">
+        {{ 'cambiosGuardados' | translate }}
+      </p>
+
+      <a
+        class="how__remote-link"
+        href="https://rjpacheco.tail972651.ts.net/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ 'abrirSitio' | translate }}
+      </a>
     </div>
   </div>
 </section>

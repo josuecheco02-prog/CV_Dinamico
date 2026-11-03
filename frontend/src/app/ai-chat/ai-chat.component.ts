@@ -35,7 +35,7 @@ export class AiChatComponent implements AfterViewChecked {
   readonly messages = signal<Message[]>([
     {
       role: 'ai',
-      text: '¡Hola! Soy el asistente de este CV. Puedes preguntarme sobre habilidades, experiencia, proyectos o formación. ¿En qué te puedo ayudar?',
+      text: 'holaSoy2',
       timestamp: new Date(),
     },
   ]);

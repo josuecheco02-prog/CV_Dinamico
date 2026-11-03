@@ -2,8 +2,8 @@
   <div class="container">
     <app-section-title
       sectionId="experience"
-      [title]="'Experiencia' | translate"
-      [subtitle]="'Historial profesional' | translate"
+      [title]="'experiencia' | translate"
+      [subtitle]="'historialProfesional' | translate"
     />
 
     @if (store.profile()) {
@@ -32,7 +32,7 @@
                       formatPeriod(job.period.start, job.period.end)
                     }}</span>
                     @if (job.current) {
-                      <app-badge [text]="'Actual' | translate" variant="success" />
+                      <app-badge [text]="'actual' | translate" variant="success" />
                     }
                   </div>
                   <h3 class="experience__role">{{ job.role }}</h3>
@@ -58,7 +58,7 @@
                 }
 
                 <span class="experience__toggle-hint">
-                  {{ (expandedId() === job.id ? '▲ Ocultar' : '▼ Ver detalle') | translate }}
+                  {{ (expandedId() === job.id ? 'ocultar' : 'verDetalle2') | translate }}
                 </span>
               </div>
             </div>
@@ -66,8 +66,8 @@
         </div>
       } @else {
         <app-empty-state
-          [title]="'Sin experiencia disponible' | translate"
-          [subtitle]="'La experiencia profesional aparecerá aquí cuando haya información para mostrar.' | translate"
+          [title]="'experienciaDisponible' | translate"
+          [subtitle]="'experienciaProfesional' | translate"
         />
       }
     }

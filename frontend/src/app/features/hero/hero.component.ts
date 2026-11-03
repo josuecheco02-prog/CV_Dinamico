@@ -133,11 +133,11 @@ export class HeroComponent {
     this.uploadError.set('');
 
     if (!file.type.startsWith('image/')) {
-      this.uploadError.set('Selecciona un archivo de imagen válido.');
+      this.uploadError.set('seleccionaArchivo2');
       return;
     }
     if (file.size > HeroComponent.MAX_AVATAR_SIZE) {
-      this.uploadError.set('La imagen debe pesar menos de 15 MB.');
+      this.uploadError.set('imagenDebe');
       return;
     }
 
@@ -149,7 +149,7 @@ export class HeroComponent {
       if (image.naturalWidth * image.naturalHeight > HeroComponent.MAX_AVATAR_PIXELS) {
         this.pendingCropObjectUrl = undefined;
         URL.revokeObjectURL(objectUrl);
-        this.uploadError.set('La imagen supera el límite de 40 megapíxeles.');
+        this.uploadError.set('imagenSupera');
         return;
       }
 
@@ -169,7 +169,7 @@ export class HeroComponent {
       if (this.pendingCropObjectUrl !== objectUrl) return;
       this.pendingCropObjectUrl = undefined;
       URL.revokeObjectURL(objectUrl);
-      this.uploadError.set('No se pudo abrir la imagen seleccionada.');
+      this.uploadError.set('noPudo7');
     };
     image.src = objectUrl;
   }
@@ -203,12 +203,12 @@ export class HeroComponent {
             this.closeCropDialog();
           },
           error: () => {
-            this.uploadError.set('Error al subir la imagen. Intenta de nuevo.');
+            this.uploadError.set('errorSubir');
             this.uploading.set(false);
           },
         });
     } catch {
-      this.uploadError.set('No se pudo preparar la imagen. Intenta con otra foto.');
+      this.uploadError.set('noPudo8');
       this.uploading.set(false);
     }
   }

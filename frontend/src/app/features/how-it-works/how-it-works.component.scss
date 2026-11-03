@@ -124,6 +124,69 @@
     overflow-x: auto;
   }
 
+  &__operations {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  &__operations-intro,
+  &__operations-note {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  &__operations-intro {
+    margin: 0 0 1rem;
+  }
+
+  &__operation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1rem;
+  }
+
+  &__operation-card {
+    padding: 1.25rem;
+
+    h3 {
+      margin: 0 0 0.5rem;
+      color: var(--color-text-primary);
+      font-size: 0.9rem;
+    }
+
+    p {
+      min-height: 3.2em;
+      margin: 0 0 0.9rem;
+      color: var(--color-text-secondary);
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    code {
+      display: block;
+      overflow-wrap: anywhere;
+      padding: 0.65rem 0.75rem;
+      border-radius: 6px;
+      background: var(--color-surface-2);
+      color: var(--color-accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+  }
+
+  &__operations-note {
+    margin: 1rem 0;
+  }
+
+  &__remote-link {
+    display: inline-block;
+    color: var(--color-accent);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+
   &__arch-row {
     display: flex;
     align-items: center;
@@ -146,6 +209,9 @@
     }
     &--express {
       --node-color: #68d391;
+    }
+    &--nginx {
+      --node-color: #009639;
     }
     &--data {
       --node-color: #f6e05e;

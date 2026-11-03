@@ -9,22 +9,22 @@ export interface ColorPreset {
 }
 
 const PRIMARY_PRESETS: ColorPreset[] = [
-  { name: 'Naranja', value: '#ea580c' },
-  { name: 'Púrpura', value: '#7c3aed' },
-  { name: 'Índigo', value: '#4f46e5' },
-  { name: 'Azul', value: '#2563eb' },
-  { name: 'Cian', value: '#0891b2' },
-  { name: 'Verde', value: '#059669' },
-  { name: 'Rosa', value: '#db2777' },
+  { name: 'naranja', value: '#ea580c' },
+  { name: 'purpura', value: '#7c3aed' },
+  { name: 'indigo', value: '#4f46e5' },
+  { name: 'azul', value: '#2563eb' },
+  { name: 'cian', value: '#0891b2' },
+  { name: 'verde', value: '#059669' },
+  { name: 'rosa', value: '#db2777' },
 ];
 
 const SECONDARY_PRESETS: ColorPreset[] = [
-  { name: 'Azul', value: '#3b82f6' },
-  { name: 'Cian', value: '#06b6d4' },
-  { name: 'Verde', value: '#10b981' },
-  { name: 'Ámbar', value: '#f59e0b' },
-  { name: 'Rosa', value: '#ec4899' },
-  { name: 'Violeta', value: '#8b5cf6' },
+  { name: 'azul', value: '#3b82f6' },
+  { name: 'cian', value: '#06b6d4' },
+  { name: 'verde', value: '#10b981' },
+  { name: 'ambar', value: '#f59e0b' },
+  { name: 'rosa', value: '#ec4899' },
+  { name: 'violeta', value: '#8b5cf6' },
 ];
 
 @Injectable({ providedIn: 'root' })

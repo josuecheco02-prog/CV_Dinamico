@@ -37,6 +37,6 @@ export class ExperienceComponent {
         year: 'numeric',
       }).format(date);
     };
-    return `${fmt(start)} – ${end ? fmt(end) : this.i18n.translate('Presente')}`;
+    return `${fmt(start)} – ${end ? fmt(end) : this.i18n.translate('presente')}`;
   }
 }

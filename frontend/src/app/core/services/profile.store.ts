@@ -106,9 +106,14 @@ export class ProfileStore {
     this.loading.set(true);
     this.http.get<Profile>(`${environment.api}/profile`).subscribe({
       next: (data) => {
-        // Normaliza URLs de avatar relativas (/uploads/...) a absolutas
-        if (data.personal?.avatar?.startsWith('/uploads/')) {
-          data.personal.avatar = `http://localhost:3000${data.personal.avatar}`;
+        // Normaliza rutas relativas y la URL local anterior al origen de la API.
+        const avatarUrl = data.personal?.avatar;
+        const apiOrigin = environment.api.replace(/\/api\/?$/, '');
+        const legacyApiOrigin = 'http://localhost:3000';
+        if (avatarUrl?.startsWith('/uploads/')) {
+          data.personal.avatar = `${apiOrigin}${avatarUrl}`;
+        } else if (avatarUrl?.startsWith(`${legacyApiOrigin}/uploads/`)) {
+          data.personal.avatar = `${apiOrigin}${avatarUrl.slice(legacyApiOrigin.length)}`;
         }
         data.skills = this.normalizeItems<Skill>(data.skills);
         data.experience = this.normalizeItems<Experience>(data.experience);
@@ -120,7 +125,7 @@ export class ProfileStore {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set('No se pudo cargar el perfil. Verifica que el backend esté corriendo.');
+        this.error.set('noPudo');
         this.loading.set(false);
         console.error(err);
       },

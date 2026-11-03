@@ -141,12 +141,12 @@ export interface Section {
 }
 
 export const DEFAULT_SECTIONS: Section[] = [
-  { id: 'hero', label: 'Inicio', visible: true, order: 0 },
-  { id: 'about', label: 'Sobre mí', visible: true, order: 1 },
-  { id: 'skills', label: 'Skills', visible: true, order: 2 },
-  { id: 'experience', label: 'Experiencia', visible: true, order: 3 },
-  { id: 'projects', label: 'Proyectos', visible: true, order: 4 },
-  { id: 'certifications', label: 'Certificaciones', visible: true, order: 5 },
-  { id: 'pdf-certifications', label: 'Certificados PDF', visible: true, order: 6 },
-  { id: 'how-it-works', label: 'Cómo funciona', visible: true, order: 7 },
+  { id: 'hero', label: 'inicio', visible: true, order: 0 },
+  { id: 'about', label: 'sobreMi', visible: true, order: 1 },
+  { id: 'skills', label: 'skills', visible: true, order: 2 },
+  { id: 'experience', label: 'experiencia', visible: true, order: 3 },
+  { id: 'projects', label: 'proyectos', visible: true, order: 4 },
+  { id: 'certifications', label: 'certificaciones', visible: true, order: 5 },
+  { id: 'pdf-certifications', label: 'certificadosPdf', visible: true, order: 6 },
+  { id: 'how-it-works', label: 'funciona', visible: true, order: 7 },
 ];

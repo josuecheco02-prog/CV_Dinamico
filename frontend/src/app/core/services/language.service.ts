@@ -23,7 +23,7 @@ export class LanguageService {
       this.translations.set(await this.loadTranslations(language));
     } catch (error) {
       console.error('No se pudo cargar el archivo de idioma seleccionado.', error);
-      this.languageError.set('No se pudo cargar el idioma seleccionado. Inténtalo de nuevo.');
+      this.languageError.set('noPudo9');
       return;
     }
 
@@ -58,6 +58,6 @@ export class LanguageService {
 
   private updateDocumentLanguage(language: Language): void {
     document.documentElement.lang = language;
-    document.title = this.translate('Reynaldo Josué Pacheco Chávez | Portafolio');
+    document.title = this.translate('reynaldoJosue');
   }
 }
