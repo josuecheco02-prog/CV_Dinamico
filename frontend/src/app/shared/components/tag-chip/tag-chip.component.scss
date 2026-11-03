@@ -19,5 +19,11 @@
     border-color: var(--color-accent);
     color: #000;
     font-weight: 700;
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-accent) 82%, #fff);
+      border-color: color-mix(in srgb, var(--color-accent) 82%, #fff);
+      color: #000;
+    }
   }
 }

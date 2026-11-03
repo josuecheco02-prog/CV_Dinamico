@@ -3,15 +3,16 @@ import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/c
 import { AuthService } from '../../../core/services/auth.service';
 import { environment } from '../../../../environments/environment';
 import { TooltipDirective } from '../../directives';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'visit-counter',
   standalone: true,
-  imports: [CommonModule, TooltipDirective],
+  imports: [CommonModule, TooltipDirective, TranslatePipe],
   template: `
     @if (auth.isAdmin() && visits() !== null) {
-      <div pcTooltip="Número de visitas únicas" class="visit-counter">
-        <span>Visitas: {{ visits() }}</span>
+      <div [pcTooltip]="'Número de visitas únicas' | translate" class="visit-counter">
+        <span>{{ 'Visitas:' | translate }} {{ visits() }}</span>
       </div>
     }
   `,

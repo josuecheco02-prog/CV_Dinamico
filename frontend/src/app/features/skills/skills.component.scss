@@ -49,13 +49,6 @@
       background: var(--color-accent);
     }
   }
-
-  &__empty {
-    text-align: center;
-    color: var(--color-text-muted);
-    padding: 3rem 0;
-    font-family: var(--font-mono);
-  }
 }
 
 @keyframes fadeIn {

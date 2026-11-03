@@ -1,28 +1,28 @@
 <div class="tp-panel">
   <div class="tp-panel__header">
-    <span class="tp-panel__title">Tema</span>
+    <span class="tp-panel__title">{{ 'Tema' | translate }}</span>
   </div>
 
     <!-- Toggle dark / light -->
     <div class="tp-panel__section">
-      <span class="tp-panel__label">Modo</span>
+      <span class="tp-panel__label">{{ 'Modo' | translate }}</span>
       <div class="tp-mode-toggle">
         <button
           class="tp-mode-btn"
           [class.tp-mode-btn--active]="theme.mode() === 'dark'"
           (click)="theme.mode() !== 'dark' && theme.toggleMode()"
-          title="Modo oscuro"
+          [attr.title]="'Modo oscuro' | translate"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          Dark
+          {{ 'Modo oscuro' | translate }}
         </button>
         <button
           class="tp-mode-btn"
           [class.tp-mode-btn--active]="theme.mode() === 'light'"
           (click)="theme.mode() !== 'light' && theme.toggleMode()"
-          title="Modo claro"
+          [attr.title]="'Modo claro' | translate"
         >
           <svg
             viewBox="0 0 24 24"
@@ -42,14 +42,14 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
-          Light
+          {{ 'Modo claro' | translate }}
         </button>
       </div>
     </div>
 
     <!-- Color primario -->
     <div class="tp-panel__section">
-      <span class="tp-panel__label">Color primario</span>
+      <span class="tp-panel__label">{{ 'Color primario' | translate }}</span>
       <div class="tp-swatches">
         @for (preset of theme.primaryPresets; track preset.value) {
           <button
@@ -60,7 +60,7 @@
             [title]="preset.name"
           ></button>
         }
-        <label class="tp-swatch tp-swatch--custom" title="Color personalizado">
+        <label class="tp-swatch tp-swatch--custom" [attr.title]="'Color personalizado' | translate">
           <input
             type="color"
             [value]="theme.primaryColor()"
@@ -83,7 +83,7 @@
 
     <!-- Color secundario -->
     <div class="tp-panel__section">
-      <span class="tp-panel__label">Color secundario</span>
+      <span class="tp-panel__label">{{ 'Color secundario' | translate }}</span>
       <div class="tp-swatches">
         @for (preset of theme.secondaryPresets; track preset.value) {
           <button
@@ -94,7 +94,7 @@
             [title]="preset.name"
           ></button>
         }
-        <label class="tp-swatch tp-swatch--custom" title="Color personalizado">
+        <label class="tp-swatch tp-swatch--custom" [attr.title]="'Color personalizado' | translate">
           <input
             type="color"
             [value]="theme.secondaryColor()"
@@ -117,7 +117,7 @@
 
     <!-- Preview chips -->
     <div class="tp-preview">
-      <span class="tp-preview__chip tp-preview__chip--primary">Primario</span>
-      <span class="tp-preview__chip tp-preview__chip--secondary">Secundario</span>
+      <span class="tp-preview__chip tp-preview__chip--primary">{{ 'Primario' | translate }}</span>
+      <span class="tp-preview__chip tp-preview__chip--secondary">{{ 'Secundario' | translate }}</span>
     </div>
 </div>

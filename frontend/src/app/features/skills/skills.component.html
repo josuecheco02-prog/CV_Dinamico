@@ -2,14 +2,14 @@
   <div class="container">
     <app-section-title
       sectionId="skills"
-      title="Skills"
-      subtitle="Tecnologías y herramientas que uso en el día a día"
+      [title]="'Skills' | translate"
+      [subtitle]="'Tecnologías y herramientas que uso en el día a día' | translate"
     />
 
     <div class="skills__filters filter-list">
       @for (cat of categories; track cat.value) {
         <app-tag-chip
-          [label]="cat.label"
+          [label]="cat.label | translate"
           [value]="cat.value"
           [active]="store.activeSkillCategory() === cat.value"
           (selected)="selectCategory($event)"
@@ -17,24 +17,32 @@
       }
     </div>
 
-    <div class="skills__grid">
-      @for (skill of store.skills(); track skill.id) {
-        <div class="skills__card surface-card">
-          <div class="skills__card-top">
-            <span class="skills__name">{{ skill.name }}</span>
-            <app-badge [text]="levelLabel(skill.level)" [variant]="levelVariant(skill.level)" />
-          </div>
-          <div class="skills__dots">
-            @for (dot of levelDots(skill.level); track $index) {
-              <span class="skills__dot" [class.skills__dot--filled]="dot === 1"></span>
-            }
-          </div>
+    @if (store.profile()) {
+      @if (store.skills().length > 0) {
+        <div class="skills__grid">
+          @for (skill of store.skills(); track skill.id) {
+            <div class="skills__card surface-card">
+              <div class="skills__card-top">
+                <span class="skills__name">{{ skill.name }}</span>
+                <app-badge
+                  [text]="levelLabel(skill.level) | translate"
+                  [variant]="levelVariant(skill.level)"
+                />
+              </div>
+              <div class="skills__dots">
+                @for (dot of levelDots(skill.level); track $index) {
+                  <span class="skills__dot" [class.skills__dot--filled]="dot === 1"></span>
+                }
+              </div>
+            </div>
+          }
         </div>
+      } @else {
+        <app-empty-state
+          [title]="'Sin skills en esta categoría' | translate"
+          [subtitle]="'Prueba otra categoría para consultar las habilidades disponibles.' | translate"
+        />
       }
-    </div>
-
-    @if (store.skills().length === 0) {
-      <p class="skills__empty">No hay skills en esta categoría.</p>
     }
   </div>
 </section>

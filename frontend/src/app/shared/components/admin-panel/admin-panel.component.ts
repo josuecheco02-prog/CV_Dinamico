@@ -16,6 +16,7 @@ import { ProfileStore } from '../../../core/services/profile.store';
 import { TooltipDirective } from '../../directives';
 import { EditProfileComponent } from '../edit-profile/edit-profile.component';
 import { ThemePickerComponent } from '../theme-picker/theme-picker.component';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 interface LoginErrorPayload {
   error?: string;
@@ -25,7 +26,7 @@ interface LoginErrorPayload {
 
 @Component({
   selector: 'app-admin-panel',
-  imports: [FormsModule, EditProfileComponent, ThemePickerComponent, TooltipDirective],
+  imports: [FormsModule, EditProfileComponent, ThemePickerComponent, TooltipDirective, TranslatePipe],
   templateUrl: './admin-panel.component.html',
   styleUrl: './admin-panel.component.scss',
 })

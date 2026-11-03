@@ -3,7 +3,7 @@
     class="nav__logo"
     type="button"
     (click)="scrollTo('hero')"
-    aria-label="Ir al inicio: Reynaldo Josué Pacheco Chávez"
+    [attr.aria-label]="'Ir al inicio: Reynaldo Josué Pacheco Chávez' | translate"
   >
     <span class="nav__logo-bracket">&lt;</span>RJPC
     <span class="nav__logo-bracket">/&gt;</span>
@@ -13,17 +13,34 @@
     @for (item of items(); track item.fragment) {
       <li>
         <button class="nav__link" (click)="scrollTo(item.fragment)">
-          {{ item.label }}
+          {{ item.label | translate }}
         </button>
       </li>
     }
   </ul>
 
+  <label class="nav__language">
+    <span class="visually-hidden">{{ 'Cambiar idioma' | translate }}</span>
+    <select
+      [value]="i18n.language()"
+      (change)="setLanguage($event)"
+      [attr.aria-label]="'Cambiar idioma' | translate"
+    >
+      <option value="es">ES</option>
+      <option value="en">EN</option>
+    </select>
+  </label>
+  @if (i18n.languageError()) {
+    <span class="nav__language-error" role="alert">
+      {{ i18n.languageError() | translate }}
+    </span>
+  }
+
   <button
     class="nav__burger"
     [class.nav__burger--open]="menuOpen()"
     (click)="menuOpen.set(!menuOpen())"
-    aria-label="Menú"
+    [attr.aria-label]="'Menú' | translate"
   >
     <span></span><span></span><span></span>
   </button>
@@ -32,7 +49,7 @@
     <div class="nav__mobile-menu">
       @for (item of items(); track item.fragment) {
         <button class="nav__mobile-link" (click)="scrollTo(item.fragment)">
-          {{ item.label }}
+          {{ item.label | translate }}
         </button>
       }
     </div>

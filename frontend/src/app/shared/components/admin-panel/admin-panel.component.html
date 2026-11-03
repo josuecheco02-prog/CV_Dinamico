@@ -5,9 +5,9 @@
     (click)="toggleSettings()"
     [attr.aria-expanded]="settingsOpen()"
     aria-controls="settings-menu"
-    aria-label="Ajustes"
-    title="Ajustes"
-    pcTooltip="Ajustes"
+    [attr.aria-label]="'Ajustes' | translate"
+    [attr.title]="'Ajustes' | translate"
+    [pcTooltip]="'Ajustes' | translate"
   >
     <svg
       viewBox="0 0 24 24"
@@ -24,7 +24,7 @@
   @if (settingsOpen()) {
     <div class="settings-menu" id="settings-menu">
       <p class="settings-menu__heading">
-        {{ auth.isAdmin() ? 'Administración' : 'Ajustes' }}
+        {{ (auth.isAdmin() ? 'Administración' : 'Ajustes') | translate }}
       </p>
 
       <button
@@ -37,7 +37,7 @@
           <circle cx="12" cy="12" r="3" />
           <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
         </svg>
-        <span>Personalizar tema</span>
+        <span>{{ 'Personalizar tema' | translate }}</span>
         <svg
           class="settings-menu__chevron"
           [class.settings-menu__chevron--open]="themeOpen()"
@@ -65,7 +65,7 @@
             <path d="M15 12H3" />
             <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
           </svg>
-          <span>Cerrar sesión admin</span>
+          <span>{{ 'Cerrar sesión admin' | translate }}</span>
         </button>
       } @else {
         <button class="settings-menu__item" (click)="openModal()">
@@ -73,7 +73,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
-          <span>Acceso administrador</span>
+          <span>{{ 'Acceso administrador' | translate }}</span>
         </button>
       }
     </div>
@@ -92,11 +92,11 @@
       (click)="$event.stopPropagation()"
       (keydown)="$event.stopPropagation()"
     >
-      <h3 id="admin-modal-title" class="admin-modal__title">Acceso administrador</h3>
-      <p class="admin-modal__sub">Ingresa la contraseña para habilitar la edición.</p>
+      <h3 id="admin-modal-title" class="admin-modal__title">{{ 'Acceso administrador' | translate }}</h3>
+      <p class="admin-modal__sub">{{ 'Ingresa la contraseña para habilitar la edición.' | translate }}</p>
 
       <div class="admin-modal__field">
-        <label class="admin-modal__label" for="admin-password">Contraseña</label>
+        <label class="admin-modal__label" for="admin-password">{{ 'Contraseña' | translate }}</label>
         <input
           #passwordInput
           id="admin-password"
@@ -113,19 +113,19 @@
 
       @if (error()) {
         <div class="admin-modal__error" role="alert" aria-live="assertive">
-          <p>{{ error() }}</p>
+          <p>{{ error() | translate }}</p>
           @if (remainingAttempts() !== null) {
             <p>
-              Te quedan {{ remainingAttempts() }}
-              {{ remainingAttempts() === 1 ? 'intento' : 'intentos' }}.
-              El contador se reinicia en {{ retryCountdown() }}.
+              {{ 'Te quedan' | translate }} {{ remainingAttempts() }}
+              {{ (remainingAttempts() === 1 ? 'intento' : 'intentos') | translate }}.
+              {{ 'El contador se reinicia en' | translate }} {{ retryCountdown() }}.
             </p>
           }
         </div>
       }
 
       <div class="admin-modal__actions">
-        <button class="btn btn--outline" (click)="closeModal()">Cancelar</button>
+        <button class="btn btn--outline" (click)="closeModal()">{{ 'Cancelar' | translate }}</button>
         <button
           class="btn btn--primary"
           (click)="submit()"
@@ -136,9 +136,9 @@
           "
         >
           @if (loading()) {
-            Verificando…
+            {{ 'Verificando…' | translate }}
           } @else {
-            Ingresar
+            {{ 'Ingresar' | translate }}
           }
         </button>
       </div>
@@ -154,8 +154,8 @@
     class="admin-panel-toggle"
     type="button"
     (click)="toggleAdminSidebar()"
-    aria-label="Abrir panel administrador"
-    title="Abrir panel administrador"
+    [attr.aria-label]="'Abrir panel administrador' | translate"
+    [attr.title]="'Abrir panel administrador' | translate"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
       <path d="M4 5h16v14H4z" />

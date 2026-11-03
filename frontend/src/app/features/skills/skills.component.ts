@@ -2,8 +2,10 @@ import { Component, inject } from '@angular/core';
 import { SkillCategory, SkillLevel } from '../../core/models/profile.model';
 import { ProfileStore } from '../../core/services/profile.store';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
 import { TagChipComponent } from '../../shared/components/tag-chip/tag-chip.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
 const LEVEL_ORDER: Record<SkillLevel, number> = {
   expert: 4,
@@ -31,7 +33,7 @@ interface CategoryOption {
 
 @Component({
   selector: 'app-skills',
-  imports: [SectionTitleComponent, TagChipComponent, BadgeComponent],
+  imports: [SectionTitleComponent, TagChipComponent, BadgeComponent, EmptyStateComponent, TranslatePipe],
   templateUrl: './skills.component.html',
   styleUrl: './skills.component.scss',
 })

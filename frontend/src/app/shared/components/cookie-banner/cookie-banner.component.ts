@@ -1,20 +1,28 @@
 import { Component, inject } from '@angular/core';
 import { TooltipDirective } from '../../directives';
 import { CookieConsentService } from './cookie-consent.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'cookie-banner',
-  imports: [TooltipDirective],
+  imports: [TooltipDirective, TranslatePipe],
   standalone: true,
   template: `
     @if (!cookie.accepted()) {
-      <div class="cookie-banner" role="alertdialog" aria-modal="true" aria-label="Aviso de cookies">
+      <div
+        class="cookie-banner"
+        role="alertdialog"
+        aria-modal="true"
+        [attr.aria-label]="'Aviso de cookies' | translate"
+      >
         <span>
-          Este sitio utiliza cookies para contar visitas únicas. Al continuar, aceptas el uso de
-          cookies.
+          {{
+            'Este sitio utiliza cookies para contar visitas únicas. Al continuar, aceptas el uso de cookies.'
+              | translate
+          }}
         </span>
-        <button type="button" (click)="accept()" pcTooltip="Aceptar cookies">
-          Aceptar
+        <button type="button" (click)="accept()" [pcTooltip]="'Aceptar cookies' | translate">
+          {{ 'Aceptar' | translate }}
         </button>
       </div>
     }

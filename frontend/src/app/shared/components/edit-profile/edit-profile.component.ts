@@ -20,6 +20,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ProfileStore } from '../../../core/services/profile.store';
 import { PdfCertificationStore } from '../../../core/services/pdf-certification.store';
 import { InputFilterDirective } from '../../directives/input-filter.directive';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 
 type Tab =
   | 'personal'
@@ -34,7 +35,7 @@ type ItemCollectionKey = 'skills' | 'experience' | 'projects' | 'certifications'
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [FormsModule, InputFilterDirective],
+  imports: [FormsModule, InputFilterDirective, TranslatePipe],
   templateUrl: './edit-profile.component.html',
   styleUrl: './edit-profile.component.scss',
 })
