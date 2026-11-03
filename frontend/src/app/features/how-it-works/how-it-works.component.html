@@ -98,53 +98,5 @@
       </div>
     </div>
 
-    <div class="how__divider">
-      <span>{{ 'operacionServidor' | translate }}</span>
-    </div>
-
-    <div class="how__operations">
-      <p class="how__operations-intro">
-        {{ 'ejecutaEstos' | translate }}
-      </p>
-
-      <div class="how__operation-grid">
-        <article class="how__operation-card surface-card">
-          <h3>{{ 'encenderReconstruir' | translate }}</h3>
-          <p>{{ 'iniciaAplicacion' | translate }}</p>
-          <code>docker compose up -d --build</code>
-        </article>
-
-        <article class="how__operation-card surface-card">
-          <h3>{{ 'apagarTemporalmente' | translate }}</h3>
-          <p>{{ 'detieneFrontend' | translate }}</p>
-          <code>docker compose stop</code>
-        </article>
-
-        <article class="how__operation-card surface-card">
-          <h3>{{ 'encenderReconstruir2' | translate }}</h3>
-          <p>{{ 'vuelveIniciar' | translate }}</p>
-          <code>docker compose start</code>
-        </article>
-
-        <article class="how__operation-card surface-card">
-          <h3>{{ 'aplicarCambios' | translate }}</h3>
-          <p>{{ 'despuesEditar' | translate }}</p>
-          <code>docker compose up -d --force-recreate</code>
-        </article>
-      </div>
-
-      <p class="how__operations-note">
-        {{ 'cambiosGuardados' | translate }}
-      </p>
-
-      <a
-        class="how__remote-link"
-        href="https://rjpacheco.tail972651.ts.net/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {{ 'abrirSitio' | translate }}
-      </a>
-    </div>
   </div>
 </section>

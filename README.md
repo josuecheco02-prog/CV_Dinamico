@@ -202,7 +202,7 @@ intacto como fuente de rollback.
 | 05 | Proyectos | `ProjectsComponent` | Filtro por tipo, cards con links y estado vacío por categoría |
 | 06 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 07 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, estado vacío y visor modal |
-| 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo, operación local, Tailscale y control del servidor |
+| 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo de datos y arquitectura de despliegue |
 | — | Chat IA | `AiChatComponent` | FAB flotante, typing indicator, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
 | — | Navbar | `NavComponent` | Navegación sticky y menú mobile |
