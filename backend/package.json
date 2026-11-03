@@ -6,15 +6,17 @@
   "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon --ignore src/data/ src/app.js",
-    "test": "node --test"
+    "test": "node --test",
+    "db:import": "node scripts/import-json-to-sqlserver.js",
+    "db:test-sql": "node scripts/run-sqlserver-repository-check.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.18.2",
     "express-rate-limit": "^8.7.1",
+    "mssql": "^12.7.13",
     "multer": "^2.1.1",
-    "perfil-cv": "file:..",
     "sharp": "^0.35.5"
   },
   "devDependencies": {
