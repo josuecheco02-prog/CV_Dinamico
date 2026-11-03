@@ -11,8 +11,8 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
   imports: [CommonModule, TooltipDirective, TranslatePipe],
   template: `
     @if (auth.isAdmin() && visits() !== null) {
-      <div [pcTooltip]="'Número de visitas únicas' | translate" class="visit-counter">
-        <span>{{ 'Visitas:' | translate }} {{ visits() }}</span>
+      <div [pcTooltip]="'numeroVisitas' | translate" class="visit-counter">
+        <span>{{ 'visitas' | translate }} {{ visits() }}</span>
       </div>
     }
   `,

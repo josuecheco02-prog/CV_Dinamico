@@ -23,7 +23,7 @@
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
           </svg>
-          {{ 'Panel administrador' | translate }}
+          {{ 'panelAdministrador' | translate }}
         </h2>
       </header>
 
@@ -52,7 +52,7 @@
           <div class="ep-section">
             <div class="ep-grid-2">
               <label class="ep-field">
-                <span class="ep-label">{{ 'Nombre' | translate }}</span>
+                <span class="ep-label">{{ 'nombre' | translate }}</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.name"
@@ -60,7 +60,7 @@
                 />
               </label>
               <label class="ep-field">
-                <span class="ep-label">{{ 'Rol / Título' | translate }}</span>
+                <span class="ep-label">{{ 'rolTitulo' | translate }}</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.role"
@@ -68,7 +68,7 @@
                 />
               </label>
               <label class="ep-field ep-field--full">
-                <span class="ep-label">{{ 'Tagline' | translate }}</span>
+                <span class="ep-label">{{ 'tagline' | translate }}</span>
                 <textarea
                   class="ep-input ep-textarea"
                   rows="2"
@@ -77,7 +77,7 @@
                 ></textarea>
               </label>
               <label class="ep-field">
-                <span class="ep-label">{{ 'Ubicación' | translate }}</span>
+                <span class="ep-label">{{ 'ubicacion' | translate }}</span>
                 <input
                   class="ep-input"
                   [ngModel]="d.personal.location"
@@ -85,7 +85,7 @@
                 />
               </label>
               <label class="ep-field">
-                <span class="ep-label">{{ 'Email' | translate }}</span>
+                <span class="ep-label">{{ 'email' | translate }}</span>
                 <input
                   class="ep-input"
                   type="email"
@@ -94,7 +94,7 @@
                 />
               </label>
               <label class="ep-field">
-                <span class="ep-label">{{ 'Teléfono' | translate }}</span>
+                <span class="ep-label">{{ 'telefono' | translate }}</span>
                 <input
                   class="ep-input"
                   type="tel"
@@ -105,11 +105,11 @@
                   (ngModelChange)="updatePersonal('phone', $event)"
                 />
                 @if (d.personal.phone && !isPhoneValid(d.personal.phone)) {
-                  <span class="ep-error">{{ 'Ingresa exactamente 10 dígitos.' | translate }}</span>
+                  <span class="ep-error">{{ 'ingresaExactamente' | translate }}</span>
                 }
               </label>
             </div>
-            <h4 class="ep-subheading">{{ 'Redes sociales' | translate }}</h4>
+            <h4 class="ep-subheading">{{ 'redesSociales' | translate }}</h4>
             <div class="ep-grid-2">
               <label class="ep-field">
                 <span class="ep-label">GitHub</span>
@@ -143,7 +143,7 @@
         @if (activeTab() === 'bio') {
           <div class="ep-section">
             <label class="ep-field">
-              <span class="ep-label">{{ 'Resumen / Sobre mí' | translate }}</span>
+              <span class="ep-label">{{ 'resumenSobre' | translate }}</span>
               <textarea
                 class="ep-input ep-textarea"
                 rows="5"
@@ -153,22 +153,22 @@
             </label>
 
             <div class="ep-field">
-              <span class="ep-label">{{ 'Puntos destacados' | translate }}</span>
+              <span class="ep-label">{{ 'puntosDestacados' | translate }}</span>
               @for (h of d.bio.highlights; track $index; let i = $index) {
                 <div class="ep-list-row">
                   <input
                     class="ep-input"
-                    [attr.aria-label]="('Punto destacado' | translate) + ' ' + (i + 1)"
+                    [attr.aria-label]="('puntoDestacado' | translate) + ' ' + (i + 1)"
                     [ngModel]="h"
                     (ngModelChange)="updateHighlight($index, $event)"
-                    [placeholder]="'Punto destacado' | translate"
+                    [placeholder]="'puntoDestacado' | translate"
                   />
-                  <button class="ep-remove-btn" (click)="removeHighlight($index)" [title]="'Eliminar' | translate">
+                  <button class="ep-remove-btn" (click)="removeHighlight($index)" [title]="'eliminar' | translate">
                     ✕
                   </button>
                 </div>
               }
-              <button class="ep-add-btn" (click)="addHighlight()">{{ '+ Agregar punto' | translate }}</button>
+              <button class="ep-add-btn" (click)="addHighlight()">{{ 'agregarPunto' | translate }}</button>
             </div>
           </div>
         }
@@ -178,7 +178,7 @@
           <div class="ep-section">
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.skills.length }} {{ 'habilidades' | translate }}</span>
-              <button class="ep-add-btn" (click)="addSkill()">{{ '+ Agregar' | translate }}</button>
+              <button class="ep-add-btn" (click)="addSkill()">{{ 'agregar' | translate }}</button>
             </div>
             @for (skill of d.skills; track skill.id; let i = $index) {
               <div
@@ -190,32 +190,32 @@
                 (dragend)="onItemDragEnd()"
               >
                 <div class="ep-card__meta">
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="skill.visible"
                     (click)="toggleItemVisible('skills', i)"
                     [title]="(skill.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
                   >
-                    {{ (skill.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (skill.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
                 <div class="ep-grid-3">
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Nombre' | translate }}</span>
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
                       class="ep-input"
                       data-new-focus="skills"
                       [ngModel]="skill.name"
                       (ngModelChange)="updateSkill(i, 'name', $event)"
-                      [placeholder]="'ej. Angular' | translate"
+                      [placeholder]="'ejAngular' | translate"
                     />
                   </label>
                   <div class="ep-field">
-                    <span class="ep-label">{{ 'Categoría' | translate }}</span>
+                    <span class="ep-label">{{ 'categoria' | translate }}</span>
                     <select
                       class="ep-input ep-select"
-                      [attr.aria-label]="'Categoría de habilidad' | translate"
+                      [attr.aria-label]="'categoriaHabilidad' | translate"
                       [ngModel]="skill.category"
                       (ngModelChange)="updateSkill(i, 'category', $event)"
                     >
@@ -225,10 +225,10 @@
                     </select>
                   </div>
                   <div class="ep-field">
-                    <span class="ep-label">{{ 'Nivel' | translate }}</span>
+                    <span class="ep-label">{{ 'nivel' | translate }}</span>
                     <select
                       class="ep-input ep-select"
-                      [attr.aria-label]="'Nivel de habilidad' | translate"
+                      [attr.aria-label]="'nivelHabilidad' | translate"
                       [ngModel]="skill.level"
                       (ngModelChange)="updateSkill(i, 'level', $event)"
                     >
@@ -238,7 +238,7 @@
                     </select>
                   </div>
                 </div>
-                <button class="ep-card__remove" (click)="removeSkill(i)">✕ {{ 'Eliminar' | translate }}</button>
+                <button class="ep-card__remove" (click)="removeSkill(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
           </div>
@@ -249,7 +249,7 @@
           <div class="ep-section">
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.experience.length }} {{ 'posiciones' | translate }}</span>
-              <button class="ep-add-btn" (click)="addExperience()">{{ '+ Agregar' | translate }}</button>
+              <button class="ep-add-btn" (click)="addExperience()">{{ 'agregar' | translate }}</button>
             </div>
             @for (exp of d.experience; track exp.id; let i = $index) {
               <div
@@ -261,19 +261,19 @@
                 (dragend)="onItemDragEnd()"
               >
                 <div class="ep-card__meta">
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="exp.visible"
                     (click)="toggleItemVisible('experience', i)"
                     [title]="(exp.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
                   >
-                    {{ (exp.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (exp.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
                 <div class="ep-grid-2">
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Empresa' | translate }}</span>
+                    <span class="ep-label">{{ 'empresa' | translate }}</span>
                     <input
                       class="ep-input"
                       data-new-focus="experience"
@@ -282,7 +282,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Rol' | translate }}</span>
+                    <span class="ep-label">{{ 'rol' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.role"
@@ -290,7 +290,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Inicio (YYYY-MM)' | translate }}</span>
+                    <span class="ep-label">{{ 'inicioYyyy' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.period.start"
@@ -298,16 +298,16 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Fin (YYYY-MM o vacío)' | translate }}</span>
+                    <span class="ep-label">{{ 'finYyyy' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.period.end ?? ''"
                       (ngModelChange)="updateExpPeriod(i, 'end', $event)"
-                      [placeholder]="'Presente' | translate"
+                      [placeholder]="'presente' | translate"
                     />
                   </label>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Descripción' | translate }}</span>
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="3"
@@ -316,7 +316,7 @@
                     ></textarea>
                   </label>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Tecnologías (separadas por coma)' | translate }}</span>
+                    <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.technologies.join(', ')"
@@ -324,7 +324,7 @@
                     />
                   </label>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Logros (separados por coma)' | translate }}</span>
+                    <span class="ep-label">{{ 'logrosSeparados' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="exp.achievements.join(', ')"
@@ -338,11 +338,11 @@
                         [ngModel]="exp.current"
                         (ngModelChange)="updateExp(i, 'current', $event)"
                       />
-                      {{ 'Trabajo actual' | translate }}
+                      {{ 'trabajoActual' | translate }}
                     </label>
                   </div>
                 </div>
-                <button class="ep-card__remove" (click)="removeExperience(i)">✕ {{ 'Eliminar' | translate }}</button>
+                <button class="ep-card__remove" (click)="removeExperience(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
           </div>
@@ -352,8 +352,8 @@
         @if (activeTab() === 'projects') {
           <div class="ep-section">
             <div class="ep-list-header">
-              <span class="ep-list-count">{{ d.projects.length }} {{ 'proyectos' | translate }}</span>
-              <button class="ep-add-btn" (click)="addProject()">{{ '+ Agregar' | translate }}</button>
+              <span class="ep-list-count">{{ d.projects.length }} {{ 'proyectos2' | translate }}</span>
+              <button class="ep-add-btn" (click)="addProject()">{{ 'agregar' | translate }}</button>
             </div>
             @for (proj of d.projects; track proj.id; let i = $index) {
               <div
@@ -365,19 +365,19 @@
                 (dragend)="onItemDragEnd()"
               >
                 <div class="ep-card__meta">
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="proj.visible"
                     (click)="toggleItemVisible('projects', i)"
                     [title]="(proj.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
                   >
-                    {{ (proj.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (proj.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
                 <div class="ep-grid-2">
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Nombre' | translate }}</span>
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
                       class="ep-input"
                       data-new-focus="projects"
@@ -386,10 +386,10 @@
                     />
                   </label>
                   <div class="ep-field">
-                    <span class="ep-label">{{ 'Categoría' | translate }}</span>
+                    <span class="ep-label">{{ 'categoria' | translate }}</span>
                     <select
                       class="ep-input ep-select"
-                      [attr.aria-label]="'Categoría del proyecto' | translate"
+                      [attr.aria-label]="'categoriaProyecto' | translate"
                       [ngModel]="proj.category"
                       (ngModelChange)="updateProject(i, 'category', $event)"
                     >
@@ -399,10 +399,10 @@
                     </select>
                   </div>
                   <div class="ep-field">
-                    <span class="ep-label">{{ 'Estado' | translate }}</span>
+                    <span class="ep-label">{{ 'estado' | translate }}</span>
                     <select
                       class="ep-input ep-select"
-                      [attr.aria-label]="'Estado del proyecto' | translate"
+                      [attr.aria-label]="'estadoProyecto' | translate"
                       [ngModel]="proj.status"
                       (ngModelChange)="updateProject(i, 'status', $event)"
                     >
@@ -418,11 +418,11 @@
                         [ngModel]="proj.featured"
                         (ngModelChange)="updateProject(i, 'featured', $event)"
                       />
-                      {{ 'Destacado' | translate }}
+                      {{ 'destacado' | translate }}
                     </label>
                   </div>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Descripción' | translate }}</span>
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="2"
@@ -431,7 +431,7 @@
                     ></textarea>
                   </label>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Tecnologías (separadas por coma)' | translate }}</span>
+                    <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.technologies.join(', ')"
@@ -439,7 +439,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Repo URL' | translate }}</span>
+                    <span class="ep-label">{{ 'repoUrl' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.links.repo"
@@ -447,7 +447,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Demo URL' | translate }}</span>
+                    <span class="ep-label">{{ 'demoUrl' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="proj.links.demo"
@@ -455,7 +455,7 @@
                     />
                   </label>
                 </div>
-                <button class="ep-card__remove" (click)="removeProject(i)">✕ {{ 'Eliminar' | translate }}</button>
+                <button class="ep-card__remove" (click)="removeProject(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
           </div>
@@ -464,10 +464,10 @@
         <!-- ── LOGROS ────────────────────────────────────────────────── -->
         @if (activeTab() === 'logros') {
           <div class="ep-section">
-            <h4 class="ep-subheading">{{ 'Certificaciones' | translate }}</h4>
+            <h4 class="ep-subheading">{{ 'certificaciones' | translate }}</h4>
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.certifications.length }}</span>
-              <button class="ep-add-btn" (click)="addCert()">{{ '+ Agregar' | translate }}</button>
+              <button class="ep-add-btn" (click)="addCert()">{{ 'agregar' | translate }}</button>
             </div>
             @for (cert of d.certifications; track cert.id; let i = $index) {
               <div
@@ -479,19 +479,19 @@
                 (dragend)="onItemDragEnd()"
               >
                 <div class="ep-card__meta">
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="cert.visible"
                     (click)="toggleItemVisible('certifications', i)"
                     [title]="(cert.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
                   >
-                    {{ (cert.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (cert.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
                 <div class="ep-grid-2">
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Nombre' | translate }}</span>
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
                       class="ep-input"
                       data-new-focus="certifications"
@@ -500,7 +500,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Emisor' | translate }}</span>
+                    <span class="ep-label">{{ 'emisor' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.issuer"
@@ -508,7 +508,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Fecha' | translate }}</span>
+                    <span class="ep-label">{{ 'fecha' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.date"
@@ -516,7 +516,7 @@
                     />
                   </label>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'URL Credencial' | translate }}</span>
+                    <span class="ep-label">{{ 'urlCredencial' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="cert.credentialUrl"
@@ -524,14 +524,14 @@
                     />
                   </label>
                 </div>
-                <button class="ep-card__remove" (click)="removeCert(i)">✕ {{ 'Eliminar' | translate }}</button>
+                <button class="ep-card__remove" (click)="removeCert(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
 
-            <h4 class="ep-subheading" style="margin-top: 1.5rem">{{ 'Reconocimientos' | translate }}</h4>
+            <h4 class="ep-subheading" style="margin-top: 1.5rem">{{ 'reconocimientos' | translate }}</h4>
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.achievements.length }}</span>
-              <button class="ep-add-btn" (click)="addAchievement()">{{ '+ Agregar' | translate }}</button>
+              <button class="ep-add-btn" (click)="addAchievement()">{{ 'agregar' | translate }}</button>
             </div>
             @for (ach of d.achievements; track ach.id; let i = $index) {
               <div
@@ -543,19 +543,19 @@
                 (dragend)="onItemDragEnd()"
               >
                 <div class="ep-card__meta">
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="ach.visible"
                     (click)="toggleItemVisible('achievements', i)"
                     [title]="(ach.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
                   >
-                    {{ (ach.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (ach.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
                 <div class="ep-grid-2">
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Título' | translate }}</span>
+                    <span class="ep-label">{{ 'titulo' | translate }}</span>
                     <input
                       class="ep-input"
                       data-new-focus="achievements"
@@ -564,7 +564,7 @@
                     />
                   </label>
                   <label class="ep-field">
-                    <span class="ep-label">{{ 'Fecha' | translate }}</span>
+                    <span class="ep-label">{{ 'fecha' | translate }}</span>
                     <input
                       class="ep-input"
                       [ngModel]="ach.date"
@@ -572,10 +572,10 @@
                     />
                   </label>
                   <div class="ep-field">
-                    <span class="ep-label">{{ 'Tipo' | translate }}</span>
+                    <span class="ep-label">{{ 'tipo' | translate }}</span>
                     <select
                       class="ep-input ep-select"
-                      [attr.aria-label]="'Tipo de reconocimiento' | translate"
+                      [attr.aria-label]="'tipoReconocimiento' | translate"
                       [ngModel]="ach.type"
                       (ngModelChange)="updateAchievement(i, 'type', $event)"
                     >
@@ -585,7 +585,7 @@
                     </select>
                   </div>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'Descripción' | translate }}</span>
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
                     <textarea
                       class="ep-input ep-textarea"
                       rows="2"
@@ -594,7 +594,7 @@
                     ></textarea>
                   </label>
                 </div>
-                <button class="ep-card__remove" (click)="removeAchievement(i)">✕ {{ 'Eliminar' | translate }}</button>
+                <button class="ep-card__remove" (click)="removeAchievement(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
           </div>
@@ -604,13 +604,13 @@
           <div class="ep-section">
             <p class="ep-sections-hint">
               {{
-                'Sube certificados PDF de hasta 7.5 MB. Se publicarán en la sección de certificaciones y se cargarán cuando las visitas lleguen a ella.'
+                'subeCertificados'
                   | translate
               }}
             </p>
             <div class="ep-grid-2">
               <div class="ep-field ep-field--full">
-                <label class="ep-label" for="pdf-cert-name">{{ 'Nombre del certificado *' | translate }}</label>
+                <label class="ep-label" for="pdf-cert-name">{{ 'nombreCertificado' | translate }}</label>
                 <input
                   id="pdf-cert-name"
                   class="ep-input"
@@ -621,7 +621,7 @@
                 />
               </div>
               <div class="ep-field">
-                <label class="ep-label" for="pdf-cert-issuer">{{ 'Emisor' | translate }}</label>
+                <label class="ep-label" for="pdf-cert-issuer">{{ 'emisor' | translate }}</label>
                 <input
                   id="pdf-cert-issuer"
                   class="ep-input"
@@ -631,18 +631,18 @@
                 />
               </div>
               <div class="ep-field">
-                <label class="ep-label" for="pdf-cert-date">{{ 'Fecha' | translate }}</label>
+                <label class="ep-label" for="pdf-cert-date">{{ 'fecha' | translate }}</label>
                 <input
                   id="pdf-cert-date"
                   class="ep-input"
                   [ngModel]="pdfDate()"
                   (ngModelChange)="pdfDate.set($event)"
                   maxlength="40"
-                  [placeholder]="'Ej. 2025' | translate"
+                  [placeholder]="'ej2025' | translate"
                 />
               </div>
               <div class="ep-field ep-field--full">
-                <label class="ep-label" for="pdf-cert-file">{{ 'Archivo PDF *' | translate }}</label>
+                <label class="ep-label" for="pdf-cert-file">{{ 'archivoPdf' | translate }}</label>
                 @if (selectedPdf(); as file) {
                   <div class="ep-file-selection">
                     <span class="ep-list-count">{{ file.name }}</span>
@@ -650,7 +650,7 @@
                       class="ep-remove-btn"
                       type="button"
                       (click)="clearPdfSelection()"
-                      [attr.aria-label]="'Quitar archivo seleccionado' | translate"
+                      [attr.aria-label]="'quitarArchivo' | translate"
                     >
                       ✕
                     </button>
@@ -675,14 +675,14 @@
               <p class="ep-success" role="status">{{ pdfSuccess() | translate }}</p>
             }
             @if (pdfCertificates.loading()) {
-              <p class="ep-list-count" role="status">{{ 'Cargando certificados…' | translate }}</p>
+              <p class="ep-list-count" role="status">{{ 'cargandoCertificados' | translate }}</p>
             } @else if (pdfCertificates.error()) {
               <p class="ep-error" role="alert">{{ pdfCertificates.error() | translate }}</p>
-              <button class="ep-add-btn" (click)="pdfCertificates.load(true)">{{ 'Reintentar lista' | translate }}</button>
+              <button class="ep-add-btn" (click)="pdfCertificates.load(true)">{{ 'reintentarLista' | translate }}</button>
             } @else {
-              <h4 class="ep-subheading">{{ 'PDF publicados' | translate }}</h4>
+              <h4 class="ep-subheading">{{ 'pdfPublicados' | translate }}</h4>
               @if (pdfCertificates.certificates().length === 0) {
-                <p class="ep-sections-hint">{{ 'Aún no hay certificados PDF publicados.' | translate }}</p>
+                <p class="ep-sections-hint">{{ 'aunNo' | translate }}</p>
               }
               @for (certificate of pdfCertificates.certificates(); track certificate.id) {
                 <div class="ep-list-row">
@@ -696,7 +696,7 @@
                     class="ep-remove-btn"
                     (click)="removePdf(certificate.id)"
                     [disabled]="pdfRemovingId() === certificate.id"
-                    [attr.aria-label]="('Eliminar' | translate) + ' ' + certificate.name"
+                    [attr.aria-label]="('eliminar' | translate) + ' ' + certificate.name"
                   >
                     {{ pdfRemovingId() === certificate.id ? '…' : '✕' }}
                   </button>
@@ -711,7 +711,7 @@
           <div class="ep-section">
             <p class="ep-sections-hint">
               {{
-                'Arrastra las filas para reordenar. Usa el toggle para ocultar una sección del portfolio sin eliminarla.'
+                'arrastraFilas'
                   | translate
               }}
             </p>
@@ -728,7 +728,7 @@
                   (drop)="onDrop($event, i)"
                   (dragend)="onDragEnd()"
                 >
-                  <span class="ep-section-row__handle" [title]="'Arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <span class="ep-section-row__label">{{ section.label | translate }}</span>
                   <button
                     class="ep-section-row__toggle"
@@ -736,7 +736,7 @@
                     (click)="toggleSectionVisible(i)"
                     [title]="(section.visible ? 'Ocultar sección' : 'Mostrar sección') | translate"
                   >
-                    {{ (section.visible ? 'Visible' : 'Oculta') | translate }}
+                    {{ (section.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
               }
@@ -749,27 +749,27 @@
       <!-- Footer -->
       <footer class="ep-drawer__footer">
         @if (saveSuccess() && activeTab() !== 'pdf-certifications') {
-          <span class="ep-success">✓ {{ 'Cambios guardados' | translate }}</span>
+          <span class="ep-success">✓ {{ 'cambiosGuardados2' | translate }}</span>
         }
         @if (saveError() && activeTab() !== 'pdf-certifications') {
           <span class="ep-error">{{ saveError() | translate }}</span>
         }
         <div class="ep-drawer__actions">
-          <button class="btn btn--outline" (click)="close()">{{ 'Cancelar' | translate }}</button>
+          <button class="btn btn--outline" (click)="close()">{{ 'cancelar' | translate }}</button>
           @if (activeTab() === 'pdf-certifications') {
             <button
               class="btn btn--primary"
               (click)="uploadPdf()"
               [disabled]="pdfSaving() || !selectedPdf() || !pdfName().trim()"
             >
-              {{ (pdfSaving() ? 'Subiendo…' : 'Subir certificado PDF') | translate }}
+              {{ (pdfSaving() ? 'subiendo' : 'subirCertificado') | translate }}
             </button>
           } @else {
             <button class="btn btn--primary" (click)="save()" [disabled]="saving()">
               @if (saving()) {
-                {{ 'Guardando…' | translate }}
+                {{ 'guardando' | translate }}
               } @else {
-                {{ 'Guardar cambios' | translate }}
+                {{ 'guardarCambios' | translate }}
               }
             </button>
           }

@@ -16,6 +16,11 @@ export class NavComponent {
 
   readonly scrolled = signal(false);
   readonly menuOpen = signal(false);
+  readonly nextLanguage = computed(() => (this.i18n.language() === 'es' ? 'en' : 'es'));
+  readonly languageButtonText = computed(() => this.nextLanguage().toUpperCase());
+  readonly languageButtonLabel = computed(() =>
+    this.nextLanguage() === 'en' ? 'cambiarEn' : 'cambiarEs',
+  );
 
   readonly items = computed(() =>
     this.store
@@ -34,8 +39,7 @@ export class NavComponent {
     document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth' });
   }
 
-  setLanguage(event: Event): void {
-    const language = (event.target as HTMLSelectElement).value;
-    if (language === 'es' || language === 'en') this.i18n.setLanguage(language);
+  async toggleLanguage(): Promise<void> {
+    await this.i18n.setLanguage(this.nextLanguage());
   }
 }

@@ -161,14 +161,14 @@ export class EditProfileComponent {
   readonly achievementTypes: AchievementType[] = ['award', 'recognition', 'publication', 'talk'];
 
   readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'personal', label: 'Personal' },
-    { id: 'bio', label: 'Bio' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'experience', label: 'Experiencia' },
-    { id: 'projects', label: 'Proyectos' },
-    { id: 'logros', label: 'Logros' },
-    { id: 'pdf-certifications', label: 'Certificados PDF' },
-    { id: 'sections', label: 'Secciones' },
+    { id: 'personal', label: 'personal' },
+    { id: 'bio', label: 'bio' },
+    { id: 'skills', label: 'skills' },
+    { id: 'experience', label: 'experiencia' },
+    { id: 'projects', label: 'proyectos' },
+    { id: 'logros', label: 'logros' },
+    { id: 'pdf-certifications', label: 'certificadosPdf' },
+    { id: 'sections', label: 'secciones' },
   ];
 
   selectTab(tab: Tab): void {
@@ -205,12 +205,12 @@ export class EditProfileComponent {
       file &&
       ((file.type && file.type !== 'application/pdf') || !file.name.toLowerCase().endsWith('.pdf'))
     ) {
-      this.pdfError.set('Selecciona un archivo PDF válido.');
+      this.pdfError.set('seleccionaArchivo');
       this.clearPdfSelection();
       return;
     }
     if (file && file.size > 7_500_000) {
-      this.pdfError.set('El archivo no puede superar los 7.5 MB.');
+      this.pdfError.set('archivoNo');
       this.clearPdfSelection();
       return;
     }
@@ -241,11 +241,11 @@ export class EditProfileComponent {
         this.pdfIssuer.set('');
         this.pdfDate.set('');
         this.pdfSaving.set(false);
-        this.pdfSuccess.set('Certificado agregado.');
+        this.pdfSuccess.set('certificadoAgregado');
         this.pdfCertificates.load(true);
       },
       error: (response: { error?: { error?: string } }) => {
-        this.pdfError.set(response.error?.error ?? 'No se pudo subir el certificado.');
+        this.pdfError.set(response.error?.error ?? 'noPudo4');
         this.pdfSaving.set(false);
       },
     });
@@ -258,11 +258,11 @@ export class EditProfileComponent {
     this.pdfCertificates.remove(id).subscribe({
       next: () => {
         this.pdfRemovingId.set('');
-        this.pdfSuccess.set('Certificado eliminado.');
+        this.pdfSuccess.set('certificadoEliminado');
         this.pdfCertificates.load(true);
       },
       error: (response: { error?: { error?: string } }) => {
-        this.pdfError.set(response.error?.error ?? 'No se pudo eliminar el certificado.');
+        this.pdfError.set(response.error?.error ?? 'noPudo5');
         this.pdfRemovingId.set('');
       },
     });
@@ -273,7 +273,7 @@ export class EditProfileComponent {
     if (!d) return;
     if (!this.isPhoneValid(d.personal.phone)) {
       this.activeTab.set('personal');
-      this.saveError.set('El teléfono debe contener exactamente 10 dígitos.');
+      this.saveError.set('telefonoDebe');
       return;
     }
     const normalizedDraft = this.buildSaveDraft(d);
@@ -303,8 +303,8 @@ export class EditProfileComponent {
         error: (response: HttpErrorResponse) => {
           this.saveError.set(
             response.status === 401
-              ? 'La sesión de administrador expiró. Inicia sesión nuevamente para guardar.'
-              : (response.error?.error ?? 'Error al guardar. Inténtalo de nuevo.'),
+              ? 'sesionAdministrador'
+              : (response.error?.error ?? 'errorGuardar'),
           );
           this.saving.set(false);
         },

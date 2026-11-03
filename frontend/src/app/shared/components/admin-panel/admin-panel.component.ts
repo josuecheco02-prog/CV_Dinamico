@@ -128,8 +128,8 @@ export class AdminPanelComponent {
         this.error.set(
           payload.error ??
             (response.status === 0
-              ? 'No se pudo conectar con el servidor. Inténtalo de nuevo.'
-              : 'No se pudo verificar la contraseña. Inténtalo de nuevo.'),
+              ? 'noPudo2'
+              : 'noPudo3'),
         );
         if (
           Number.isInteger(payload.remainingAttempts) &&

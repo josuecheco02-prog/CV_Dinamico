@@ -13,16 +13,16 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
         class="cookie-banner"
         role="alertdialog"
         aria-modal="true"
-        [attr.aria-label]="'Aviso de cookies' | translate"
+        [attr.aria-label]="'avisoCookies' | translate"
       >
         <span>
           {{
-            'Este sitio utiliza cookies para contar visitas únicas. Al continuar, aceptas el uso de cookies.'
+            'sitioUtiliza'
               | translate
           }}
         </span>
-        <button type="button" (click)="accept()" [pcTooltip]="'Aceptar cookies' | translate">
-          {{ 'Aceptar' | translate }}
+        <button type="button" (click)="accept()" [pcTooltip]="'aceptarCookies' | translate">
+          {{ 'aceptar' | translate }}
         </button>
       </div>
     }
