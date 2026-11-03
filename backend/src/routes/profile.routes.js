@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const requireAuth = require("../middlewares/auth.middleware");
+const asyncHandler = require("../middlewares/async-handler");
 const {
   getPdfCertifications,
   parsePdfUpload,
@@ -23,32 +24,32 @@ const {
 
 const router = Router();
 
-router.get("/", getFullProfile);
-router.get("/personal", getPersonal);
-router.get("/skills", getSkills);
-router.get("/experience", getExperience);
-router.get("/projects", getProjects);
-router.get("/certifications", getCertifications);
-router.get("/academic", getAcademic);
-router.get("/pdf-certifications", getPdfCertifications);
+router.get("/", asyncHandler(getFullProfile));
+router.get("/personal", asyncHandler(getPersonal));
+router.get("/skills", asyncHandler(getSkills));
+router.get("/experience", asyncHandler(getExperience));
+router.get("/projects", asyncHandler(getProjects));
+router.get("/certifications", asyncHandler(getCertifications));
+router.get("/academic", asyncHandler(getAcademic));
+router.get("/pdf-certifications", asyncHandler(getPdfCertifications));
 router.post(
   "/pdf-certifications",
   requireAuth,
   parsePdfUpload,
-  uploadPdfCertification,
+  asyncHandler(uploadPdfCertification),
 );
-router.delete("/pdf-certifications/:id", requireAuth, deletePdfCertification);
+router.delete("/pdf-certifications/:id", requireAuth, asyncHandler(deletePdfCertification));
 router.post(
   "/avatar",
   requireAuth,
   avatarUpload.single("avatar"),
-  uploadAvatar,
+  asyncHandler(uploadAvatar),
 );
 
-router.put("/", requireAuth, updateProfile);
+router.put("/", requireAuth, asyncHandler(updateProfile));
 // Endpoints para agregar elementos a cada array
 
-router.get("/visits", requireAuth, getVisitCount);
-router.post("/visit", registerVisit);
+router.get("/visits", requireAuth, asyncHandler(getVisitCount));
+router.post("/visit", asyncHandler(registerVisit));
 
 module.exports = router;
