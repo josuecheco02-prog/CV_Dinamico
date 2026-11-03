@@ -2,9 +2,8 @@ const fs = require("fs");
 const path = require("path");
 const { randomUUID } = require("crypto");
 const multer = require("multer");
-const profile = require("../data/profile.json");
+const { profileRepository } = require("../repositories/profile.repository");
 
-const PROFILE_PATH = path.join(__dirname, "../data/profile.json");
 const PDF_DIRECTORY = path.join(__dirname, "../../public/uploads/certifications");
 const MAX_PDF_SIZE = 7_500_000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -33,7 +32,8 @@ const parsePdfUpload = (req, res, next) => {
   });
 };
 
-const getPdfCertifications = (_req, res) => {
+const getPdfCertifications = async (_req, res) => {
+  const profile = await profileRepository.read();
   const certificates = Array.isArray(profile.pdfCertifications) ? profile.pdfCertifications : [];
   res.json(
     certificates
@@ -62,24 +62,26 @@ const uploadPdfCertification = async (req, res) => {
 
   const id = randomUUID();
   const filePath = path.join(PDF_DIRECTORY, `${id}.pdf`);
-  const certificate = {
-    id,
-    name,
-    issuer,
-    date,
-    order: (profile.pdfCertifications ?? []).length,
-    visible: true,
-  };
+  let certificate;
 
   try {
     await fs.promises.mkdir(PDF_DIRECTORY, { recursive: true });
     await fs.promises.writeFile(filePath, req.file.buffer, { flag: "wx" });
-    const updatedProfile = {
-      ...profile,
-      pdfCertifications: [...(profile.pdfCertifications ?? []), certificate],
-    };
-    fs.writeFileSync(PROFILE_PATH, JSON.stringify(updatedProfile, null, 2), "utf8");
-    profile.pdfCertifications = updatedProfile.pdfCertifications;
+    await profileRepository.update((profile) => {
+      const certificates = Array.isArray(profile.pdfCertifications)
+        ? profile.pdfCertifications
+        : [];
+      certificate = {
+        id,
+        name,
+        issuer,
+        date,
+        order: certificates.length,
+        visible: true,
+      };
+      profile.pdfCertifications = [...certificates, certificate];
+      return profile;
+    });
   } catch (error) {
     try {
       await fs.promises.rm(filePath, { force: true });
@@ -99,21 +101,25 @@ const deletePdfCertification = async (req, res) => {
     return res.status(400).json({ error: "Identificador de certificado inválido." });
   }
 
+  let profile;
+  try {
+    profile = await profileRepository.read();
+  } catch (error) {
+    console.error("No se pudo leer el perfil para eliminar la certificación PDF:", error);
+    return res.status(500).json({ error: "No se pudo eliminar la certificación PDF." });
+  }
   const certificates = Array.isArray(profile.pdfCertifications) ? profile.pdfCertifications : [];
   if (!certificates.some((certificate) => certificate.id === id)) {
     return res.status(404).json({ error: "No se encontró la certificación PDF." });
   }
 
-  const updatedProfile = {
-    ...profile,
-    pdfCertifications: certificates
-      .filter((certificate) => certificate.id !== id)
-      .map((certificate, order) => ({ ...certificate, order })),
-  };
-
   try {
-    fs.writeFileSync(PROFILE_PATH, JSON.stringify(updatedProfile, null, 2), "utf8");
-    profile.pdfCertifications = updatedProfile.pdfCertifications;
+    await profileRepository.update((current) => {
+      current.pdfCertifications = certificates
+        .filter((certificate) => certificate.id !== id)
+        .map((certificate, order) => ({ ...certificate, order }));
+      return current;
+    });
   } catch (error) {
     console.error("No se pudo eliminar la certificación PDF:", error);
     return res.status(500).json({ error: "No se pudo eliminar la certificación PDF." });

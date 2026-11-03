@@ -1,4 +1,4 @@
-const profile = require("../data/profile.json");
+const { profileRepository } = require("../repositories/profile.repository");
 
 /**
  * IA Simulada — Motor de respuestas contextuales basado en el perfil.
@@ -14,17 +14,17 @@ const normalize = (text) =>
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
 
-const topSkills = (n = 5) =>
+const topSkills = (profile, n = 5) =>
   profile.skills
     .filter((s) => s.visible !== false && ["expert", "advanced"].includes(s.level))
     .slice(0, n)
     .map((s) => s.name)
     .join(", ") || "no hay habilidades con ese nivel registradas";
 
-const currentJob = () =>
+const currentJob = (profile) =>
   profile.experience.find((e) => e.current) || profile.experience[0];
 
-const featuredProjects = () =>
+const featuredProjects = (profile) =>
   profile.projects
     .filter((p) => p.featured && p.visible !== false)
     .map((p) => `**${p.name}**: ${p.description}`)
@@ -41,7 +41,7 @@ const sectionNames = {
   "how-it-works": "Cómo funciona",
 };
 
-const visibleSectionNames = () =>
+const visibleSectionNames = (profile) =>
   (profile.sections ?? [])
     .filter((section) => section.visible !== false)
     .sort((a, b) => a.order - b.order)
@@ -49,7 +49,7 @@ const visibleSectionNames = () =>
 
 // ── Intent detection ─────────────────────────────────────────────────────────
 
-const intents = [
+const createIntents = (profile) => [
   {
     keywords: ["hola", "hi", "hey", "buenas", "saludos"],
     response: () =>
@@ -66,7 +66,7 @@ const intents = [
       "herramienta",
     ],
     response: () =>
-      `Las habilidades registradas en el perfil con nivel avanzado o experto son: ${topSkills(10)}. Para ver el resto de tecnologías y sus niveles, consulta la sección de habilidades del CV.`,
+      `Las habilidades registradas en el perfil con nivel avanzado o experto son: ${topSkills(profile, 10)}. Para ver el resto de tecnologías y sus niveles, consulta la sección de habilidades del CV.`,
   },
   {
     keywords: [
@@ -78,7 +78,7 @@ const intents = [
       "empleo",
     ],
     response: () => {
-      const job = currentJob();
+      const job = currentJob(profile);
       return `Actualmente trabaja como **${job.role}** en **${job.company}**.\n\nEl perfil incluye ${profile.experience.length} experiencias laborales.`;
     },
   },
@@ -92,7 +92,7 @@ const intents = [
       "desarrolló",
     ],
     response: () =>
-      `Proyectos destacados:\n\n${featuredProjects()}\n\nPuedes ver más en la sección de proyectos.`,
+      `Proyectos destacados:\n\n${featuredProjects(profile)}\n\nPuedes ver más en la sección de proyectos.`,
   },
   {
     keywords: ["certificaciones pdf", "certificados pdf", "visor pdf", "subir pdf", "pdf"],
@@ -285,7 +285,7 @@ const intents = [
       "arquitectura",
     ],
     response: () =>
-      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — componentes standalone y Signals\n• **Express.js / Node.js** (backend) — API REST\n• **JSON** como fuente de datos del perfil\n• **IA simulada** — detección local de intenciones por palabras clave\n• **Panel de administración** — edición de perfil con sesión única\n• **Certificaciones PDF** — carga administrativa y visor público\n• **Contador de visitas** — registro con consentimiento y total privado para el administrador\n\nEl despliegue aún no se ha configurado. Puedes ver el flujo en la sección **"Cómo funciona"** de la página.`,
+      `Esta página es una SPA full stack construida con:\n\n• **Angular 20** (frontend) — componentes standalone y Signals\n• **Express.js / Node.js** (backend) — API REST\n• **Repositorio configurable** — almacenamiento JSON o SQL Server (esquema cv)\n• **IA simulada** — detección local de intenciones por palabras clave\n• **Panel de administración** — edición de perfil con sesión única\n• **Certificaciones PDF** — carga administrativa y visor público\n• **Contador de visitas** — registro con consentimiento y total privado para el administrador\n\nEl despliegue aún no se ha configurado. Puedes ver el flujo en la sección **"Cómo funciona"** de la página.`,
   },
   {
     keywords: [
@@ -298,7 +298,7 @@ const intents = [
       "endpoint",
     ],
     response: () =>
-      `El flujo de datos funciona así:\n\n1. **profile.json** → Express lee y expone los datos\n2. **GET /api/profile** → Angular hace una sola llamada al iniciar\n3. **signal<Profile>** → el perfil se guarda en el store central\n4. **computed()** → los filtros (skills, proyectos) derivan del signal sin re-fetch\n5. **GET /api/ai/ask?query=...** → el chat envía consultas al backend en tiempo real\n\nTodo el filtrado y ordenamiento ocurre en el cliente.`,
+      `El flujo de datos funciona así:\n\n1. **Repositorio configurado** → lee y guarda el perfil en JSON o SQL Server (esquema cv)\n2. **GET /api/profile** → Express expone el perfil a Angular\n3. **signal<Profile>** → el perfil se guarda en el store central\n4. **computed()** → los filtros (skills, proyectos) derivan del signal sin re-fetch\n5. **GET /api/ai/ask?query=...** → el chat consulta datos actuales del perfil\n\nTodo el filtrado y ordenamiento visual ocurre en el cliente.`,
   },
   {
     keywords: ["signal", "signals", "estado", "store", "rxjs", "reactivo"],
@@ -342,7 +342,7 @@ const intents = [
       "contenido",
     ],
     response: () => {
-      const sections = visibleSectionNames();
+      const sections = visibleSectionNames(profile);
       const sectionList = sections
         .map((name, index) => `${index + 1}. **${name}**`)
         .join("\n");
@@ -356,9 +356,9 @@ const intents = [
 
 // ── Resolvers ─────────────────────────────────────────────────────────────────
 
-const resolveLocally = (query) => {
+const resolveLocally = (query, profile) => {
   const q = normalize(query);
-  const match = intents.find((intent) =>
+  const match = createIntents(profile).find((intent) =>
     intent.keywords.some((kw) => q.includes(normalize(kw))),
   );
   if (match)
@@ -375,7 +375,7 @@ const resolveLocally = (query) => {
 
 // ── Controller ────────────────────────────────────────────────────────────────
 
-const askAI = (req, res) => {
+const createAskAI = (repository = profileRepository) => async (req, res) => {
   const { query } = req.query;
 
   if (!query || typeof query !== "string" || query.trim().length === 0) {
@@ -390,7 +390,15 @@ const askAI = (req, res) => {
       .json({ error: "La consulta no puede superar 300 caracteres." });
   }
 
-  const result = resolveLocally(query.trim());
+  let profile;
+  try {
+    profile = await repository.read();
+  } catch (error) {
+    console.error("No se pudo leer el perfil para responder a la consulta:", error);
+    return res.status(500).json({ error: "No se pudo procesar la consulta." });
+  }
+
+  const result = resolveLocally(query.trim(), profile);
   res.json({
     query: query.trim(),
     ...result,
@@ -399,4 +407,6 @@ const askAI = (req, res) => {
   });
 };
 
-module.exports = { askAI };
+const askAI = createAskAI();
+
+module.exports = { askAI, createAskAI };

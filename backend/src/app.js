@@ -5,6 +5,11 @@ const corsMiddleware = require("./middlewares/cors.middleware");
 const profileRoutes = require("./routes/profile.routes");
 const aiRoutes = require("./routes/ai.routes");
 const authRoutes = require("./routes/auth.routes");
+const {
+  closeProfileRepository,
+  initializeProfileRepository,
+  PROFILE_STORAGE,
+} = require("./repositories/profile.repository");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -36,9 +41,40 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: "Error interno del servidor" });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 API corriendo en http://localhost:${PORT}`);
-  console.log(`   → Perfil:    http://localhost:${PORT}/api/profile`);
-  console.log(`   → IA:        http://localhost:${PORT}/api/ai/ask?query=hola`);
-  console.log(`   → Health:    http://localhost:${PORT}/health`);
-});
+const startServer = async () => {
+  try {
+    await initializeProfileRepository();
+  } catch (error) {
+    console.error(`No se pudo inicializar el repositorio ${PROFILE_STORAGE}:`, error);
+    try {
+      await closeProfileRepository();
+    } catch (closeError) {
+      console.error("No se pudo cerrar el repositorio después del error de inicio:", closeError);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  const server = app.listen(PORT, () => {
+    console.log(`API corriendo en http://localhost:${PORT}`);
+    console.log(`   → Perfil:    http://localhost:${PORT}/api/profile`);
+    console.log(`   → IA:        http://localhost:${PORT}/api/ai/ask?query=hola`);
+    console.log(`   → Health:    http://localhost:${PORT}/health`);
+  });
+
+  const shutdown = () => {
+    server.close(async (error) => {
+      if (error) console.error("No se pudo cerrar el servidor HTTP:", error);
+      try {
+        await closeProfileRepository();
+      } catch (closeError) {
+        console.error("No se pudo cerrar el repositorio:", closeError);
+        process.exitCode = 1;
+      }
+    });
+  };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+};
+
+startServer();
