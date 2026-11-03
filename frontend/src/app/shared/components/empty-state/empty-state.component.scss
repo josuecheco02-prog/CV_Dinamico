@@ -1,0 +1,19 @@
+.empty-state {
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: center;
+
+  &__title {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: 1rem;
+  }
+
+  &__subtitle {
+    margin: 0.4rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+}
