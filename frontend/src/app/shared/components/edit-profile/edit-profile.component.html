@@ -173,12 +173,122 @@
           </div>
         }
 
+        <!-- ── ACADEMIC ─────────────────────────────────────────────── -->
+        @if (activeTab() === 'academic') {
+          <div class="ep-section">
+            <div class="ep-list-header">
+              <span class="ep-list-count">{{ d.academic.length }} {{ 'formacionAcademica' | translate }}</span>
+              <div class="ep-list-header__actions">
+                @if (d.academic.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('academic', d.academic, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('academic', d.academic, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addAcademic()">{{ 'agregar' | translate }}</button>
+              </div>
+            </div>
+            @for (education of d.academic; track education.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="onItemDragStart('academic', i)"
+                (dragover)="onItemDragOver($event, 'academic', i)"
+                (drop)="onItemDrop($event, 'academic', i)"
+                (dragend)="onItemDragEnd()"
+              >
+                <div class="ep-card__meta">
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
+                  <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('academic', education.id)"
+                    [attr.aria-label]="(isItemCollapsed('academic', education.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('academic', education.id)"
+                  >
+                    <span>{{ education.degree || education.institution || ('formacionAcademica' | translate) }}</span>
+                    <span>{{ isItemCollapsed('academic', education.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="education.visible"
+                    (click)="toggleItemVisible('academic', i)"
+                    [title]="(education.visible ? 'Ocultar elemento' : 'Mostrar elemento') | translate"
+                  >
+                    {{ (education.visible ? 'visible' : 'oculta') | translate }}
+                  </button>
+                </div>
+                @if (!isItemCollapsed('academic', education.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'titulo' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="academic"
+                      [ngModel]="education.degree"
+                      (ngModelChange)="updateAcademic(i, 'degree', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'institucion' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.institution"
+                      (ngModelChange)="updateAcademic(i, 'institution', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'inicioYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.period.start"
+                      (ngModelChange)="updateAcademicPeriod(i, 'start', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'finYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.period.end ?? ''"
+                      (ngModelChange)="updateAcademicPeriod(i, 'end', $event)"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="3"
+                      [ngModel]="education.description"
+                      (ngModelChange)="updateAcademic(i, 'description', $event)"
+                    ></textarea>
+                  </label>
+                  </div>
+                }
+                <button class="ep-card__remove" (click)="removeAcademic(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+
         <!-- ── SKILLS ───────────────────────────────────────────────── -->
         @if (activeTab() === 'skills') {
           <div class="ep-section">
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.skills.length }} {{ 'habilidades' | translate }}</span>
-              <button class="ep-add-btn" (click)="addSkill()">{{ 'agregar' | translate }}</button>
+              <div class="ep-list-header__actions">
+                @if (d.skills.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('skills', d.skills, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('skills', d.skills, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addSkill()">{{ 'agregar' | translate }}</button>
+              </div>
             </div>
             @for (skill of d.skills; track skill.id; let i = $index) {
               <div
@@ -192,6 +302,15 @@
                 <div class="ep-card__meta">
                   <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('skills', skill.id)"
+                    [attr.aria-label]="(isItemCollapsed('skills', skill.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('skills', skill.id)"
+                  >
+                    <span>{{ skill.name || ('nombre' | translate) }}</span>
+                    <span>{{ isItemCollapsed('skills', skill.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="skill.visible"
                     (click)="toggleItemVisible('skills', i)"
@@ -200,7 +319,8 @@
                     {{ (skill.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
-                <div class="ep-grid-3">
+                @if (!isItemCollapsed('skills', skill.id)) {
+                  <div class="ep-grid-3">
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
@@ -238,6 +358,7 @@
                     </select>
                   </div>
                 </div>
+                }
                 <button class="ep-card__remove" (click)="removeSkill(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
@@ -249,7 +370,17 @@
           <div class="ep-section">
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.experience.length }} {{ 'posiciones' | translate }}</span>
-              <button class="ep-add-btn" (click)="addExperience()">{{ 'agregar' | translate }}</button>
+              <div class="ep-list-header__actions">
+                @if (d.experience.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('experience', d.experience, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('experience', d.experience, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addExperience()">{{ 'agregar' | translate }}</button>
+              </div>
             </div>
             @for (exp of d.experience; track exp.id; let i = $index) {
               <div
@@ -263,6 +394,15 @@
                 <div class="ep-card__meta">
                   <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('experience', exp.id)"
+                    [attr.aria-label]="(isItemCollapsed('experience', exp.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('experience', exp.id)"
+                  >
+                    <span>{{ exp.role || exp.company || ('experiencia' | translate) }}</span>
+                    <span>{{ isItemCollapsed('experience', exp.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="exp.visible"
                     (click)="toggleItemVisible('experience', i)"
@@ -271,7 +411,8 @@
                     {{ (exp.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
-                <div class="ep-grid-2">
+                @if (!isItemCollapsed('experience', exp.id)) {
+                  <div class="ep-grid-2">
                   <label class="ep-field">
                     <span class="ep-label">{{ 'empresa' | translate }}</span>
                     <input
@@ -342,6 +483,7 @@
                     </label>
                   </div>
                 </div>
+                }
                 <button class="ep-card__remove" (click)="removeExperience(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
@@ -353,7 +495,17 @@
           <div class="ep-section">
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.projects.length }} {{ 'proyectos2' | translate }}</span>
-              <button class="ep-add-btn" (click)="addProject()">{{ 'agregar' | translate }}</button>
+              <div class="ep-list-header__actions">
+                @if (d.projects.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('projects', d.projects, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('projects', d.projects, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addProject()">{{ 'agregar' | translate }}</button>
+              </div>
             </div>
             @for (proj of d.projects; track proj.id; let i = $index) {
               <div
@@ -367,6 +519,15 @@
                 <div class="ep-card__meta">
                   <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('projects', proj.id)"
+                    [attr.aria-label]="(isItemCollapsed('projects', proj.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('projects', proj.id)"
+                  >
+                    <span>{{ proj.name || ('proyectos' | translate) }}</span>
+                    <span>{{ isItemCollapsed('projects', proj.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="proj.visible"
                     (click)="toggleItemVisible('projects', i)"
@@ -375,7 +536,8 @@
                     {{ (proj.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
-                <div class="ep-grid-2">
+                @if (!isItemCollapsed('projects', proj.id)) {
+                  <div class="ep-grid-2">
                   <label class="ep-field">
                     <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
@@ -455,6 +617,7 @@
                     />
                   </label>
                 </div>
+                }
                 <button class="ep-card__remove" (click)="removeProject(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
@@ -467,7 +630,17 @@
             <h4 class="ep-subheading">{{ 'certificaciones' | translate }}</h4>
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.certifications.length }}</span>
-              <button class="ep-add-btn" (click)="addCert()">{{ 'agregar' | translate }}</button>
+              <div class="ep-list-header__actions">
+                @if (d.certifications.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('certifications', d.certifications, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('certifications', d.certifications, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addCert()">{{ 'agregar' | translate }}</button>
+              </div>
             </div>
             @for (cert of d.certifications; track cert.id; let i = $index) {
               <div
@@ -481,6 +654,15 @@
                 <div class="ep-card__meta">
                   <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('certifications', cert.id)"
+                    [attr.aria-label]="(isItemCollapsed('certifications', cert.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('certifications', cert.id)"
+                  >
+                    <span>{{ cert.name || ('certificaciones' | translate) }}</span>
+                    <span>{{ isItemCollapsed('certifications', cert.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="cert.visible"
                     (click)="toggleItemVisible('certifications', i)"
@@ -489,7 +671,8 @@
                     {{ (cert.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
-                <div class="ep-grid-2">
+                @if (!isItemCollapsed('certifications', cert.id)) {
+                  <div class="ep-grid-2">
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'nombre' | translate }}</span>
                     <input
@@ -523,7 +706,8 @@
                       (ngModelChange)="updateCert(i, 'credentialUrl', $event)"
                     />
                   </label>
-                </div>
+                  </div>
+                }
                 <button class="ep-card__remove" (click)="removeCert(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }
@@ -531,7 +715,17 @@
             <h4 class="ep-subheading" style="margin-top: 1.5rem">{{ 'reconocimientos' | translate }}</h4>
             <div class="ep-list-header">
               <span class="ep-list-count">{{ d.achievements.length }}</span>
-              <button class="ep-add-btn" (click)="addAchievement()">{{ 'agregar' | translate }}</button>
+              <div class="ep-list-header__actions">
+                @if (d.achievements.length > 2) {
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('achievements', d.achievements, true)">
+                    {{ 'contraerTodo' | translate }}
+                  </button>
+                  <button class="ep-group-btn" (click)="setItemsCollapsed('achievements', d.achievements, false)">
+                    {{ 'expandirTodo' | translate }}
+                  </button>
+                }
+                <button class="ep-add-btn" (click)="addAchievement()">{{ 'agregar' | translate }}</button>
+              </div>
             </div>
             @for (ach of d.achievements; track ach.id; let i = $index) {
               <div
@@ -545,6 +739,15 @@
                 <div class="ep-card__meta">
                   <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
                   <button
+                    class="ep-card__collapse"
+                    [attr.aria-expanded]="!isItemCollapsed('achievements', ach.id)"
+                    [attr.aria-label]="(isItemCollapsed('achievements', ach.id) ? 'expandirElemento' : 'contraerElemento') | translate"
+                    (click)="toggleItemCollapsed('achievements', ach.id)"
+                  >
+                    <span>{{ ach.title || ('reconocimientos' | translate) }}</span>
+                    <span>{{ isItemCollapsed('achievements', ach.id) ? '+' : '−' }}</span>
+                  </button>
+                  <button
                     class="ep-section-row__toggle"
                     [class.ep-section-row__toggle--on]="ach.visible"
                     (click)="toggleItemVisible('achievements', i)"
@@ -553,7 +756,8 @@
                     {{ (ach.visible ? 'visible' : 'oculta') | translate }}
                   </button>
                 </div>
-                <div class="ep-grid-2">
+                @if (!isItemCollapsed('achievements', ach.id)) {
+                  <div class="ep-grid-2">
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'titulo' | translate }}</span>
                     <input
@@ -593,7 +797,8 @@
                       (ngModelChange)="updateAchievement(i, 'description', $event)"
                     ></textarea>
                   </label>
-                </div>
+                  </div>
+                }
                 <button class="ep-card__remove" (click)="removeAchievement(i)">✕ {{ 'eliminar' | translate }}</button>
               </div>
             }

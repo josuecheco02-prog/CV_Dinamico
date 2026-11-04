@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import {
   Achievement,
   AchievementType,
+  Academic,
   Certification,
   Experience,
   Profile,
@@ -25,13 +26,20 @@ import { TranslatePipe } from '../../pipes/translate.pipe';
 type Tab =
   | 'personal'
   | 'bio'
+  | 'academic'
   | 'skills'
   | 'experience'
   | 'projects'
   | 'logros'
   | 'pdf-certifications'
   | 'sections';
-type ItemCollectionKey = 'skills' | 'experience' | 'projects' | 'certifications' | 'achievements';
+type ItemCollectionKey =
+  | 'academic'
+  | 'skills'
+  | 'experience'
+  | 'projects'
+  | 'certifications'
+  | 'achievements';
 
 @Component({
   selector: 'app-edit-profile',
@@ -163,6 +171,7 @@ export class EditProfileComponent {
   readonly tabs: { id: Tab; label: string }[] = [
     { id: 'personal', label: 'personal' },
     { id: 'bio', label: 'bio' },
+    { id: 'academic', label: 'formacionAcademica' },
     { id: 'skills', label: 'skills' },
     { id: 'experience', label: 'experiencia' },
     { id: 'projects', label: 'proyectos' },
@@ -309,6 +318,56 @@ export class EditProfileComponent {
           this.saving.set(false);
         },
       });
+  }
+
+  addAcademic(): void {
+    const d = this.draft();
+    if (!d) return;
+    const newAcademic: Academic = {
+      id: `academic-${Date.now()}`,
+      degree: '',
+      institution: '',
+      period: { start: '', end: null },
+      description: '',
+      order: d.academic.length,
+      visible: true,
+    };
+    this.draft.set({ ...d, academic: this.normalizeItems([newAcademic, ...d.academic]) });
+    this.focusNewItem('academic');
+  }
+
+  removeAcademic(index: number): void {
+    const d = this.draft();
+    if (!d) return;
+    this.draft.set({
+      ...d,
+      academic: this.normalizeItems(d.academic.filter((_, i) => i !== index)),
+    });
+  }
+
+  updateAcademic(
+    index: number,
+    field: 'degree' | 'institution' | 'description',
+    value: string,
+  ): void {
+    const d = this.draft();
+    if (!d) return;
+    const academic = d.academic.map((item, i) => (i === index ? { ...item, [field]: value } : item));
+    this.draft.set({ ...d, academic: this.normalizeItems(academic) });
+  }
+
+  updateAcademicPeriod(index: number, key: 'start' | 'end', value: string): void {
+    const d = this.draft();
+    if (!d) return;
+    const academic = d.academic.map((item, i) =>
+      i === index
+        ? {
+            ...item,
+            period: { ...item.period, [key]: key === 'end' ? value || null : value },
+          }
+        : item,
+    );
+    this.draft.set({ ...d, academic });
   }
 
   // ── Skills ───────────────────────────────────────────────────────────────
@@ -521,6 +580,33 @@ export class EditProfileComponent {
   readonly itemDragFrom = signal<number | null>(null);
   readonly itemDragOver = signal<number | null>(null);
   readonly itemDragCollection = signal<ItemCollectionKey | null>(null);
+  readonly collapsedItems = signal<ReadonlySet<string>>(new Set());
+
+  isItemCollapsed(collection: string, id: string): boolean {
+    return this.collapsedItems().has(`${collection}:${id}`);
+  }
+
+  toggleItemCollapsed(collection: string, id: string): void {
+    const key = `${collection}:${id}`;
+    this.collapsedItems.update((items) => {
+      const updated = new Set(items);
+      if (updated.has(key)) updated.delete(key);
+      else updated.add(key);
+      return updated;
+    });
+  }
+
+  setItemsCollapsed(collection: string, items: Array<{ id: string }>, collapsed: boolean): void {
+    this.collapsedItems.update((current) => {
+      const updated = new Set(current);
+      for (const item of items) {
+        const key = `${collection}:${item.id}`;
+        if (collapsed) updated.add(key);
+        else updated.delete(key);
+      }
+      return updated;
+    });
+  }
 
   private setCollectionItems(collection: ItemCollectionKey, items: unknown[]): void {
     const d = this.draft();
@@ -533,6 +619,9 @@ export class EditProfileComponent {
       }),
     );
     switch (collection) {
+      case 'academic':
+        this.draft.set({ ...d, academic: normalized as Academic[] });
+        break;
       case 'skills':
         this.draft.set({ ...d, skills: normalized as Skill[] });
         break;
@@ -557,6 +646,8 @@ export class EditProfileComponent {
     const d = this.draft();
     if (!d) return [];
     switch (collection) {
+      case 'academic':
+        return d.academic;
       case 'skills':
         return d.skills;
       case 'experience':
