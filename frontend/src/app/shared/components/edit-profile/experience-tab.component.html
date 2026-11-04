@@ -1,0 +1,100 @@
+<div class="ep-section">
+            <app-edit-profile-group-controls
+              [count]="d().experience.length"
+              [label]="'posiciones'"
+              (collapseAll)="editor.setItemsCollapsed('experience', d().experience, $event)"
+              (add)="editor.addExperience()"
+            />
+            @for (exp of d().experience; track exp.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('experience', i)"
+                (dragover)="editor.onItemDragOver($event, 'experience', i)"
+                (drop)="editor.onItemDrop($event, 'experience', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="exp.role || exp.company || ('experiencia' | translate)"
+                  [collapsed]="editor.isItemCollapsed('experience', exp.id)"
+                  [visible]="exp.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('experience', exp.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('experience', i)"
+                />
+                @if (!editor.isItemCollapsed('experience', exp.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'empresa' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="experience"
+                      [ngModel]="exp.company"
+                      (ngModelChange)="editor.updateExp(i, 'company', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'rol' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.role"
+                      (ngModelChange)="editor.updateExp(i, 'role', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'inicioYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.period.start"
+                      (ngModelChange)="editor.updateExpPeriod(i, 'start', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'finYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.period.end ?? ''"
+                      (ngModelChange)="editor.updateExpPeriod(i, 'end', $event)"
+                      [placeholder]="'presente' | translate"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="3"
+                      [ngModel]="exp.description"
+                      (ngModelChange)="editor.updateExp(i, 'description', $event)"
+                    ></textarea>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.technologies.join(', ')"
+                      (ngModelChange)="editor.updateExpList(i, 'technologies', $event)"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'logrosSeparados' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="exp.achievements.join(', ')"
+                      (ngModelChange)="editor.updateExpList(i, 'achievements', $event)"
+                    />
+                  </label>
+                  <div class="ep-field">
+                    <label class="ep-label ep-label--inline">
+                      <input
+                        type="checkbox"
+                        [ngModel]="exp.current"
+                        (ngModelChange)="editor.updateExp(i, 'current', $event)"
+                      />
+                      {{ 'trabajoActual' | translate }}
+                    </label>
+                  </div>
+                </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeExperience(i)">✕ {{ 'eliminar' | translate }}</button>
+              </div>
+            }
+          </div>

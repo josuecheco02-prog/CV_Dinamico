@@ -1,0 +1,30 @@
+<div class="ep-section">
+            <label class="ep-field">
+              <span class="ep-label">{{ 'resumenSobre' | translate }}</span>
+              <textarea
+                class="ep-input ep-textarea"
+                rows="5"
+                [ngModel]="d().bio.summary"
+                (ngModelChange)="editor.updateBioSummary($event)"
+              ></textarea>
+            </label>
+
+            <div class="ep-field">
+              <span class="ep-label">{{ 'puntosDestacados' | translate }}</span>
+              @for (h of d().bio.highlights; track $index; let i = $index) {
+                <div class="ep-list-row">
+                  <input
+                    class="ep-input"
+                    [attr.aria-label]="('puntoDestacado' | translate) + ' ' + (i + 1)"
+                    [ngModel]="h"
+                    (ngModelChange)="editor.updateHighlight($index, $event)"
+                    [placeholder]="'puntoDestacado' | translate"
+                  />
+                  <button class="ep-remove-btn" (click)="editor.removeHighlight($index)" [title]="'eliminar' | translate">
+                    ✕
+                  </button>
+                </div>
+              }
+              <button class="ep-add-btn" (click)="editor.addHighlight()">{{ 'agregarPunto' | translate }}</button>
+            </div>
+          </div>

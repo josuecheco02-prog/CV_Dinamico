@@ -1,0 +1,67 @@
+<div class="ep-section">
+            <app-edit-profile-group-controls
+              [count]="d().skills.length"
+              [label]="'habilidades'"
+              (collapseAll)="editor.setItemsCollapsed('skills', d().skills, $event)"
+              (add)="editor.addSkill()"
+            />
+            @for (skill of d().skills; track skill.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('skills', i)"
+                (dragover)="editor.onItemDragOver($event, 'skills', i)"
+                (drop)="editor.onItemDrop($event, 'skills', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="skill.name || ('nombre' | translate)"
+                  [collapsed]="editor.isItemCollapsed('skills', skill.id)"
+                  [visible]="skill.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('skills', skill.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('skills', i)"
+                />
+                @if (!editor.isItemCollapsed('skills', skill.id)) {
+                  <div class="ep-grid-3">
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="skills"
+                      [ngModel]="skill.name"
+                      (ngModelChange)="editor.updateSkill(i, 'name', $event)"
+                      [placeholder]="'ejAngular' | translate"
+                    />
+                  </label>
+                  <div class="ep-field">
+                    <span class="ep-label">{{ 'categoria' | translate }}</span>
+                    <select
+                      class="ep-input ep-select"
+                      [attr.aria-label]="'categoriaHabilidad' | translate"
+                      [ngModel]="skill.category"
+                      (ngModelChange)="editor.updateSkill(i, 'category', $event)"
+                    >
+                      @for (cat of editor.skillCategories; track cat) {
+                        <option [value]="cat">{{ cat | translate }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <span class="ep-label">{{ 'nivel' | translate }}</span>
+                    <select
+                      class="ep-input ep-select"
+                      [attr.aria-label]="'nivelHabilidad' | translate"
+                      [ngModel]="skill.level"
+                      (ngModelChange)="editor.updateSkill(i, 'level', $event)"
+                    >
+                      @for (lvl of editor.skillLevels; track lvl) {
+                        <option [value]="lvl">{{ lvl | translate }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeSkill(i)">✕ {{ 'eliminar' | translate }}</button>
+              </div>
+            }
+          </div>

@@ -1,0 +1,109 @@
+<div class="ep-section">
+            <app-edit-profile-group-controls
+              [count]="d().projects.length"
+              [label]="'proyectos2'"
+              (collapseAll)="editor.setItemsCollapsed('projects', d().projects, $event)"
+              (add)="editor.addProject()"
+            />
+            @for (proj of d().projects; track proj.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('projects', i)"
+                (dragover)="editor.onItemDragOver($event, 'projects', i)"
+                (drop)="editor.onItemDrop($event, 'projects', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="proj.name || ('proyectos2' | translate)"
+                  [collapsed]="editor.isItemCollapsed('projects', proj.id)"
+                  [visible]="proj.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('projects', proj.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('projects', i)"
+                />
+                @if (!editor.isItemCollapsed('projects', proj.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="projects"
+                      [ngModel]="proj.name"
+                      (ngModelChange)="editor.updateProject(i, 'name', $event)"
+                    />
+                  </label>
+                  <div class="ep-field">
+                    <span class="ep-label">{{ 'categoria' | translate }}</span>
+                    <select
+                      class="ep-input ep-select"
+                      [attr.aria-label]="'categoriaProyecto' | translate"
+                      [ngModel]="proj.category"
+                      (ngModelChange)="editor.updateProject(i, 'category', $event)"
+                    >
+                      @for (cat of editor.projectCategories; track cat) {
+                        <option [value]="cat">{{ cat | translate }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <span class="ep-label">{{ 'estado' | translate }}</span>
+                    <select
+                      class="ep-input ep-select"
+                      [attr.aria-label]="'estadoProyecto' | translate"
+                      [ngModel]="proj.status"
+                      (ngModelChange)="editor.updateProject(i, 'status', $event)"
+                    >
+                      @for (s of editor.projectStatuses; track s) {
+                        <option [value]="s">{{ s | translate }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="ep-field">
+                    <label class="ep-label ep-label--inline">
+                      <input
+                        type="checkbox"
+                        [ngModel]="proj.featured"
+                        (ngModelChange)="editor.updateProject(i, 'featured', $event)"
+                      />
+                      {{ 'destacado' | translate }}
+                    </label>
+                  </div>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="2"
+                      [ngModel]="proj.description"
+                      (ngModelChange)="editor.updateProject(i, 'description', $event)"
+                    ></textarea>
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.technologies.join(', ')"
+                      (ngModelChange)="editor.updateProjectTechs(i, $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'repoUrl' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.links.repo"
+                      (ngModelChange)="editor.updateProjectLink(i, 'repo', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'demoUrl' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="proj.links.demo"
+                      (ngModelChange)="editor.updateProjectLink(i, 'demo', $event)"
+                    />
+                  </label>
+                </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeProject(i)">✕ {{ 'eliminar' | translate }}</button>
+              </div>
+            }
+          </div>

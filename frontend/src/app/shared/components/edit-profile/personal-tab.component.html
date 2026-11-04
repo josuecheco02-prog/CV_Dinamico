@@ -1,0 +1,88 @@
+<div class="ep-section">
+            <div class="ep-grid-2">
+              <label class="ep-field">
+                <span class="ep-label">{{ 'nombre' | translate }}</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.name"
+                  (ngModelChange)="editor.updatePersonal('name', $event)"
+                />
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">{{ 'rolTitulo' | translate }}</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.role"
+                  (ngModelChange)="editor.updatePersonal('role', $event)"
+                />
+              </label>
+              <label class="ep-field ep-field--full">
+                <span class="ep-label">{{ 'tagline' | translate }}</span>
+                <textarea
+                  class="ep-input ep-textarea"
+                  rows="2"
+                  [ngModel]="d().personal.tagline"
+                  (ngModelChange)="editor.updatePersonal('tagline', $event)"
+                ></textarea>
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">{{ 'ubicacion' | translate }}</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.location"
+                  (ngModelChange)="editor.updatePersonal('location', $event)"
+                />
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">{{ 'email' | translate }}</span>
+                <input
+                  class="ep-input"
+                  type="email"
+                  [ngModel]="d().personal.email"
+                  (ngModelChange)="editor.updatePersonal('email', $event)"
+                />
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">{{ 'telefono' | translate }}</span>
+                <input
+                  class="ep-input"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="10"
+                  appInputFilter="digits"
+                  [ngModel]="d().personal.phone"
+                  (ngModelChange)="editor.updatePersonal('phone', $event)"
+                />
+                @if (d().personal.phone && !editor.isPhoneValid(d().personal.phone)) {
+                  <span class="ep-error">{{ 'ingresaExactamente' | translate }}</span>
+                }
+              </label>
+            </div>
+            <h4 class="ep-subheading">{{ 'redesSociales' | translate }}</h4>
+            <div class="ep-grid-2">
+              <label class="ep-field">
+                <span class="ep-label">GitHub</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.socials.github"
+                  (ngModelChange)="editor.updateSocial('github', $event)"
+                />
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">LinkedIn</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.socials.linkedin"
+                  (ngModelChange)="editor.updateSocial('linkedin', $event)"
+                />
+              </label>
+              <label class="ep-field">
+                <span class="ep-label">Portfolio</span>
+                <input
+                  class="ep-input"
+                  [ngModel]="d().personal.socials.portfolio"
+                  (ngModelChange)="editor.updateSocial('portfolio', $event)"
+                />
+              </label>
+            </div>
+          </div>

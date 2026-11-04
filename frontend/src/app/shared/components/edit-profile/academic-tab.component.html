@@ -1,0 +1,75 @@
+<div class="ep-section">
+            <app-edit-profile-group-controls
+              [count]="d().academic.length"
+              [label]="'formacionAcademica'"
+              (collapseAll)="editor.setItemsCollapsed('academic', d().academic, $event)"
+              (add)="editor.addAcademic()"
+            />
+            @for (education of d().academic; track education.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('academic', i)"
+                (dragover)="editor.onItemDragOver($event, 'academic', i)"
+                (drop)="editor.onItemDrop($event, 'academic', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="education.degree || education.institution || ('formacionAcademica' | translate)"
+                  [collapsed]="editor.isItemCollapsed('academic', education.id)"
+                  [visible]="education.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('academic', education.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('academic', i)"
+                />
+                @if (!editor.isItemCollapsed('academic', education.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'titulo' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="academic"
+                      [ngModel]="education.degree"
+                      (ngModelChange)="editor.updateAcademic(i, 'degree', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'institucion' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.institution"
+                      (ngModelChange)="editor.updateAcademic(i, 'institution', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'inicioYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.period.start"
+                      (ngModelChange)="editor.updateAcademicPeriod(i, 'start', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'finYyyy' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="education.period.end ?? ''"
+                      (ngModelChange)="editor.updateAcademicPeriod(i, 'end', $event)"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="3"
+                      [ngModel]="education.description"
+                      (ngModelChange)="editor.updateAcademic(i, 'description', $event)"
+                    ></textarea>
+                  </label>
+                  </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeAcademic(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </button>
+              </div>
+            }
+          </div>

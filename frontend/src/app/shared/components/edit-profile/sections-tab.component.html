@@ -1,0 +1,34 @@
+<div class="ep-section">
+            <p class="ep-sections-hint">
+              {{
+                'arrastraFilas'
+                  | translate
+              }}
+            </p>
+            <div class="ep-sections-list">
+              @for (section of d().sections; track section.id; let i = $index) {
+                <div
+                  class="ep-section-row"
+                  [class.ep-section-row--dragging]="editor.dragFrom() === i"
+                  [class.ep-section-row--dragover]="editor.dragOver() === i"
+                  draggable="true"
+                  (dragstart)="editor.onDragStart(i)"
+                  (dragover)="editor.onDragOver($event, i)"
+                  (dragleave)="editor.onDragLeave()"
+                  (drop)="editor.onDrop($event, i)"
+                  (dragend)="editor.onDragEnd()"
+                >
+                  <span class="ep-section-row__handle" [title]="'arrastrar' | translate">⠿</span>
+                  <span class="ep-section-row__label">{{ section.label | translate }}</span>
+                  <button
+                    class="ep-section-row__toggle"
+                    [class.ep-section-row__toggle--on]="section.visible"
+                    (click)="editor.toggleSectionVisible(i)"
+                    [title]="(section.visible ? 'Ocultar sección' : 'Mostrar sección') | translate"
+                  >
+                    {{ (section.visible ? 'visible' : 'oculta') | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>

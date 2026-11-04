@@ -87,7 +87,7 @@ perfil/
                 ├── components/
                 │   ├── nav/                ← Navbar sticky + menú mobile
                 │   ├── admin-panel/        ← Acceso y ajustes de administración
-                │   ├── edit-profile/       ← Edición de perfil y carga de PDFs
+                │   ├── edit-profile/       ← Drawer coordinador y pestañas standalone de edición de perfil/PDF
                 │   ├── section-title/      ← Encabezado reutilizable de sección
                 │   ├── empty-state/         ← Estado vacío reutilizable con título y subtítulo
                 │   ├── badge/              ← Chip de estado/nivel
@@ -133,7 +133,9 @@ de dos elementos editables permiten contraer o expandir cada elemento o el grupo
 completo. Se permiten cinco intentos fallidos por IP cada 15 minutos. Los PDFs se
 limitan a 7.5 MB; el
 archivo se guarda en `backend/public/uploads/certifications/` y sus metadatos en
-el repositorio configurado (JSON o SQL Server).
+el repositorio configurado (JSON o SQL Server). El editor mantiene el drawer, las
+pestañas y el guardado en un componente coordinador; cada pestaña es un componente
+standalone y comparte lógica para borrador, listas ordenables y visibilidad.
 
 ---
 

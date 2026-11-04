@@ -1,0 +1,133 @@
+<div class="ep-section">
+            <h4 class="ep-subheading">{{ 'certificaciones' | translate }}</h4>
+            <app-edit-profile-group-controls
+              [count]="d().certifications.length"
+              (collapseAll)="editor.setItemsCollapsed('certifications', d().certifications, $event)"
+              (add)="editor.addCert()"
+            />
+            @for (cert of d().certifications; track cert.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('certifications', i)"
+                (dragover)="editor.onItemDragOver($event, 'certifications', i)"
+                (drop)="editor.onItemDrop($event, 'certifications', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="cert.name || ('certificaciones' | translate)"
+                  [collapsed]="editor.isItemCollapsed('certifications', cert.id)"
+                  [visible]="cert.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('certifications', cert.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('certifications', i)"
+                />
+                @if (!editor.isItemCollapsed('certifications', cert.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'nombre' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="certifications"
+                      [ngModel]="cert.name"
+                      (ngModelChange)="editor.updateCert(i, 'name', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'emisor' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.issuer"
+                      (ngModelChange)="editor.updateCert(i, 'issuer', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'fecha' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.date"
+                      (ngModelChange)="editor.updateCert(i, 'date', $event)"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'urlCredencial' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="cert.credentialUrl"
+                      (ngModelChange)="editor.updateCert(i, 'credentialUrl', $event)"
+                    />
+                  </label>
+                  </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeCert(i)">✕ {{ 'eliminar' | translate }}</button>
+              </div>
+            }
+
+            <h4 class="ep-subheading" style="margin-top: 1.5rem">{{ 'reconocimientos' | translate }}</h4>
+            <app-edit-profile-group-controls
+              [count]="d().achievements.length"
+              (collapseAll)="editor.setItemsCollapsed('achievements', d().achievements, $event)"
+              (add)="editor.addAchievement()"
+            />
+            @for (ach of d().achievements; track ach.id; let i = $index) {
+              <div
+                class="ep-card"
+                draggable="true"
+                (dragstart)="editor.onItemDragStart('achievements', i)"
+                (dragover)="editor.onItemDragOver($event, 'achievements', i)"
+                (drop)="editor.onItemDrop($event, 'achievements', i)"
+                (dragend)="editor.onItemDragEnd()"
+              >
+                <app-edit-profile-card-header
+                  [title]="ach.title || ('reconocimientos' | translate)"
+                  [collapsed]="editor.isItemCollapsed('achievements', ach.id)"
+                  [visible]="ach.visible"
+                  (collapseToggle)="editor.toggleItemCollapsed('achievements', ach.id)"
+                  (visibilityToggle)="editor.toggleItemVisible('achievements', i)"
+                />
+                @if (!editor.isItemCollapsed('achievements', ach.id)) {
+                  <div class="ep-grid-2">
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'titulo' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      data-new-focus="achievements"
+                      [ngModel]="ach.title"
+                      (ngModelChange)="editor.updateAchievement(i, 'title', $event)"
+                    />
+                  </label>
+                  <label class="ep-field">
+                    <span class="ep-label">{{ 'fecha' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="ach.date"
+                      (ngModelChange)="editor.updateAchievement(i, 'date', $event)"
+                    />
+                  </label>
+                  <div class="ep-field">
+                    <span class="ep-label">{{ 'tipo' | translate }}</span>
+                    <select
+                      class="ep-input ep-select"
+                      [attr.aria-label]="'tipoReconocimiento' | translate"
+                      [ngModel]="ach.type"
+                      (ngModelChange)="editor.updateAchievement(i, 'type', $event)"
+                    >
+                      @for (t of editor.achievementTypes; track t) {
+                        <option [value]="t">{{ t | translate }}</option>
+                      }
+                    </select>
+                  </div>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'descripcion' | translate }}</span>
+                    <textarea
+                      class="ep-input ep-textarea"
+                      rows="2"
+                      [ngModel]="ach.description"
+                      (ngModelChange)="editor.updateAchievement(i, 'description', $event)"
+                    ></textarea>
+                  </label>
+                  </div>
+                }
+                <button class="ep-card__remove" (click)="editor.removeAchievement(i)">✕ {{ 'eliminar' | translate }}</button>
+              </div>
+            }
+          </div>

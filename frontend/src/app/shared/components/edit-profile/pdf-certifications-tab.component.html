@@ -1,0 +1,103 @@
+<div class="ep-section">
+            <p class="ep-sections-hint">
+              {{
+                'subeCertificados'
+                  | translate
+              }}
+            </p>
+            <div class="ep-grid-2">
+              <div class="ep-field ep-field--full">
+                <label class="ep-label" for="pdf-cert-name">{{ 'nombreCertificado' | translate }}</label>
+                <input
+                  id="pdf-cert-name"
+                  class="ep-input"
+                  [ngModel]="pdfName()"
+                  (ngModelChange)="pdfName.set($event)"
+                  maxlength="120"
+                  required
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label" for="pdf-cert-issuer">{{ 'emisor' | translate }}</label>
+                <input
+                  id="pdf-cert-issuer"
+                  class="ep-input"
+                  [ngModel]="pdfIssuer()"
+                  (ngModelChange)="pdfIssuer.set($event)"
+                  maxlength="120"
+                />
+              </div>
+              <div class="ep-field">
+                <label class="ep-label" for="pdf-cert-date">{{ 'fecha' | translate }}</label>
+                <input
+                  id="pdf-cert-date"
+                  class="ep-input"
+                  [ngModel]="pdfDate()"
+                  (ngModelChange)="pdfDate.set($event)"
+                  maxlength="40"
+                  [placeholder]="'ej2025' | translate"
+                />
+              </div>
+              <div class="ep-field ep-field--full">
+                <label class="ep-label" for="pdf-cert-file">{{ 'archivoPdf' | translate }}</label>
+                @if (selectedPdf(); as file) {
+                  <div class="ep-file-selection">
+                    <span class="ep-list-count">{{ file.name }}</span>
+                    <button
+                      class="ep-remove-btn"
+                      type="button"
+                      (click)="clearPdfSelection()"
+                      [attr.aria-label]="'quitarArchivo' | translate"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                } @else {
+                  <input
+                    #pdfFileInput
+                    id="pdf-cert-file"
+                    class="ep-input"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    (change)="selectPdf($event)"
+                  />
+                }
+              </div>
+            </div>
+
+            @if (pdfError()) {
+              <p class="ep-error" role="alert">{{ pdfError() | translate }}</p>
+            }
+            @if (pdfSuccess()) {
+              <p class="ep-success" role="status">{{ pdfSuccess() | translate }}</p>
+            }
+            @if (pdfCertificates.loading()) {
+              <p class="ep-list-count" role="status">{{ 'cargandoCertificados' | translate }}</p>
+            } @else if (pdfCertificates.error()) {
+              <p class="ep-error" role="alert">{{ pdfCertificates.error() | translate }}</p>
+              <button class="ep-add-btn" (click)="pdfCertificates.load(true)">{{ 'reintentarLista' | translate }}</button>
+            } @else {
+              <h4 class="ep-subheading">{{ 'pdfPublicados' | translate }}</h4>
+              @if (pdfCertificates.certificates().length === 0) {
+                <p class="ep-sections-hint">{{ 'aunNo' | translate }}</p>
+              }
+              @for (certificate of pdfCertificates.certificates(); track certificate.id) {
+                <div class="ep-list-row">
+                  <div class="ep-list-row__content">
+                    <strong>{{ certificate.name }}</strong>
+                    <span class="ep-list-count">
+                      {{ certificate.issuer }}{{ certificate.issuer && certificate.date ? ' · ' : '' }}{{ certificate.date }}
+                    </span>
+                  </div>
+                  <button
+                    class="ep-remove-btn"
+                    (click)="removePdf(certificate.id)"
+                    [disabled]="pdfRemovingId() === certificate.id"
+                    [attr.aria-label]="('eliminar' | translate) + ' ' + certificate.name"
+                  >
+                    {{ pdfRemovingId() === certificate.id ? '…' : '✕' }}
+                  </button>
+                </div>
+              }
+            }
+          </div>
