@@ -195,7 +195,7 @@ intacto como fuente de rollback.
 
 | # | Sección | Componente | Interactividad |
 |---|---------|------------|----------------|
-| 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator |
+| 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator y enlaces de contacto (GitHub, LinkedIn, portafolio, correo y teléfono) solo cuando hay datos |
 | 02 | Sobre mí | `AboutComponent` | Bio + cards de educación hover |
 | 03 | Skills | `SkillsComponent` | Filtro por categoría y estado vacío reutilizable |
 | 04 | Experiencia | `ExperienceComponent` | Timeline expandible y estado vacío |
@@ -205,7 +205,7 @@ intacto como fuente de rollback.
 | 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo de datos y arquitectura de despliegue |
 | — | Chat IA | `AiChatComponent` | FAB flotante, typing indicator, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
-| — | Navbar | `NavComponent` | Navegación sticky y menú mobile |
+| — | Navbar | `NavComponent` | Navegación sticky y menú mobile con scroll independiente |
 
 ---
 
@@ -305,6 +305,9 @@ con proxy únicamente a `http://127.0.0.1:8080`. La prueba local al endpoint
 `/health` devolvió HTTP 200. Compose conserva el puerto ligado a localhost, el
 backend continúa interno y SQL Server no forma parte del proxy; no se habilitó
 Funnel ni se abrieron puertos o modificaron reglas del firewall.
+Compose permite como origen de CORS el sitio local y el dominio HTTPS de
+Tailscale. Si se cambia el dominio, actualiza `FRONTEND_URL` en `.env` como una
+lista de orígenes separados por comas y recrea el backend.
 
 La PC es el servidor de esta instalación: debe permanecer encendida, conectada
 a Internet, con Docker Desktop y Tailscale funcionando. Si la PC o los
