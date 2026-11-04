@@ -126,8 +126,12 @@ pública solicita el listado cuando se aproxima a la pantalla; los archivos se
 sirven desde `/uploads/certifications/:id.pdf`.
 
 El panel de administración admite una sola sesión activa. Los cambios al perfil
-y las operaciones protegidas de PDFs requieren el token de esa sesión. Se permiten
-cinco intentos fallidos por IP cada 15 minutos. Los PDFs se limitan a 7.5 MB; el
+y las operaciones protegidas de PDFs requieren el token de esa sesión. Desde el
+panel se puede agregar, editar, ocultar, eliminar y reordenar la formación
+académica, además de gestionar las demás secciones del perfil. Las listas con más
+de dos elementos editables permiten contraer o expandir cada elemento o el grupo
+completo. Se permiten cinco intentos fallidos por IP cada 15 minutos. Los PDFs se
+limitan a 7.5 MB; el
 archivo se guarda en `backend/public/uploads/certifications/` y sus metadatos en
 el repositorio configurado (JSON o SQL Server).
 
