@@ -4,6 +4,7 @@ import { ProfileStore } from './core/services/profile.store';
 import { ThemeService } from './core/services/theme.service';
 import { AboutComponent } from './features/about/about.component';
 import { CertificationsComponent } from './features/certifications/certifications.component';
+import { EducationComponent } from './features/education/education.component';
 import { ExperienceComponent } from './features/experience/experience.component';
 import { HeroComponent } from './features/hero/hero.component';
 import { HowItWorksComponent } from './features/how-it-works/how-it-works.component';
@@ -24,6 +25,7 @@ import { TranslatePipe } from './shared/pipes/translate.pipe';
     NavComponent,
     HeroComponent,
     AboutComponent,
+    EducationComponent,
     SkillsComponent,
     ExperienceComponent,
     ProjectsComponent,
