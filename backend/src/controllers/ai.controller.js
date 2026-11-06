@@ -33,6 +33,7 @@ const featuredProjects = (profile) =>
 const sectionNames = {
   hero: "Presentación",
   about: "Sobre mí",
+  education: "Formación académica",
   skills: "Habilidades",
   experience: "Experiencia",
   projects: "Proyectos",
@@ -41,11 +42,21 @@ const sectionNames = {
   "how-it-works": "Cómo funciona",
 };
 
-const visibleSectionNames = (profile) =>
-  (profile.sections ?? [])
+const visibleSectionNames = (profile) => {
+  const sections = [...(profile.sections ?? [])].sort((a, b) => a.order - b.order);
+  if (sections.length && !sections.some((section) => section.id === "education")) {
+    const aboutIndex = sections.findIndex((section) => section.id === "about");
+    sections.splice(aboutIndex < 0 ? sections.length : aboutIndex + 1, 0, {
+      id: "education",
+      visible: true,
+      order: 0,
+    });
+  }
+
+  return sections
     .filter((section) => section.visible !== false)
-    .sort((a, b) => a.order - b.order)
     .map((section) => sectionNames[section.id] ?? section.id);
+};
 
 // ── Intent detection ─────────────────────────────────────────────────────────
 
