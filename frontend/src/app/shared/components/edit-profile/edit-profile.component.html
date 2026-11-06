@@ -90,6 +90,7 @@
         @if (activeTab() === 'sections') {
           <app-edit-profile-sections-tab [draft]="d" (draftChange)="draft.set($event)" />
         }
+
       </div>
       <!-- /body -->
 
@@ -102,23 +103,25 @@
           <span class="ep-error">{{ saveError() | translate }}</span>
         }
         <div class="ep-drawer__actions">
-          <button class="btn btn--outline" (click)="close()">{{ 'cancelar' | translate }}</button>
+          <app-button variant="secondary" (clicked)="close()">
+            {{ 'cancelar' | translate }}
+          </app-button>
           @if (activeTab() === 'pdf-certifications') {
-            <button
-              class="btn btn--primary"
-              (click)="pdfTab?.uploadPdf()"
+            <app-button
+              variant="primary"
+              (clicked)="pdfTab?.uploadPdf()"
               [disabled]="!pdfTab || pdfTab.pdfSaving() || !pdfTab.selectedPdf() || !pdfTab.pdfName().trim()"
             >
               {{ (pdfTab?.pdfSaving() ? 'subiendo' : 'subirCertificado') | translate }}
-            </button>
+            </app-button>
           } @else {
-            <button class="btn btn--primary" (click)="save()" [disabled]="saving()">
+            <app-button variant="primary" (clicked)="save()" [disabled]="saving()">
               @if (saving()) {
                 {{ 'guardando' | translate }}
               } @else {
                 {{ 'guardarCambios' | translate }}
               }
-            </button>
+            </app-button>
           }
         </div>
       </footer>

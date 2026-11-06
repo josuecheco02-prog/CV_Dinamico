@@ -8,13 +8,14 @@ import {
   Experience,
   Profile,
   Project,
-  Section,
   Skill,
+  normalizeSections,
 } from '../../../core/models/profile.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfileStore } from '../../../core/services/profile.store';
 import { PdfCertificationStore } from '../../../core/services/pdf-certification.store';
 import { TranslatePipe } from '../../pipes/translate.pipe';
+import { ButtonComponent } from '../button/button.component';
 import { AcademicTabComponent } from './academic-tab.component';
 import { AchievementsTabComponent } from './achievements-tab.component';
 import { BioTabComponent } from './bio-tab.component';
@@ -42,6 +43,7 @@ type Tab =
   standalone: true,
   imports: [
     TranslatePipe,
+    ButtonComponent,
     PersonalTabComponent,
     BioTabComponent,
     AcademicTabComponent,
@@ -101,13 +103,13 @@ export class EditProfileComponent {
   private normalizeDraft(draft: Profile): Profile {
     return {
       ...draft,
+      sections: normalizeSections(draft.sections),
       skills: this.normalizeItems<Skill>(draft.skills),
       experience: this.normalizeItems<Experience>(draft.experience),
       projects: this.normalizeItems<Project>(draft.projects),
       certifications: this.normalizeItems<Certification>(draft.certifications),
       achievements: this.normalizeItems<Achievement>(draft.achievements),
       academic: this.normalizeItems<Academic>(draft.academic),
-      sections: this.normalizeItems<Section>(draft.sections),
     };
   }
 
@@ -137,7 +139,7 @@ export class EditProfileComponent {
   }
 
   openDrawer(): void {
-    const profile = this.store.profile();
+    const profile = this.store.sourceProfile();
     if (!profile) return;
     this.draft.set(this.normalizeDraft(structuredClone(profile)));
     this.saveError.set('');
@@ -204,7 +206,7 @@ export class EditProfileComponent {
               avatar: updated.personal?.avatar ?? normalizedDraft.personal.avatar,
             },
           };
-          this.store.profile.set(this.normalizeDraft(mergedProfile));
+          this.store.setProfile(this.normalizeDraft(mergedProfile));
           this.saving.set(false);
           this.saveSuccess.set(true);
           setTimeout(() => this.saveSuccess.set(false), 2500);

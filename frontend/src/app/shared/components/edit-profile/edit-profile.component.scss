@@ -186,6 +186,12 @@
   }
 }
 
+.ep-translation-language {
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
 .ep-input {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -220,21 +226,6 @@
 }
 
 // ── Lista dinámica ────────────────────────────────────────────────────────────
-.ep-list-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-}
-
 .ep-list-count {
   font-size: 0.78rem;
   color: var(--color-text-muted);
@@ -278,33 +269,6 @@
   }
 }
 
-.ep-add-btn {
-  background: none;
-  border: 1px dashed var(--color-accent);
-  border-radius: 6px;
-  color: var(--color-accent);
-  font-size: 0.8rem;
-  padding: 0.3rem 0.8rem;
-  cursor: pointer;
-  transition: background 0.2s;
-
-  &:hover {
-    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.ep-group-action {
-  gap: 0.35rem;
-  padding: 0.3rem 0.55rem;
-  font-size: 0.72rem;
-  white-space: nowrap;
-}
-
 .ep-remove-btn {
   background: none;
   border: none;
@@ -329,79 +293,8 @@
   }
 }
 
-// ── Cards de items ────────────────────────────────────────────────────────────
-.ep-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-
-  &__meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
-  }
-
-  &__collapse {
-    min-width: 0;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.25rem 0.4rem;
-    background: none;
-    border: none;
-    border-radius: 5px;
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-
-    span:first-child {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &:hover {
-      background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-    }
-  }
-
-  &__collapse-arrow {
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-
-    &--collapsed {
-      transform: rotate(-90deg);
-    }
-  }
-
-  &__remove {
-    background: none;
-    border: none;
-    color: var(--color-text-muted);
-    font-size: 0.78rem;
-    cursor: pointer;
-    align-self: flex-start;
-    padding: 0.2rem 0.5rem;
-    border-radius: 4px;
-    transition:
-      color 0.2s,
-      background 0.2s;
-
-    &:hover {
-      color: #f87171;
-      background: rgba(248, 113, 113, 0.1);
-    }
-  }
+.ep-card__remove {
+  align-self: flex-start;
 }
 
 // ── Footer feedback ───────────────────────────────────────────────────────────
