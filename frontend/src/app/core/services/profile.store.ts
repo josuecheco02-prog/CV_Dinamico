@@ -6,7 +6,6 @@ import {
   Achievement,
   AiResponse,
   Certification,
-  DEFAULT_SECTIONS,
   Experience,
   Profile,
   Project,
@@ -14,11 +13,15 @@ import {
   Section,
   Skill,
   SkillCategory,
+  normalizeSections,
 } from '../models/profile.model';
+import { LanguageService } from './language.service';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {
   private readonly http = inject(HttpClient);
+  private readonly language = inject(LanguageService);
+  private readonly profileData = signal<Profile | null>(null);
 
   private normalizeItems<T extends { id: string }>(
     items: T[] | undefined,
@@ -38,7 +41,50 @@ export class ProfileStore {
   }
 
   // ── Estado ────────────────────────────────────────────────────────────────
-  readonly profile = signal<Profile | null>(null);
+  readonly profile = computed(() => {
+    const profile = this.profileData();
+    if (!profile || this.language.language() !== 'en') return profile;
+
+    const translate = <
+      T extends { translations?: { en?: Record<string, string | string[]> } },
+    >(
+      item: T,
+      fields: string[],
+    ): T => {
+      const content = item.translations?.en;
+      if (!content) return item;
+      const translatedFields: Record<string, string | string[]> = {};
+      for (const field of fields) {
+        const value = content[field];
+        if (
+          (typeof value === 'string' && value.trim().length > 0) ||
+          (Array.isArray(value) && value.length > 0)
+        ) {
+          translatedFields[field] = value;
+        }
+      }
+      return { ...item, ...translatedFields };
+    };
+
+    return {
+      ...profile,
+      personal: translate(profile.personal, ['role', 'location']),
+      bio: translate(profile.bio, ['summary']),
+      academic: profile.academic.map((item) =>
+        translate(item, ['description']),
+      ),
+      skills: profile.skills,
+      experience: profile.experience.map((item) =>
+        translate(item, ['description']),
+      ),
+      projects: profile.projects.map((item) => translate(item, ['description'])),
+      certifications: profile.certifications,
+      achievements: profile.achievements.map((item) =>
+        translate(item, ['title', 'description']),
+      ),
+      sections: profile.sections.map((item) => translate(item, ['label'])),
+    };
+  });
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -76,9 +122,7 @@ export class ProfileStore {
   );
 
   readonly sections = computed((): Section[] => {
-    const s = this.profile()?.sections;
-    if (!s?.length) return DEFAULT_SECTIONS;
-    return [...s].sort((a, b) => a.order - b.order);
+    return normalizeSections(this.profile()?.sections);
   });
 
   readonly sectionIndexById = computed(() => {
@@ -121,7 +165,7 @@ export class ProfileStore {
         data.certifications = this.normalizeItems<Certification>(data.certifications);
         data.achievements = this.normalizeItems<Achievement>(data.achievements);
         data.academic = this.normalizeItems<Academic>(data.academic);
-        this.profile.set(data);
+        this.setProfile(data);
         this.loading.set(false);
       },
       error: (err) => {
@@ -130,6 +174,20 @@ export class ProfileStore {
         console.error(err);
       },
     });
+  }
+
+  sourceProfile(): Profile | null {
+    return this.profileData();
+  }
+
+  setProfile(profile: Profile): void {
+    this.profileData.set(profile);
+  }
+
+  updateAvatar(avatar: string): void {
+    this.profileData.update((profile) =>
+      profile ? { ...profile, personal: { ...profile.personal, avatar } } : profile,
+    );
   }
 
   askAI(query: string) {

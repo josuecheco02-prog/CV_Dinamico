@@ -3,6 +3,7 @@ import {
   AchievementType,
   Academic,
   Certification,
+  ProfileTranslations,
   Experience,
   Personal,
   Profile,
@@ -16,7 +17,7 @@ import {
 } from '../../../core/models/profile.model';
 import { ProfileEditorListState } from './profile-editor-list-state';
 
-type ItemCollection =
+export type ItemCollection =
   | 'academic'
   | 'skills'
   | 'experience'
@@ -67,6 +68,14 @@ export class ProfileEditorState {
     this.writeDraft(update(this.readDraft()));
   }
 
+  translationValue(
+    item: { translations?: ProfileTranslations },
+    field: string,
+  ): string {
+    const value = item.translations?.en?.[field];
+    return typeof value === 'string' ? value : '';
+  }
+
   private normalizeItems<T extends { id: string }>(
     items: T[],
   ): Array<T & { order: number; visible: boolean }> {
@@ -87,6 +96,13 @@ export class ProfileEditorState {
     }));
   }
 
+  updatePersonalTranslation(field: 'role' | 'location', value: string): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      personal: this.setTranslation(draft.personal, field, value),
+    }));
+  }
+
   updateSocial(key: keyof Social, value: string): void {
     this.updateDraft((draft) => ({
       ...draft,
@@ -99,6 +115,13 @@ export class ProfileEditorState {
 
   updateBioSummary(value: string): void {
     this.updateDraft((draft) => ({ ...draft, bio: { ...draft.bio, summary: value } }));
+  }
+
+  updateBioTranslation(field: 'summary' | 'highlightsHtml', value: string): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      bio: this.setTranslation(draft.bio, field, value),
+    }));
   }
 
   addHighlight(): void {
@@ -150,6 +173,19 @@ export class ProfileEditorState {
       ...draft,
       academic: this.normalizeItems(
         draft.academic.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+      ),
+    }));
+  }
+
+  updateAcademicTranslation(
+    index: number,
+    field: 'description',
+    value: string,
+  ): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      academic: draft.academic.map((item, current) =>
+        current === index ? this.setTranslation(item, field, value) : item,
       ),
     }));
   }
@@ -232,6 +268,19 @@ export class ProfileEditorState {
     }));
   }
 
+  updateExperienceTranslation(
+    index: number,
+    field: 'description' | 'achievementsHtml',
+    value: string,
+  ): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      experience: draft.experience.map((item, current) =>
+        current === index ? this.setTranslation(item, field, value) : item,
+      ),
+    }));
+  }
+
   updateExpPeriod(index: number, key: 'start' | 'end', value: string): void {
     this.updateDraft((draft) => ({
       ...draft,
@@ -282,6 +331,15 @@ export class ProfileEditorState {
       ...draft,
       projects: this.normalizeItems(
         draft.projects.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+      ),
+    }));
+  }
+
+  updateProjectTranslation(index: number, field: 'description', value: string): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      projects: draft.projects.map((item, current) =>
+        current === index ? this.setTranslation(item, field, value) : item,
       ),
     }));
   }
@@ -366,6 +424,36 @@ export class ProfileEditorState {
         draft.achievements.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
       ),
     }));
+  }
+
+  updateAchievementTranslation(
+    index: number,
+    field: 'title' | 'description',
+    value: string,
+  ): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      achievements: draft.achievements.map((item, current) =>
+        current === index ? this.setTranslation(item, field, value) : item,
+      ),
+    }));
+  }
+
+  private setTranslation<T extends { translations?: ProfileTranslations }>(
+    item: T,
+    field: string,
+    value: string,
+  ): T {
+    return {
+      ...item,
+      translations: {
+        ...item.translations,
+        en: {
+          ...item.translations?.en,
+          [field]: value,
+        },
+      },
+    };
   }
 
   isItemCollapsed(collection: string, id: string): boolean {

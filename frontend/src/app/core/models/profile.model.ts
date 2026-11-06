@@ -4,6 +4,14 @@ export interface Social {
   portfolio: string;
 }
 
+export interface ContentTranslation {
+  [field: string]: string | string[];
+}
+
+export interface ProfileTranslations {
+  en?: ContentTranslation;
+}
+
 export interface Personal {
   name: string;
   role: string;
@@ -13,11 +21,13 @@ export interface Personal {
   phone: string;
   avatar: string;
   socials: Social;
+  translations?: ProfileTranslations;
 }
 
 export interface Bio {
   summary: string;
   highlights: string[];
+  translations?: ProfileTranslations;
 }
 
 export interface Period {
@@ -33,6 +43,7 @@ export interface Academic {
   description: string;
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export type SkillCategory = 'frontend' | 'backend' | 'devops' | 'tools' | 'soft';
@@ -46,6 +57,7 @@ export interface Skill {
   icon: string;
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export interface Experience {
@@ -59,6 +71,7 @@ export interface Experience {
   achievements: string[];
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export type ProjectCategory = 'web' | 'mobile' | 'api' | 'oss';
@@ -80,6 +93,7 @@ export interface Project {
   links: ProjectLinks;
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export interface Certification {
@@ -91,6 +105,7 @@ export interface Certification {
   badge: string;
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export interface PdfCertification {
@@ -98,6 +113,7 @@ export interface PdfCertification {
   name: string;
   issuer: string;
   date: string;
+  translations?: ProfileTranslations;
 }
 
 export type AchievementType = 'award' | 'recognition' | 'publication' | 'talk';
@@ -110,6 +126,7 @@ export interface Achievement {
   type: AchievementType;
   order: number;
   visible: boolean;
+  translations?: ProfileTranslations;
 }
 
 export interface Profile {
@@ -122,6 +139,7 @@ export interface Profile {
   certifications: Certification[];
   achievements: Achievement[];
   sections: Section[];
+  pdfCertifications?: PdfCertification[];
 }
 
 export interface AiResponse {
@@ -138,15 +156,32 @@ export interface Section {
   label: string;
   visible: boolean;
   order: number;
+  translations?: ProfileTranslations;
 }
 
 export const DEFAULT_SECTIONS: Section[] = [
   { id: 'hero', label: 'inicio', visible: true, order: 0 },
   { id: 'about', label: 'sobreMi', visible: true, order: 1 },
-  { id: 'skills', label: 'skills', visible: true, order: 2 },
-  { id: 'experience', label: 'experiencia', visible: true, order: 3 },
-  { id: 'projects', label: 'proyectos', visible: true, order: 4 },
-  { id: 'certifications', label: 'certificaciones', visible: true, order: 5 },
-  { id: 'pdf-certifications', label: 'certificadosPdf', visible: true, order: 6 },
-  { id: 'how-it-works', label: 'funciona', visible: true, order: 7 },
+  { id: 'education', label: 'formacionAcademica', visible: true, order: 2 },
+  { id: 'skills', label: 'skills', visible: true, order: 3 },
+  { id: 'experience', label: 'experiencia', visible: true, order: 4 },
+  { id: 'projects', label: 'proyectos', visible: true, order: 5 },
+  { id: 'certifications', label: 'certificaciones', visible: true, order: 6 },
+  { id: 'pdf-certifications', label: 'certificadosPdf', visible: true, order: 7 },
+  { id: 'how-it-works', label: 'funciona', visible: true, order: 8 },
 ];
+
+export function normalizeSections(sections?: Section[]): Section[] {
+  if (!sections?.length) return DEFAULT_SECTIONS.map((section) => ({ ...section }));
+
+  const normalized = [...sections].sort((a, b) => a.order - b.order);
+  if (!normalized.some((section) => section.id === 'education')) {
+    const education = DEFAULT_SECTIONS.find((section) => section.id === 'education');
+    if (education) {
+      const aboutIndex = normalized.findIndex((section) => section.id === 'about');
+      normalized.splice(aboutIndex < 0 ? normalized.length : aboutIndex + 1, 0, { ...education });
+    }
+  }
+
+  return normalized.map((section, order) => ({ ...section, order }));
+}
