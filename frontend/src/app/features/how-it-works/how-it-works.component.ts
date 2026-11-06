@@ -101,5 +101,10 @@ export class HowItWorksComponent {
       title: 'certificadosVisor',
       desc: 'acercarseSeccion',
     },
+    {
+      step: '08',
+      title: 'contenidoBilingue',
+      desc: 'traduccionesManualFallback',
+    },
   ];
 }
