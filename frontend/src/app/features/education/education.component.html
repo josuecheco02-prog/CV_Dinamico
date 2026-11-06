@@ -1,0 +1,31 @@
+<section id="education" class="education section">
+  <div class="container">
+    <app-section-title sectionId="education" [title]="'formacionAcademica' | translate" />
+
+    @if (store.profile()) {
+      <div class="education__grid">
+        @for (edu of store.academic(); track edu.id) {
+          <div class="education__card">
+            <div class="education__card-inner">
+              <div class="education__card-front">
+                <div class="education__period">
+                  {{ edu.period.start }} – {{ (edu.period.end ?? 'presente') | translate }}
+                </div>
+                <div class="education__degree">{{ edu.degree }}</div>
+                <div class="education__institution">{{ edu.institution }}</div>
+                <span class="education__hint">{{ 'verDetalle' | translate }}</span>
+              </div>
+              <div class="education__card-back">
+                <div class="education__back-title">{{ edu.degree }}</div>
+                <div
+                  class="education__description rich-text-content"
+                  [innerHTML]="edu.description"
+                ></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
