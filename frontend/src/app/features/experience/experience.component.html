@@ -41,7 +41,7 @@
 
                 @if (expandedId() === job.id) {
                   <div class="experience__detail" [id]="'experience-detail-' + job.id">
-                    <p class="experience__desc">{{ job.description }}</p>
+                    <div class="experience__desc rich-text-content" [innerHTML]="job.description"></div>
 
                     <div class="experience__techs">
                       @for (tech of job.technologies; track tech) {
@@ -49,11 +49,21 @@
                       }
                     </div>
 
-                    <ul class="experience__achievements">
-                      @for (a of job.achievements; track a) {
-                        <li>{{ a }}</li>
-                      }
-                    </ul>
+                    @if (
+                      language.language() === 'en' &&
+                      englishAchievements(job)
+                    ) {
+                      <div
+                        class="experience__achievements rich-text-content"
+                        [innerHTML]="englishAchievements(job)"
+                      ></div>
+                    } @else {
+                      <ul class="experience__achievements">
+                        @for (a of job.achievements; track a) {
+                          <li>{{ a }}</li>
+                        }
+                      </ul>
+                    }
                   </div>
                 }
 

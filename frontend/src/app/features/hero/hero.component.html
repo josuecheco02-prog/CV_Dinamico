@@ -71,7 +71,7 @@
           <p class="hero__greeting">{{ 'holaSoy' | translate }}</p>
           <h1 class="hero__name">{{ p.personal.name }}</h1>
           <h2 class="hero__role">{{ p.personal.role }}</h2>
-          <p class="hero__tagline">{{ p.personal.tagline }}</p>
+          <div class="hero__tagline rich-text-content" [innerHTML]="p.personal.tagline"></div>
 
           <div class="hero__actions">
             <button

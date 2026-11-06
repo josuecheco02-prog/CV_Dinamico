@@ -192,13 +192,7 @@ export class HeroComponent {
         })
         .subscribe({
           next: ({ avatar }) => {
-            const profile = this.store.profile();
-            if (profile) {
-              this.store.profile.set({
-                ...profile,
-                personal: { ...profile.personal, avatar },
-              });
-            }
+            this.store.updateAvatar(avatar);
             this.uploading.set(false);
             this.closeCropDialog();
           },

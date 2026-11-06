@@ -10,7 +10,7 @@
     perspective: 900px;
     animation: fadeIn 0.4s ease both;
 
-    &:hover {
+    &:hover:not(:has(.projects__desc:hover)) {
       .projects__card-inner {
         transform: rotateY(180deg);
       }
@@ -53,10 +53,10 @@
 
     .projects__desc {
       flex: 1;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
+      min-height: 0;
+      overflow-y: auto;
+      max-height: 6.4rem;
+      overscroll-behavior: contain;
     }
   }
 

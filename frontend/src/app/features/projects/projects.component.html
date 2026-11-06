@@ -45,7 +45,12 @@
                     </div>
                   </div>
                   <h3 class="projects__name">{{ project.name }}</h3>
-                  <p class="projects__desc">{{ project.description }}</p>
+                  <div
+                    class="projects__desc rich-text-content"
+                    [innerHTML]="project.description"
+                    tabindex="0"
+                    [attr.aria-label]="project.name"
+                  ></div>
                   <span class="projects__flip-hint">{{ 'verDetalle' | translate }}</span>
                 </div>
 

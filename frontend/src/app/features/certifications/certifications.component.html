@@ -47,7 +47,7 @@
                 <div>
                   <div class="certs__achievement-title">{{ ach.title }}</div>
                   <div class="certs__achievement-date">{{ ach.date }}</div>
-                  <p class="certs__achievement-desc">{{ ach.description }}</p>
+                  <div class="certs__achievement-desc rich-text-content" [innerHTML]="ach.description"></div>
                 </div>
               </div>
             }

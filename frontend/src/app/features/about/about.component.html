@@ -3,41 +3,27 @@
     <app-section-title
       sectionId="about"
       [title]="'sobreMi' | translate"
-      [subtitle]="'miTrayectoria' | translate"
+      [subtitle]="'trayectoriaProfesional' | translate"
     />
 
     @if (store.profile(); as p) {
-      <div class="about__grid two-column-grid">
-        <div class="about__bio">
-          <p class="about__summary">{{ p.bio.summary }}</p>
+      <div class="about__bio">
+        <div class="about__summary rich-text-content" [innerHTML]="p.bio.summary"></div>
+        @if (
+          language.language() === 'en' &&
+          englishHighlights(p.bio)
+        ) {
+          <div
+            class="about__highlights rich-text-content"
+            [innerHTML]="englishHighlights(p.bio)"
+          ></div>
+        } @else {
           <ul class="about__highlights">
             @for (h of p.bio.highlights; track h) {
               <li class="about__highlight"><span class="about__highlight-icon">▹</span> {{ h }}</li>
             }
           </ul>
-        </div>
-
-        <div class="about__academic">
-          <h3 class="about__academic-heading">{{ 'formacionAcademica' | translate }}</h3>
-          @for (edu of store.academic(); track edu.id) {
-            <div class="about__edu-card">
-              <div class="about__edu-inner">
-                <div class="about__edu-front">
-                  <div class="about__edu-period">
-                    {{ edu.period.start }} – {{ (edu.period.end ?? 'presente') | translate }}
-                  </div>
-                  <div class="about__edu-degree">{{ edu.degree }}</div>
-                  <div class="about__edu-institution">{{ edu.institution }}</div>
-                  <span class="about__edu-hint">{{ 'verDetalle' | translate }}</span>
-                </div>
-                <div class="about__edu-back">
-                  <div class="about__edu-back-title">{{ edu.degree }}</div>
-                  <p class="about__edu-desc">{{ edu.description }}</p>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
+        }
       </div>
     }
   </div>
