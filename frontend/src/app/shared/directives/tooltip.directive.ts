@@ -15,9 +15,11 @@ export class TooltipDirective implements OnInit, OnDestroy {
   delay = input<number>(200);
 
   private tooltipElement: HTMLElement | null = null;
+  private showTimeout: ReturnType<typeof setTimeout> | null = null;
   private hideTimeout: ReturnType<typeof setTimeout> | null = null;
   private unlistenMouseEnter: (() => void) | null = null;
   private unlistenMouseLeave: (() => void) | null = null;
+  private unlistenClick: (() => void) | null = null;
 
   ngOnInit(): void {
     this.injectStyles();
@@ -28,6 +30,10 @@ export class TooltipDirective implements OnInit, OnDestroy {
     });
 
     this.unlistenMouseLeave = this.renderer.listen(hostElement, 'mouseleave', () => {
+      this.hideTooltip();
+    });
+
+    this.unlistenClick = this.renderer.listen(hostElement, 'click', () => {
       this.hideTooltip();
     });
   }
@@ -116,26 +122,39 @@ export class TooltipDirective implements OnInit, OnDestroy {
       this.hideTimeout = null;
     }
 
-    if (this.tooltipElement) {
+    if (!this.tooltipElement) {
+      const tooltipElement = this.renderer.createElement('div');
+      this.renderer.addClass(tooltipElement, 'pc-tooltip');
+      this.renderer.addClass(tooltipElement, `pc-tooltip--${this.position()}`);
+      this.renderer.setProperty(tooltipElement, 'textContent', this.text());
+
+      this.renderer.appendChild(document.body, tooltipElement);
+      this.tooltipElement = tooltipElement;
+
+      this.positionTooltip();
+    }
+
+    const tooltipElement = this.tooltipElement;
+    if (!tooltipElement) return;
+
+    if (tooltipElement.classList.contains('pc-tooltip--visible') || this.showTimeout) {
       return;
     }
 
-    const tooltipElement = this.renderer.createElement('div');
-    this.renderer.addClass(tooltipElement, 'pc-tooltip');
-    this.renderer.addClass(tooltipElement, `pc-tooltip--${this.position()}`);
-    this.renderer.setProperty(tooltipElement, 'textContent', this.text());
-
-    setTimeout(() => {
-      this.renderer.addClass(tooltipElement, 'pc-tooltip--visible');
+    this.showTimeout = setTimeout(() => {
+      if (this.tooltipElement === tooltipElement) {
+        this.renderer.addClass(tooltipElement, 'pc-tooltip--visible');
+      }
+      this.showTimeout = null;
     }, this.delay());
-
-    this.renderer.appendChild(document.body, tooltipElement);
-    this.tooltipElement = tooltipElement;
-
-    this.positionTooltip();
   }
 
   private hideTooltip(): void {
+    if (this.showTimeout) {
+      clearTimeout(this.showTimeout);
+      this.showTimeout = null;
+    }
+
     if (this.tooltipElement) {
       this.renderer.removeClass(this.tooltipElement, 'pc-tooltip--visible');
       this.hideTimeout = setTimeout(() => {
@@ -143,6 +162,7 @@ export class TooltipDirective implements OnInit, OnDestroy {
           this.renderer.removeChild(document.body, this.tooltipElement);
           this.tooltipElement = null;
         }
+        this.hideTimeout = null;
       }, 150);
     }
   }
@@ -181,6 +201,9 @@ export class TooltipDirective implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.showTimeout) {
+      clearTimeout(this.showTimeout);
+    }
     if (this.hideTimeout) {
       clearTimeout(this.hideTimeout);
     }
@@ -192,6 +215,9 @@ export class TooltipDirective implements OnInit, OnDestroy {
     }
     if (this.unlistenMouseLeave) {
       this.unlistenMouseLeave();
+    }
+    if (this.unlistenClick) {
+      this.unlistenClick();
     }
   }
 }
