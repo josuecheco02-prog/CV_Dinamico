@@ -23,7 +23,8 @@ perfil/
 │   ├── .dockerignore
 │   ├── database/
 │   │   └── migrations/
-│   │       └── 001-create-profile-schema.sql ← Esquema relacional cv
+│   │       ├── 001-create-profile-schema.sql ← Esquema relacional cv
+│   │       └── 002-create-profile-translations.sql ← Traducciones relacionadas por entidad e idioma
 │   ├── src/
 │   │   ├── app.js                      ← Bootstrap Express y archivos estáticos
 │   │   ├── data/
@@ -125,8 +126,18 @@ perfil/
 pública solicita el listado cuando se aproxima a la pantalla; los archivos se
 sirven desde `/uploads/certifications/:id.pdf`.
 
-El panel de administración admite una sola sesión activa. Los cambios al perfil
-y las operaciones protegidas de PDFs requieren el token de esa sesión. Desde el
+El panel de administración admite una sola sesión activa. Cada pestaña
+individual del editor conserva sus campos originales y ofrece campos adicionales
+en inglés solo para el contenido traducible: rol y ubicación personales, resumen
+y puntos destacados, descripciones académicas, de experiencia y de proyectos,
+logros de experiencia, títulos y descripciones de reconocimientos, y etiquetas de
+sección. Los nombres propios y etiquetas que deben mantenerse intactos —nombre y
+tagline personales, título e institución académicos, skills, empresa y rol,
+nombre de proyecto, nombre y emisor de certificaciones y certificados PDF— no
+tienen campos de traducción y se muestran igual en ambos idiomas. Si una
+traducción no está disponible o queda vacía, se conserva el contenido original.
+Los cambios al perfil y las operaciones protegidas de PDFs requieren el token de
+esa sesión. Desde el
 panel se puede agregar, editar, ocultar, eliminar y reordenar la formación
 académica, además de gestionar las demás secciones del perfil. Las listas con más
 de dos elementos editables permiten contraer o expandir cada elemento o el grupo
@@ -135,7 +146,15 @@ limitan a 7.5 MB; el
 archivo se guarda en `backend/public/uploads/certifications/` y sus metadatos en
 el repositorio configurado (JSON o SQL Server). El editor mantiene el drawer, las
 pestañas y el guardado en un componente coordinador; cada pestaña es un componente
-standalone y comparte lógica para borrador, listas ordenables y visibilidad.
+standalone. Los botones primario/secundario y las tarjetas ordenables son
+componentes reutilizables parametrizados; las pestañas comparten lógica de
+borrador, reordenamiento, colapso y visibilidad.
+Los campos de texto multilínea usan CKEditor 5 con negrita, cursiva, subrayado
+y listas; el formato se conserva como HTML y se muestra en el perfil con la
+sanitización integrada de Angular. El texto editable y la barra de herramientas
+se adaptan a los colores del tema claro u oscuro. Esta integración usa la distribución
+self-hosted bajo GPL (`licenseKey: 'GPL'`), por lo que su uso debe cumplir los
+términos de esa licencia.
 
 ---
 
@@ -153,6 +172,7 @@ Express Controller  ──→  filtra por query params y conserva el contrato HT
 ProfileStore (Angular)
      │  signal<Profile>
      ├──▶ App muestra loader durante la consulta y error con opción de reintento
+     ├──▶ LanguageService selecciona traducciones del perfil con fallback al original
      ├──▶ computed() skills filtrados por categoría
      ├──▶ computed() proyectos filtrados por tipo
      └──▶ computed() experiencia ordenada por fecha
@@ -202,14 +222,15 @@ intacto como fuente de rollback.
 | # | Sección | Componente | Interactividad |
 |---|---------|------------|----------------|
 | 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator y enlaces de contacto (GitHub, LinkedIn, portafolio, correo y teléfono) solo cuando hay datos |
-| 02 | Sobre mí | `AboutComponent` | Bio + cards de educación hover |
-| 03 | Skills | `SkillsComponent` | Filtro por categoría y estado vacío reutilizable |
-| 04 | Experiencia | `ExperienceComponent` | Timeline expandible y estado vacío |
-| 05 | Proyectos | `ProjectsComponent` | Filtro por tipo, cards con links y estado vacío por categoría |
-| 06 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
-| 07 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, estado vacío y visor modal |
-| 08 | Cómo funciona | `HowItWorksComponent` | Stack, flujo de datos y arquitectura de despliegue |
-| — | Chat IA | `AiChatComponent` | FAB flotante, typing indicator, Enter para enviar |
+| 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
+| 03 | Formación académica | `EducationComponent` | Sección independiente, tarjetas con detalle hover y orden configurable |
+| 04 | Skills | `SkillsComponent` | Filtro por categoría y estado vacío reutilizable |
+| 05 | Experiencia | `ExperienceComponent` | Timeline expandible y estado vacío |
+| 06 | Proyectos | `ProjectsComponent` | Filtro por tipo, descripciones largas con scroll (sin girar la tarjeta al desplazarse), links y estado vacío por categoría |
+| 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
+| 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, estado vacío y visor modal |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack, flujo de datos y diagrama de arquitectura que se apila en móvil para mostrar Angular antes de Docker |
+| — | Chat IA | `AiChatComponent` | Panel sobre los controles flotantes, typing indicator y Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
 | — | Navbar | `NavComponent` | Navegación sticky y menú mobile con scroll independiente |
 
@@ -229,8 +250,11 @@ textos de interfaz se mantienen en
 `frontend/src/app/i18n/es.json` y `frontend/src/app/i18n/en.json`; las plantillas
 usan `TranslatePipe` para resolverlos. Las propiedades usan nombres breves en
 camelCase ASCII, por ejemplo `cambiarEs`, y deben coincidir entre ambos archivos.
-El contenido editable del perfil continúa mostrándose en el idioma guardado en
-el perfil.
+Los textos dinámicos traducibles del perfil se capturan manualmente en los campos
+de inglés de cada pestaña individual del panel; el idioma activo selecciona el
+texto inglés disponible y cada campo vacío conserva como fallback el contenido
+original en español. Los nombres propios y campos designados para conservarse
+idénticos no se traducen. No se generan traducciones automáticas.
 
 ---
 
@@ -458,7 +482,15 @@ temporal limpio.
   solicitudes de solo lectura; las escrituras administrativas de prueba se
   omitieron por decisión del usuario.
 - El usuario SQL de la aplicación tiene permisos `SELECT`, `INSERT`, `UPDATE` y
-  `DELETE` comprobados en las 13 tablas del esquema `cv`.
+  `DELETE` comprobados en las 13 tablas originales del esquema `cv`. Tras la
+  migración nueva, verifica que esos permisos cubran también las tablas de
+  traducciones; una concesión a nivel de esquema las incluye automáticamente.
+- `backend/database/migrations/002-create-profile-translations.sql` agrega el
+  catálogo de idiomas y tablas de traducciones con claves foráneas a cada
+  registro de contenido. Es aditiva: conserva las tablas y los datos actuales.
+  Debe aplicarse una vez en la base SQL antes de iniciar la API con la versión
+  que incluye traducciones; la aplicación verifica que la versión 2 esté
+  registrada en `cv.SchemaMigrations`.
 - Se importó el perfil en una transacción, con respaldo SQL verificado. Un
   dry-run posterior confirmó `initialized=true`, `matches=true` y la acción
   `already_imported_without_changes`. El 2026-11-03, tras sincronizar la ruta
