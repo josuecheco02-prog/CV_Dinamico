@@ -71,7 +71,8 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   assert.match(architectureAnswer, /Contador de visitas/);
   assert.doesNotMatch(architectureAnswer, /Netlify|Render/);
   const sectionsAnswer = await askAI("¿Cuántas secciones tiene la página?");
-  assert.match(sectionsAnswer, /8 secciones visibles/);
+  assert.match(sectionsAnswer, /9 secciones visibles/);
+  assert.match(sectionsAnswer, /Formación académica/);
   assert.match(await askAI("¿Dónde está desplegada?"), /todavía no está configurado/);
   assert.match(await askAI("¿Qué nivel tiene Angular?"), /Angular.*advanced/);
   const visitCount = await request("/api/profile/visits");
@@ -86,7 +87,8 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
         typeof certificate.id === "string" &&
         typeof certificate.name === "string" &&
         typeof certificate.issuer === "string" &&
-        typeof certificate.date === "string",
+        typeof certificate.date === "string" &&
+        !Object.hasOwn(certificate, "translations"),
     ),
   );
   assert.equal(
@@ -98,6 +100,16 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
       })
     ).status,
     401,
+  );
+  assert.equal(
+    (
+      await request("/api/profile/pdf-certifications/123e4567-e89b-42d3-a456-426614174000/translation", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: "Translated certificate", issuer: "Issuer" }),
+      })
+    ).status,
+    404,
   );
 
   assert.equal((await request("/api/auth/logout", { method: "POST" })).status, 401);

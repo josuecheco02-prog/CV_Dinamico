@@ -39,7 +39,12 @@ const getPdfCertifications = async (_req, res) => {
     certificates
       .filter((certificate) => certificate.visible !== false)
       .sort((a, b) => a.order - b.order)
-      .map(({ id, name, issuer, date }) => ({ id, name, issuer, date })),
+      .map(({ id, name, issuer, date }) => ({
+        id,
+        name,
+        issuer,
+        date,
+      })),
   );
 };
 
