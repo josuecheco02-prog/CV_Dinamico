@@ -75,7 +75,9 @@
               <p class="ep-list-count" role="status">{{ 'cargandoCertificados' | translate }}</p>
             } @else if (pdfCertificates.error()) {
               <p class="ep-error" role="alert">{{ pdfCertificates.error() | translate }}</p>
-              <button class="ep-add-btn" (click)="pdfCertificates.load(true)">{{ 'reintentarLista' | translate }}</button>
+              <app-button variant="secondary" [compact]="true" (clicked)="pdfCertificates.load(true)">
+                {{ 'reintentarLista' | translate }}
+              </app-button>
             } @else {
               <h4 class="ep-subheading">{{ 'pdfPublicados' | translate }}</h4>
               @if (pdfCertificates.certificates().length === 0) {

@@ -1,13 +1,22 @@
 <div class="ep-section">
-            <label class="ep-field">
+            <div class="ep-field">
               <span class="ep-label">{{ 'resumenSobre' | translate }}</span>
-              <textarea
-                class="ep-input ep-textarea"
-                rows="5"
-                [ngModel]="d().bio.summary"
-                (ngModelChange)="editor.updateBioSummary($event)"
-              ></textarea>
-            </label>
+              @defer (on immediate) {
+                <app-rich-text-editor
+                  [ariaLabel]="'resumenSobre' | translate"
+                  [value]="d().bio.summary"
+                  (valueChange)="editor.updateBioSummary($event)"
+                />
+              } @placeholder {
+                <div class="ep-input ep-textarea" aria-hidden="true"></div>
+              }
+              <app-profile-translation-field
+                [label]="'resumenSobre'"
+                [rich]="true"
+                [value]="editor.translationValue(d().bio, 'summary')"
+                (valueChange)="editor.updateBioTranslation('summary', $event)"
+              />
+            </div>
 
             <div class="ep-field">
               <span class="ep-label">{{ 'puntosDestacados' | translate }}</span>
@@ -25,6 +34,14 @@
                   </button>
                 </div>
               }
-              <button class="ep-add-btn" (click)="editor.addHighlight()">{{ 'agregarPunto' | translate }}</button>
+              <app-button variant="secondary" [compact]="true" (clicked)="editor.addHighlight()">
+                {{ 'agregarPunto' | translate }}
+              </app-button>
+              <app-profile-translation-field
+                [label]="'puntosDestacados'"
+                [rich]="true"
+                [value]="editor.translationValue(d().bio, 'highlightsHtml')"
+                (valueChange)="editor.updateBioTranslation('highlightsHtml', $event)"
+              />
             </div>
           </div>

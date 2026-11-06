@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ButtonComponent } from '../button/button.component';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { PdfCertificationStore } from '../../../core/services/pdf-certification.store';
 import { ProfileEditorTabBase } from './profile-editor-tab.base';
@@ -7,7 +8,7 @@ import { ProfileEditorTabBase } from './profile-editor-tab.base';
 @Component({
   selector: 'app-edit-profile-pdf-tab',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, ButtonComponent],
   templateUrl: './pdf-certifications-tab.component.html',
 })
 export class PdfTabComponent extends ProfileEditorTabBase {

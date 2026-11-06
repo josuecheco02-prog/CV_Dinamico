@@ -6,14 +6,7 @@
               (add)="editor.addAcademic()"
             />
             @for (education of d().academic; track education.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('academic', i)"
-                (dragover)="editor.onItemDragOver($event, 'academic', i)"
-                (drop)="editor.onItemDrop($event, 'academic', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="academic" [index]="i">
                 <app-edit-profile-card-header
                   [title]="education.degree || education.institution || ('formacionAcademica' | translate)"
                   [collapsed]="editor.isItemCollapsed('academic', education.id)"
@@ -56,20 +49,29 @@
                       (ngModelChange)="editor.updateAcademicPeriod(i, 'end', $event)"
                     />
                   </label>
-                  <label class="ep-field ep-field--full">
+                  <div class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'descripcion' | translate }}</span>
-                    <textarea
-                      class="ep-input ep-textarea"
-                      rows="3"
-                      [ngModel]="education.description"
-                      (ngModelChange)="editor.updateAcademic(i, 'description', $event)"
-                    ></textarea>
-                  </label>
+                    @defer (on immediate) {
+                      <app-rich-text-editor
+                        [ariaLabel]="'descripcion' | translate"
+                        [value]="education.description"
+                        (valueChange)="editor.updateAcademic(i, 'description', $event)"
+                      />
+                    } @placeholder {
+                      <div class="ep-input ep-textarea" aria-hidden="true"></div>
+                    }
+                    <app-profile-translation-field
+                      [label]="'descripcion'"
+                      [rich]="true"
+                      [value]="editor.translationValue(education, 'description')"
+                      (valueChange)="editor.updateAcademicTranslation(i, 'description', $event)"
+                    />
+                  </div>
                   </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeAcademic(i)">
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeAcademic(i)">
                   ✕ {{ 'eliminar' | translate }}
-                </button>
-              </div>
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
           </div>

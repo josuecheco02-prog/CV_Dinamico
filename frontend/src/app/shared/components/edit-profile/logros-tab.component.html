@@ -6,14 +6,7 @@
               (add)="editor.addCert()"
             />
             @for (cert of d().certifications; track cert.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('certifications', i)"
-                (dragover)="editor.onItemDragOver($event, 'certifications', i)"
-                (drop)="editor.onItemDrop($event, 'certifications', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="certifications" [index]="i">
                 <app-edit-profile-card-header
                   [title]="cert.name || ('certificaciones' | translate)"
                   [collapsed]="editor.isItemCollapsed('certifications', cert.id)"
@@ -58,8 +51,10 @@
                   </label>
                   </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeCert(i)">✕ {{ 'eliminar' | translate }}</button>
-              </div>
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeCert(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
 
             <h4 class="ep-subheading" style="margin-top: 1.5rem">{{ 'reconocimientos' | translate }}</h4>
@@ -69,14 +64,7 @@
               (add)="editor.addAchievement()"
             />
             @for (ach of d().achievements; track ach.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('achievements', i)"
-                (dragover)="editor.onItemDragOver($event, 'achievements', i)"
-                (drop)="editor.onItemDrop($event, 'achievements', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="achievements" [index]="i">
                 <app-edit-profile-card-header
                   [title]="ach.title || ('reconocimientos' | translate)"
                   [collapsed]="editor.isItemCollapsed('achievements', ach.id)"
@@ -95,6 +83,11 @@
                       (ngModelChange)="editor.updateAchievement(i, 'title', $event)"
                     />
                   </label>
+                  <app-profile-translation-field
+                    [label]="'titulo'"
+                    [value]="editor.translationValue(ach, 'title')"
+                    (valueChange)="editor.updateAchievementTranslation(i, 'title', $event)"
+                  />
                   <label class="ep-field">
                     <span class="ep-label">{{ 'fecha' | translate }}</span>
                     <input
@@ -116,18 +109,29 @@
                       }
                     </select>
                   </div>
-                  <label class="ep-field ep-field--full">
+                  <div class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'descripcion' | translate }}</span>
-                    <textarea
-                      class="ep-input ep-textarea"
-                      rows="2"
-                      [ngModel]="ach.description"
-                      (ngModelChange)="editor.updateAchievement(i, 'description', $event)"
-                    ></textarea>
-                  </label>
+                    @defer (on immediate) {
+                      <app-rich-text-editor
+                        [ariaLabel]="'descripcion' | translate"
+                        [value]="ach.description"
+                        (valueChange)="editor.updateAchievement(i, 'description', $event)"
+                      />
+                    } @placeholder {
+                      <div class="ep-input ep-textarea" aria-hidden="true"></div>
+                    }
+                    <app-profile-translation-field
+                      [label]="'descripcion'"
+                      [rich]="true"
+                      [value]="editor.translationValue(ach, 'description')"
+                      (valueChange)="editor.updateAchievementTranslation(i, 'description', $event)"
+                    />
+                  </div>
                   </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeAchievement(i)">✕ {{ 'eliminar' | translate }}</button>
-              </div>
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeAchievement(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
           </div>

@@ -6,14 +6,7 @@
               (add)="editor.addExperience()"
             />
             @for (exp of d().experience; track exp.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('experience', i)"
-                (dragover)="editor.onItemDragOver($event, 'experience', i)"
-                (drop)="editor.onItemDrop($event, 'experience', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="experience" [index]="i">
                 <app-edit-profile-card-header
                   [title]="exp.role || exp.company || ('experiencia' | translate)"
                   [collapsed]="editor.isItemCollapsed('experience', exp.id)"
@@ -57,15 +50,24 @@
                       [placeholder]="'presente' | translate"
                     />
                   </label>
-                  <label class="ep-field ep-field--full">
+                  <div class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'descripcion' | translate }}</span>
-                    <textarea
-                      class="ep-input ep-textarea"
-                      rows="3"
-                      [ngModel]="exp.description"
-                      (ngModelChange)="editor.updateExp(i, 'description', $event)"
-                    ></textarea>
-                  </label>
+                    @defer (on immediate) {
+                      <app-rich-text-editor
+                        [ariaLabel]="'descripcion' | translate"
+                        [value]="exp.description"
+                        (valueChange)="editor.updateExp(i, 'description', $event)"
+                      />
+                    } @placeholder {
+                      <div class="ep-input ep-textarea" aria-hidden="true"></div>
+                    }
+                    <app-profile-translation-field
+                      [label]="'descripcion'"
+                      [rich]="true"
+                      [value]="editor.translationValue(exp, 'description')"
+                      (valueChange)="editor.updateExperienceTranslation(i, 'description', $event)"
+                    />
+                  </div>
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
                     <input
@@ -74,6 +76,12 @@
                       (ngModelChange)="editor.updateExpList(i, 'technologies', $event)"
                     />
                   </label>
+                  <app-profile-translation-field
+                    [label]="'logros'"
+                    [rich]="true"
+                    [value]="editor.translationValue(exp, 'achievementsHtml')"
+                    (valueChange)="editor.updateExperienceTranslation(i, 'achievementsHtml', $event)"
+                  />
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'logrosSeparados' | translate }}</span>
                     <input
@@ -94,7 +102,9 @@
                   </div>
                 </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeExperience(i)">✕ {{ 'eliminar' | translate }}</button>
-              </div>
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeExperience(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
           </div>

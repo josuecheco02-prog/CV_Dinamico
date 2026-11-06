@@ -6,14 +6,7 @@
               (add)="editor.addProject()"
             />
             @for (proj of d().projects; track proj.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('projects', i)"
-                (dragover)="editor.onItemDragOver($event, 'projects', i)"
-                (drop)="editor.onItemDrop($event, 'projects', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="projects" [index]="i">
                 <app-edit-profile-card-header
                   [title]="proj.name || ('proyectos2' | translate)"
                   [collapsed]="editor.isItemCollapsed('projects', proj.id)"
@@ -68,15 +61,24 @@
                       {{ 'destacado' | translate }}
                     </label>
                   </div>
-                  <label class="ep-field ep-field--full">
+                  <div class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'descripcion' | translate }}</span>
-                    <textarea
-                      class="ep-input ep-textarea"
-                      rows="2"
-                      [ngModel]="proj.description"
-                      (ngModelChange)="editor.updateProject(i, 'description', $event)"
-                    ></textarea>
-                  </label>
+                    @defer (on immediate) {
+                      <app-rich-text-editor
+                        [ariaLabel]="'descripcion' | translate"
+                        [value]="proj.description"
+                        (valueChange)="editor.updateProject(i, 'description', $event)"
+                      />
+                    } @placeholder {
+                      <div class="ep-input ep-textarea" aria-hidden="true"></div>
+                    }
+                    <app-profile-translation-field
+                      [label]="'descripcion'"
+                      [rich]="true"
+                      [value]="editor.translationValue(proj, 'description')"
+                      (valueChange)="editor.updateProjectTranslation(i, 'description', $event)"
+                    />
+                  </div>
                   <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'tecnologiasSeparadas' | translate }}</span>
                     <input
@@ -103,7 +105,9 @@
                   </label>
                 </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeProject(i)">✕ {{ 'eliminar' | translate }}</button>
-              </div>
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeProject(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
           </div>

@@ -6,14 +6,7 @@
               (add)="editor.addSkill()"
             />
             @for (skill of d().skills; track skill.id; let i = $index) {
-              <div
-                class="ep-card"
-                draggable="true"
-                (dragstart)="editor.onItemDragStart('skills', i)"
-                (dragover)="editor.onItemDragOver($event, 'skills', i)"
-                (drop)="editor.onItemDrop($event, 'skills', i)"
-                (dragend)="editor.onItemDragEnd()"
-              >
+              <app-profile-editor-sortable-card [editor]="editor" collection="skills" [index]="i">
                 <app-edit-profile-card-header
                   [title]="skill.name || ('nombre' | translate)"
                   [collapsed]="editor.isItemCollapsed('skills', skill.id)"
@@ -61,7 +54,9 @@
                   </div>
                 </div>
                 }
-                <button class="ep-card__remove" (click)="editor.removeSkill(i)">✕ {{ 'eliminar' | translate }}</button>
-              </div>
+                <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeSkill(i)">
+                  ✕ {{ 'eliminar' | translate }}
+                </app-button>
+              </app-profile-editor-sortable-card>
             }
           </div>

@@ -16,15 +16,23 @@
                   (ngModelChange)="editor.updatePersonal('role', $event)"
                 />
               </label>
-              <label class="ep-field ep-field--full">
+              <app-profile-translation-field
+                [label]="'rolTitulo'"
+                [value]="editor.translationValue(d().personal, 'role')"
+                (valueChange)="editor.updatePersonalTranslation('role', $event)"
+              />
+              <div class="ep-field ep-field--full">
                 <span class="ep-label">{{ 'tagline' | translate }}</span>
-                <textarea
-                  class="ep-input ep-textarea"
-                  rows="2"
-                  [ngModel]="d().personal.tagline"
-                  (ngModelChange)="editor.updatePersonal('tagline', $event)"
-                ></textarea>
-              </label>
+                @defer (on immediate) {
+                  <app-rich-text-editor
+                    [ariaLabel]="'tagline' | translate"
+                    [value]="d().personal.tagline"
+                    (valueChange)="editor.updatePersonal('tagline', $event)"
+                  />
+                } @placeholder {
+                  <div class="ep-input ep-textarea" aria-hidden="true"></div>
+                }
+              </div>
               <label class="ep-field">
                 <span class="ep-label">{{ 'ubicacion' | translate }}</span>
                 <input
@@ -33,6 +41,11 @@
                   (ngModelChange)="editor.updatePersonal('location', $event)"
                 />
               </label>
+              <app-profile-translation-field
+                [label]="'ubicacion'"
+                [value]="editor.translationValue(d().personal, 'location')"
+                (valueChange)="editor.updatePersonalTranslation('location', $event)"
+              />
               <label class="ep-field">
                 <span class="ep-label">{{ 'email' | translate }}</span>
                 <input
