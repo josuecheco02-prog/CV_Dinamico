@@ -576,34 +576,40 @@
       "order": 2
     },
     {
+      "id": "education",
+      "label": "formacionAcademica",
+      "visible": true,
+      "order": 3
+    },
+    {
       "id": "experience",
       "label": "Experiencia",
       "visible": true,
-      "order": 3
+      "order": 4
     },
     {
       "id": "projects",
       "label": "Proyectos",
       "visible": true,
-      "order": 4
+      "order": 5
     },
     {
       "id": "certifications",
       "label": "Certificaciones",
       "visible": true,
-      "order": 5
+      "order": 6
     },
     {
       "id": "pdf-certifications",
       "label": "Certificados PDF",
       "visible": true,
-      "order": 6
+      "order": 7
     },
     {
       "id": "how-it-works",
       "label": "Cómo funciona",
       "visible": true,
-      "order": 7
+      "order": 8
     }
   ],
   "pdfCertifications": [

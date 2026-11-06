@@ -187,6 +187,19 @@ const COLLECTIONS = [
   },
 ];
 
+const TRANSLATION_ENTITIES = [
+  { entity: "personal", table: "PersonalProfileTranslations", idColumn: "ProfileId", singleton: true },
+  { entity: "bio", table: "BioProfileTranslations", idColumn: "ProfileId", singleton: true },
+  { entity: "academic", table: "AcademicTranslations", idColumn: "AcademicId", key: "academic" },
+  { entity: "skills", table: "SkillsTranslations", idColumn: "SkillId", key: "skills" },
+  { entity: "experience", table: "ExperienceTranslations", idColumn: "ExperienceId", key: "experience" },
+  { entity: "projects", table: "ProjectsTranslations", idColumn: "ProjectId", key: "projects" },
+  { entity: "certifications", table: "CertificationsTranslations", idColumn: "CertificationId", key: "certifications" },
+  { entity: "achievements", table: "AchievementsTranslations", idColumn: "AchievementId", key: "achievements" },
+  { entity: "sections", table: "SectionsTranslations", idColumn: "SectionId", key: "sections" },
+  { entity: "pdfCertifications", table: "PdfCertificationsTranslations", idColumn: "PdfCertificationId", key: "pdfCertifications" },
+];
+
 const PROFILE_QUERIES = [
   `SELECT [Visits] AS visits, [IsInitialized] AS isInitialized
    FROM [${PROFILE_SCHEMA}].[ProfileState]`,
@@ -201,6 +214,12 @@ const PROFILE_QUERIES = [
       `SELECT * FROM [${PROFILE_SCHEMA}].[${table}] ORDER BY [DisplayOrder], [Id]`,
   ),
   `SELECT [UserId] AS userId FROM [${PROFILE_SCHEMA}].[UserVisitors] ORDER BY [DisplayOrder]`,
+  TRANSLATION_ENTITIES.map(
+    ({ entity, table, idColumn }) =>
+      `SELECT N'${entity}' AS entity, CONVERT(nvarchar(100), [${idColumn}]) AS entityId,
+              [LanguageCode] AS languageCode, [ContentJson] AS contentJson
+       FROM [${PROFILE_SCHEMA}].[${table}]`,
+  ).join("\nUNION ALL\n"),
 ];
 
 const decodeJson = (value) => JSON.parse(value);
@@ -220,6 +239,19 @@ const normalizeForComparison = (value) => {
 const profilesMatch = (left, right) =>
   JSON.stringify(normalizeForComparison(left)) ===
   JSON.stringify(normalizeForComparison(right));
+
+const attachTranslations = (profile, rows) => {
+  for (const row of rows) {
+    const entity = TRANSLATION_ENTITIES.find((item) => item.entity === row.entity);
+    if (!entity) continue;
+    const target = entity.singleton
+      ? profile[entity.entity]
+      : profile[entity.key]?.find((item) => String(item.id) === String(row.entityId));
+    if (!target) continue;
+    target.translations ??= {};
+    target.translations[row.languageCode] = decodeJson(row.contentJson);
+  }
+};
 
 const readProfile = async (executor, transactionLock = false) => {
   const queries = transactionLock
@@ -246,9 +278,10 @@ const readProfile = async (executor, transactionLock = false) => {
 
   const collections = remaining.slice(0, COLLECTIONS.length);
   const visitors = remaining[COLLECTIONS.length] ?? [];
+  const translationRows = remaining[COLLECTIONS.length + 1] ?? [];
   const { socialsJson, ...personalFields } = personal[0];
   const { highlightsJson, ...bioFields } = bio[0];
-  return {
+  const profile = {
     personal: { ...personalFields, socials: decodeJson(socialsJson) },
     bio: { ...bioFields, highlights: decodeJson(highlightsJson) },
     ...Object.fromEntries(
@@ -260,6 +293,8 @@ const readProfile = async (executor, transactionLock = false) => {
     visits: state[0].visits,
     userIds: visitors.map(({ userId }) => userId),
   };
+  attachTranslations(profile, translationRows);
+  return profile;
 };
 
 const writeRows = async (transaction, sql, table, columns, records = []) => {
@@ -276,8 +311,35 @@ const writeRows = async (transaction, sql, table, columns, records = []) => {
   }
 };
 
+const writeItemTranslations = async (transaction, sql, entity, item) => {
+  for (const [languageCode, content] of Object.entries(item.translations ?? {})) {
+    if (!content || typeof content !== "object" || Array.isArray(content)) continue;
+    const request = new sql.Request(transaction)
+      .input("entityId", entity.singleton ? sql.TinyInt : sql.NVarChar(100), item.id)
+      .input("languageCode", sql.NVarChar(10), languageCode)
+      .input("contentJson", sql.NVarChar(sql.MAX), JSON.stringify(content));
+    await request.query(
+      `INSERT INTO [${PROFILE_SCHEMA}].[${entity.table}]
+       ([${entity.idColumn}], [LanguageCode], [ContentJson])
+       VALUES (@entityId, @languageCode, @contentJson)`,
+    );
+  }
+};
+
+const writeTranslations = async (transaction, sql, profile) => {
+  for (const entity of TRANSLATION_ENTITIES) {
+    const items = entity.singleton
+      ? [{ id: PROFILE_STATE_ID, ...(profile[entity.entity] ?? {}) }]
+      : profile[entity.key] ?? [];
+    for (const item of items) {
+      await writeItemTranslations(transaction, sql, entity, item);
+    }
+  }
+};
+
 const replaceProfile = async (transaction, sql, profile) => {
   await new sql.Request(transaction).query(`
+    ${TRANSLATION_ENTITIES.map(({ table }) => `DELETE FROM [${PROFILE_SCHEMA}].[${table}];`).join("\n")}
     DELETE FROM [${PROFILE_SCHEMA}].[PersonalProfile];
     DELETE FROM [${PROFILE_SCHEMA}].[BioProfile];
     DELETE FROM [${PROFILE_SCHEMA}].[UserVisitors];
@@ -316,6 +378,7 @@ const replaceProfile = async (transaction, sql, profile) => {
   for (const { table, key, columns } of COLLECTIONS) {
     await writeRows(transaction, sql, table, columns, profile[key] ?? []);
   }
+  await writeTranslations(transaction, sql, profile);
   await writeRows(
     transaction,
     sql,
@@ -376,13 +439,18 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
       const result = await pool.request().query(`
         SELECT [Version] AS version
         FROM [${PROFILE_SCHEMA}].[SchemaMigrations]
-        WHERE [Version] = 1;
+        WHERE [Version] IN (1, 2)
+        ORDER BY [Version];
         SELECT [IsInitialized] AS isInitialized
         FROM [${PROFILE_SCHEMA}].[ProfileState]
         WHERE [Id] = ${PROFILE_STATE_ID};
       `);
-      if (!result.recordsets[0]?.length) {
+      const versions = new Set((result.recordsets[0] ?? []).map(({ version }) => Number(version)));
+      if (!versions.has(1)) {
         throw new Error("No se encontró la migración inicial del esquema SQL cv.");
+      }
+      if (!versions.has(2)) {
+        throw new Error("No se encontró la migración de traducciones SQL cv. Ejecuta 002-create-profile-translations.sql.");
       }
       if (!result.recordsets[1]?.[0]?.isInitialized) {
         throw new Error("El perfil SQL aún no fue importado; conserva PROFILE_STORAGE=json.");

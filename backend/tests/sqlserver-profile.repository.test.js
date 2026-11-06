@@ -65,6 +65,20 @@ test("reads relational rows into the existing profile contract", async () => {
       [],
       [],
       [{ userId: "visitor-1" }],
+      [
+        {
+          entity: "personal",
+          entityId: "1",
+          languageCode: "en",
+          contentJson: '{"name":"Test Profile"}',
+        },
+        {
+          entity: "academic",
+          entityId: "ac-1",
+          languageCode: "en",
+          contentJson: '{"degree":"Engineering","description":"Studies"}',
+        },
+      ],
     ]),
   );
 
@@ -79,6 +93,7 @@ test("reads relational rows into the existing profile contract", async () => {
     phone: "555",
     avatar: "/uploads/avatar.jpg",
     socials: { github: "https://example.com" },
+    translations: { en: { name: "Test Profile" } },
   });
   assert.deepEqual(profile.bio, { summary: "Resumen", highlights: ["Uno"] });
   assert.deepEqual(profile.academic, [
@@ -90,6 +105,9 @@ test("reads relational rows into the existing profile contract", async () => {
       description: "Estudios",
       order: 0,
       visible: true,
+      translations: {
+        en: { degree: "Engineering", description: "Studies" },
+      },
     },
   ]);
   assert.equal(profile.visits, 4);
@@ -117,5 +135,29 @@ test("does not return an unimported SQL profile as an empty success", async () =
   );
 
   await assert.rejects(repository.read(), /aún no fue importado/);
+  await repository.close();
+});
+
+test("requires the profile translation migration before activating SQL storage", async () => {
+  const driver = {
+    ConnectionPool: class {
+      async connect() {
+        return this;
+      }
+
+      async close() {}
+
+      request() {
+        return {
+          query: async () => ({
+            recordsets: [[{ version: 1 }], [{ isInitialized: true }]],
+          }),
+        };
+      }
+    },
+  };
+  const repository = createSqlServerProfileRepository({}, driver);
+
+  await assert.rejects(repository.initialize(), /migración de traducciones/);
   await repository.close();
 });
