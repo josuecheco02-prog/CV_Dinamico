@@ -1,0 +1,7 @@
+<ckeditor
+  [editor]="Editor"
+  [config]="config()"
+  [ngModel]="value"
+  [attr.aria-label]="ariaLabel"
+  (ngModelChange)="onValueChange($event)"
+></ckeditor>
