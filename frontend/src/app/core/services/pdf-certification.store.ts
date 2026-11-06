@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -16,8 +16,9 @@ export class PdfCertificationStore {
   private readonly auth = inject(AuthService);
   private readonly endpoint = `${environment.api}/profile/pdf-certifications`;
   private loaded = false;
+  private readonly certificateData = signal<PdfCertification[]>([]);
 
-  readonly certificates = signal<PdfCertification[]>([]);
+  readonly certificates = computed(() => this.certificateData());
   readonly loading = signal(false);
   readonly error = signal('');
 
@@ -27,7 +28,7 @@ export class PdfCertificationStore {
     this.error.set('');
     this.http.get<PdfCertification[]>(this.endpoint).subscribe({
       next: (certificates) => {
-        this.certificates.set(certificates);
+        this.certificateData.set(certificates);
         this.loaded = true;
         this.loading.set(false);
       },
