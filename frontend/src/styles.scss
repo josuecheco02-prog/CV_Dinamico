@@ -93,6 +93,19 @@ a {
   margin-bottom: 2.5rem;
 }
 
+.rich-text-content {
+  p,
+  div {
+    margin: 0 0 0.5em;
+  }
+
+  ul,
+  ol {
+    margin: 0.35em 0;
+    padding-left: 1.5em;
+  }
+}
+
 .surface-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -149,6 +162,27 @@ a {
 
 /* ── Fuentes (Google Fonts vía @import) ───────────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+@import 'ckeditor5/ckeditor5.css';
+
+html.theme-dark,
+html.theme-light {
+  --ck-color-base-background: var(--color-surface);
+  --ck-color-base-foreground: var(--color-surface-2);
+  --ck-color-base-border: var(--color-border);
+  --ck-color-base-text: var(--color-text-primary);
+  --ck-color-text: var(--color-text-primary);
+  --ck-content-font-color: var(--color-text-primary);
+  --ck-color-toolbar-background: var(--color-surface-2);
+  --ck-color-toolbar-border: var(--color-border);
+  --ck-color-button-default-hover-background: var(--color-border);
+  --ck-color-button-default-active-background: var(--color-border);
+  --ck-color-button-on-background: color-mix(in srgb, var(--color-accent) 20%, var(--color-surface));
+  --ck-color-button-on-hover-background: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface));
+  --ck-color-button-on-color: var(--color-accent);
+  --ck-color-focus-border: var(--color-accent);
+  --ck-color-focus-outer-shadow: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  --ck-color-engine-placeholder-text: var(--color-text-muted);
+}
 
 app-theme-picker,
 app-admin-panel {
