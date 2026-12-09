@@ -6,7 +6,14 @@ const PROFILE_PATH = path.join(__dirname, "../data/profile.json");
 const PROFILE_STORAGE = (process.env.PROFILE_STORAGE || "json").toLowerCase();
 
 const createJsonProfileRepository = (profilePath = PROFILE_PATH) => {
-  const read = () => JSON.parse(fs.readFileSync(profilePath, "utf8"));
+  // Caché en memoria: evita leer el archivo en cada request.
+  // Se invalida en cada write para mantener consistencia.
+  let cache = null;
+
+  const read = () => {
+    if (!cache) cache = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+    return cache;
+  };
 
   const write = (profile) => {
     const temporaryPath = `${profilePath}.${randomUUID()}.tmp`;
@@ -14,6 +21,7 @@ const createJsonProfileRepository = (profilePath = PROFILE_PATH) => {
     try {
       fs.writeFileSync(temporaryPath, JSON.stringify(profile, null, 2), "utf8");
       fs.renameSync(temporaryPath, profilePath);
+      cache = profile; // actualiza la caché tras escritura exitosa
     } catch (error) {
       try {
         fs.rmSync(temporaryPath, { force: true });

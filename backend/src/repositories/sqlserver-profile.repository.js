@@ -379,15 +379,19 @@ const replaceProfile = async (transaction, sql, profile) => {
     await writeRows(transaction, sql, table, columns, profile[key] ?? []);
   }
   await writeTranslations(transaction, sql, profile);
+  // NVarChar(450) es el máximo para columnas con índice único en SQL Server.
+  // El controller ya trunca a este límite antes de llamar al repositorio.
+  const SQL_USER_ID_MAX = 450;
   await writeRows(
     transaction,
     sql,
     "UserVisitors",
     [
-      ["UserId", "userId", (driver) => driver.NVarChar(450), (item) => item.userId],
+      ["UserId", "userId", (driver) => driver.NVarChar(SQL_USER_ID_MAX), (item) => item.userId],
       ["DisplayOrder", "order", (driver) => driver.Int, (item) => item.order],
     ],
-    (profile.userIds ?? []).map((userId, order) => ({ userId, order })),
+    (profile.userIds ?? [])
+      .map((userId, order) => ({ userId: userId.slice(0, SQL_USER_ID_MAX), order })),
   );
 
   const stateRequest = new sql.Request(transaction)
@@ -461,6 +465,21 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
       poolPromise = null;
     },
     read: async () => readProfile(await getPool()),
+    // readCached: lectura con TTL de 60 s para consultas de alta frecuencia
+    // (como el endpoint de IA) que no necesitan datos en tiempo real.
+    readCached: (() => {
+      const CACHE_TTL_MS = 60_000;
+      let cachedProfile = null;
+      let cacheExpiresAt = 0;
+      return async () => {
+        const now = Date.now();
+        if (!cachedProfile || now >= cacheExpiresAt) {
+          cachedProfile = await readProfile(await getPool());
+          cacheExpiresAt = now + CACHE_TTL_MS;
+        }
+        return cachedProfile;
+      };
+    })(),
     getImportStatus: async (sourceProfile) => {
       const pool = await getPool();
       const result = await pool.request().query(`
@@ -537,6 +556,28 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
         const updatedProfile = mutate(profile);
         await replaceProfile(transaction, driver, updatedProfile);
         return updatedProfile;
+      }),
+    // Operación optimizada para registrar visitas: evita el DELETE + INSERT
+    // completo de replaceProfile actualizando solo las dos tablas afectadas.
+    registerVisit: async (userId) =>
+      withTransaction(async (transaction) => {
+        const request = new driver.Request(transaction);
+        request.input("userId", driver.NVarChar(450), userId);
+        request.input("profileStateId", driver.TinyInt, PROFILE_STATE_ID);
+        await request.query(`
+          IF NOT EXISTS (
+            SELECT 1 FROM [${PROFILE_SCHEMA}].[UserVisitors]
+            WHERE [UserId] = @userId
+          )
+          BEGIN
+            INSERT INTO [${PROFILE_SCHEMA}].[UserVisitors] ([UserId], [DisplayOrder])
+            SELECT @userId, COALESCE(MAX([DisplayOrder]) + 1, 0)
+            FROM [${PROFILE_SCHEMA}].[UserVisitors];
+            UPDATE [${PROFILE_SCHEMA}].[ProfileState]
+            SET [Visits] = [Visits] + 1
+            WHERE [Id] = @profileStateId;
+          END
+        `);
       }),
   };
 };

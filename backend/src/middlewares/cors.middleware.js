@@ -12,7 +12,7 @@ const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error(`CORS bloqueado para el origen: ${origin}`));
+      callback(new Error("CORS: origen no permitido"));
     }
   },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
