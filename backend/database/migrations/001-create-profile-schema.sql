@@ -187,3 +187,22 @@ GO
 IF NOT EXISTS (SELECT 1 FROM [cv].[SchemaMigrations] WHERE [Version] = 1)
     INSERT INTO [cv].[SchemaMigrations] ([Version]) VALUES (1);
 GO
+
+-- ── ROLLBACK ─────────────────────────────────────────────────────────────────
+-- Para revertir esta migración ejecutar en orden (las FK se eliminan en cascada):
+--
+-- DELETE FROM [cv].[SchemaMigrations] WHERE [Version] = 1;
+-- DROP TABLE IF EXISTS [cv].[UserVisitors];
+-- DROP TABLE IF EXISTS [cv].[PdfCertifications];
+-- DROP TABLE IF EXISTS [cv].[Sections];
+-- DROP TABLE IF EXISTS [cv].[Achievements];
+-- DROP TABLE IF EXISTS [cv].[Certifications];
+-- DROP TABLE IF EXISTS [cv].[Projects];
+-- DROP TABLE IF EXISTS [cv].[Experience];
+-- DROP TABLE IF EXISTS [cv].[Skills];
+-- DROP TABLE IF EXISTS [cv].[Academic];
+-- DROP TABLE IF EXISTS [cv].[BioProfile];
+-- DROP TABLE IF EXISTS [cv].[PersonalProfile];
+-- DROP TABLE IF EXISTS [cv].[ProfileState];
+-- DROP TABLE IF EXISTS [cv].[SchemaMigrations];
+-- DROP SCHEMA IF EXISTS [cv];

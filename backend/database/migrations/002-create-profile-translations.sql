@@ -137,3 +137,19 @@ BEGIN
     INSERT INTO [cv].[SchemaMigrations] ([Version]) VALUES (2);
 END;
 GO
+
+-- ── ROLLBACK ─────────────────────────────────────────────────────────────────
+-- Para revertir esta migración ejecutar en orden:
+--
+-- DELETE FROM [cv].[SchemaMigrations] WHERE [Version] = 2;
+-- DROP TABLE IF EXISTS [cv].[PdfCertificationsTranslations];
+-- DROP TABLE IF EXISTS [cv].[SectionsTranslations];
+-- DROP TABLE IF EXISTS [cv].[AchievementsTranslations];
+-- DROP TABLE IF EXISTS [cv].[CertificationsTranslations];
+-- DROP TABLE IF EXISTS [cv].[ProjectsTranslations];
+-- DROP TABLE IF EXISTS [cv].[ExperienceTranslations];
+-- DROP TABLE IF EXISTS [cv].[SkillsTranslations];
+-- DROP TABLE IF EXISTS [cv].[AcademicTranslations];
+-- DROP TABLE IF EXISTS [cv].[BioProfileTranslations];
+-- DROP TABLE IF EXISTS [cv].[PersonalProfileTranslations];
+-- DROP TABLE IF EXISTS [cv].[Languages];
