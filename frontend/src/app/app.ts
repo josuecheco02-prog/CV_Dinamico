@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AiChatComponent } from './ai-chat/ai-chat.component';
 import { ProfileStore } from './core/services/profile.store';
 import { ThemeService } from './core/services/theme.service';
@@ -48,6 +48,14 @@ export class App {
   private readonly _theme = inject(ThemeService);
   readonly cookie = inject(CookieConsentService);
   readonly store = inject(ProfileStore);
+
+  // Versión CalVer (año.mes) calculada en tiempo de ejecución:
+  // siempre muestra el mes y año en curso sin necesidad de redesplegar.
+  readonly version = computed(() => {
+    const now = new Date();
+    return `v${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+  });
+  readonly currentYear = computed(() => new Date().getFullYear());
 
   constructor() {
     this.store.load();
