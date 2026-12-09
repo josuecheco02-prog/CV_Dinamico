@@ -35,6 +35,14 @@
     font-family: var(--font-mono);
   }
 
+  &__meta {
+    margin-top: 0.5rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+  }
+
   &__accent {
     color: #c4b5fd;
     font-weight: 600;
