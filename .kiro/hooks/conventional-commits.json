@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Conventional Commits",
+      "trigger": "UserPromptSubmit",
+      "description": "Recuerda las convenciones de Conventional Commits cada vez que Kiro genere un mensaje de commit",
+      "action": {
+        "type": "agent",
+        "prompt": "Si el usuario pide hacer un commit, generar un mensaje de commit, o si vas a ejecutar `git commit` como parte de tu trabajo, el mensaje DEBE seguir estrictamente el formato Conventional Commits definido en las steering rules del proyecto:\n\nFormato: `<tipo>(<scope>): <asunto en minúsculas, sin punto final>`\n\nTipos permitidos: feat, fix, refactor, perf, style, test, docs, chore, ci, revert\nScopes sugeridos: backend, frontend, api, auth, ai, profile, pdf, nav, docker, nginx, sql, ci, deps, tests, i18n, theme\n\nReglas:\n- El asunto empieza en MINÚSCULA\n- Sin punto final\n- Máximo 100 caracteres en la primera línea\n- Sin viñetas ni listas en el título\n\nEjemplos válidos:\n  fix(pdf): oculta dialog cuando no está abierto\n  chore(deps): mueve @angular/cdk a package.json del frontend\n  feat(auth): añade comparación timing-safe en login\n\nEjemplos INVÁLIDOS (no usar nunca):\n  Angular CDK dependency from package.json   ← sin tipo ni scope\n  Fix bug en nav                              ← tipo en mayúscula, sin scope\n  feat: Añade login.                          ← asunto en mayúscula y con punto final"
+      }
+    }
+  ]
+}

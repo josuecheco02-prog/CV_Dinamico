@@ -63,3 +63,57 @@ npm run lint                      # ESLint sobre backend/src y frontend/src
 npm test --prefix backend         # 13 tests con Node test runner nativo
 npm run build --prefix frontend   # Compilación Angular (verifica tipos TS)
 ```
+
+---
+
+## Formato de commits (Conventional Commits)
+
+Todos los commits deben seguir el formato:
+
+```
+<tipo>(<scope>): <asunto en minúsculas, sin punto final>
+```
+
+**Tipos permitidos:**
+
+| Tipo | Cuándo usarlo |
+|------|---------------|
+| `feat` | Nueva funcionalidad visible para el usuario |
+| `fix` | Corrección de un bug |
+| `refactor` | Cambio de código que no corrige un bug ni añade funcionalidad |
+| `perf` | Mejora de rendimiento |
+| `style` | Cambios de formato, espaciado o estilos visuales sin lógica |
+| `test` | Añadir o corregir tests |
+| `docs` | Solo documentación (README, comentarios, steering) |
+| `chore` | Tareas de mantenimiento (dependencias, configuración de herramientas) |
+| `ci` | Cambios en pipelines de CI/CD o scripts de automatización |
+| `revert` | Revertir un commit anterior |
+
+**Scopes sugeridos:** `backend`, `frontend`, `api`, `auth`, `ai`, `profile`, `pdf`, `nav`, `docker`, `nginx`, `sql`, `ci`, `deps`, `tests`, `i18n`, `theme`
+
+**Reglas:**
+- El asunto **empieza en minúscula**
+- Sin punto final
+- Máximo 100 caracteres en la primera línea
+- Usar el idioma del cambio (español o inglés, consistente en el PR)
+
+**Ejemplos válidos:**
+```
+feat(auth): añade comparación timing-safe en login
+fix(nav): aumenta breakpoint del hamburger a 900px
+refactor(profile): encapsula activeToken en fábrica createAuthController
+perf(sql): agrega readCached con ttl de 60s en repositorio sql server
+test(frontend): añade specs para profilestore, authservice y translatepipe
+docs: actualiza readme con stack de seguridad y endpoints granulares
+ci: añade workflow de github actions con jobs de test, lint y build
+chore(deps): mueve @angular/cdk a package.json del frontend
+fix(docker): corrige permisos de nginx para usuario no-root en puerto 8080
+```
+
+**Ejemplos inválidos** (commitlint los rechazará):
+```
+Fix bug en nav              ← tipo en mayúscula, sin scope
+feat: Añade login.          ← asunto empieza en mayúscula y tiene punto final
+update frontend stuff       ← sin tipo ni scope
+FEAT(auth): nuevo token     ← tipo en mayúscula
+```
