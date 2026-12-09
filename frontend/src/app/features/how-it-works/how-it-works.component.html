@@ -37,23 +37,25 @@
     <!-- Arquitectura local -->
     <div class="how__diagram">
       <div class="how__arch-row">
-        <div class="how__arch-node how__arch-node--angular">
+        <div class="how__arch-node how__arch-node--tailscale">
           <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">Angular 20</div>
-          <div class="how__arch-node-role">{{ 'signalsSpa' | translate }}</div>
-          <code class="how__arch-node-port">:4200 dev</code>
+          <div class="how__arch-node-tech">Tailscale Serve</div>
+          <div class="how__arch-node-role">{{ 'accesoRemotoHttps' | translate }}</div>
+          <code class="how__arch-node-port">:8443 HTTPS</code>
         </div>
 
-        <div class="how__arch-connector how__arch-connector--simple">
+        <div class="how__arch-connector">
+          <span class="how__arch-connector-label">{{ 'proxyLocal' | translate }}</span>
           <div class="how__arch-connector-track">
             <div class="how__arch-connector-line"></div>
           </div>
+          <span class="how__arch-connector-label">localhost:8080</span>
         </div>
 
         <div class="how__arch-node how__arch-node--nginx">
           <div class="how__arch-node-dot"></div>
           <div class="how__arch-node-tech">Nginx</div>
-          <div class="how__arch-node-role">Docker · reverse proxy</div>
+          <div class="how__arch-node-role">{{ 'servidorSpa' | translate }}</div>
           <code class="how__arch-node-port">:8080</code>
         </div>
 
@@ -90,6 +92,11 @@
         <div class="how__arch-sub-node">
           <div class="how__arch-sub-tech">{{ 'panelAdmin' | translate }}</div>
           <div class="how__arch-sub-role">{{ 'sesionUnica' | translate }}</div>
+        </div>
+        <div class="how__arch-sub-node">
+          <div class="how__arch-sub-tech">Angular 20</div>
+          <div class="how__arch-sub-role">{{ 'servidorDesarrollo' | translate }}</div>
+          <code class="how__arch-sub-port">:4200</code>
         </div>
         <div class="how__arch-sub-node">
           <div class="how__arch-sub-tech">{{ 'certificadosPdf' | translate }}</div>

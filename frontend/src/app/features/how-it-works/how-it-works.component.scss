@@ -128,7 +128,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 480px;
+    min-width: 760px;
   }
 
   &__arch-node {
@@ -141,8 +141,8 @@
     min-width: 130px;
     flex-shrink: 0;
 
-    &--angular {
-      --node-color: #dd0031;
+    &--tailscale {
+      --node-color: #38bdf8;
     }
     &--express {
       --node-color: #68d391;
@@ -267,6 +267,14 @@
 
   &__arch-sub-role {
     font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+
+  &__arch-sub-port {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
     color: var(--color-text-muted);
   }
 
