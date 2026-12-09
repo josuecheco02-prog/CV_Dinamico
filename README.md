@@ -89,6 +89,7 @@ perfil/
             │       ├── auth.service.ts         ← Sesión admin en sessionStorage; restoreSession
             │       ├── theme.service.ts        ← Tema dinámico dark/light + colores en localStorage
             │       ├── language.service.ts     ← i18n con dynamic import; fallback a español
+            │       ├── cv-export.service.ts       ← Documento de currículum PDF de dos páginas
             │       └── pdf-certification.store.ts ← API y carga de certificados bajo demanda
             ├── features/
             │   ├── hero/                   ← Intro, avatar, social links
@@ -240,7 +241,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 
 | # | Sección | Componente | Interactividad |
 |---|---------|------------|----------------|
-| 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator, enlaces de contacto condicionales |
+| 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y exportación de CV en PDF (diseño propio, máximo dos páginas) |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
 | 03 | Formación académica | `EducationComponent` | Tarjetas con detalle hover y orden configurable |
 | 04 | Skills | `SkillsComponent` | Filtro por categoría, estado vacío |
@@ -259,6 +260,11 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 
 La barra de navegación alterna entre `ES` / `EN` con un botón de texto en negritas.
 La preferencia se guarda en `localStorage` (`cv-language`) y actualiza el atributo `lang` del documento.
+
+La opción **Descargar CV en PDF** del encabezado prepara un documento independiente en tamaño A4,
+con contenido del perfil limitado para caber en un máximo de dos páginas. El navegador abre el
+diálogo de impresión de ese documento; selecciona **Guardar como PDF** para descargarlo. No se
+exporta ni imprime la página del portafolio.
 
 - **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
 - **Contenido del perfil**: traducido manualmente desde las pestañas del panel admin. Campos vacíos conservan el original en español. Nombres propios, tagline, habilidades, empresas y títulos no se traducen.

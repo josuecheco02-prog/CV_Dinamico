@@ -84,7 +84,13 @@
             <button class="btn btn--outline" (click)="scrollTo('about')" [pcTooltip]="'sobreMi' | translate">
               {{ 'sobreMi' | translate }}
             </button>
+            <button class="btn btn--outline" type="button" (click)="exportCv()" [disabled]="!store.profile()">
+              {{ 'cvExportButton' | translate }}
+            </button>
           </div>
+          @if (exportError()) {
+            <p class="hero__upload-error" role="alert">{{ exportError() | translate }}</p>
+          }
 
           @if (
             p.personal.socials.github.trim() ||

@@ -4,6 +4,8 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { ProfileStore } from '../../core/services/profile.store';
+import { CvExportService } from '../../core/services/cv-export.service';
+import { LanguageService } from '../../core/services/language.service';
 import { TooltipDirective } from '../../shared/directives';
 
 @Component({
@@ -19,6 +21,8 @@ export class HeroComponent {
 
   readonly store = inject(ProfileStore);
   readonly auth = inject(AuthService);
+  readonly cvExport = inject(CvExportService);
+  private readonly language = inject(LanguageService);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cropDialog = viewChild<ElementRef<HTMLDialogElement>>('cropDialog');
@@ -32,6 +36,7 @@ export class HeroComponent {
   readonly cropZoom = signal(1);
   readonly cropOffsetX = signal(0.5);
   readonly cropOffsetY = signal(0.5);
+  readonly exportError = signal('');
 
   private cropImage?: HTMLImageElement;
   private cropObjectUrl?: string;
@@ -56,6 +61,29 @@ export class HeroComponent {
 
   scrollTo(fragment: string): void {
     document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  exportCv(): void {
+    const profile = this.store.profile();
+    if (!profile) return;
+
+    this.exportError.set('');
+    const opened = this.cvExport.open(
+      profile,
+      {
+        title: this.language.translate('cvExportTitle'),
+        profile: this.language.translate('cvProfile'),
+        highlights: this.language.translate('cvHighlights'),
+        experience: this.language.translate('experiencia'),
+        education: this.language.translate('formacionAcademica'),
+        skills: this.language.translate('skills'),
+        projects: this.language.translate('proyectos'),
+        certifications: this.language.translate('certificaciones'),
+        present: this.language.translate('presente'),
+      },
+      this.language.language(),
+    );
+    if (!opened) this.exportError.set('cvExportBlocked');
   }
 
   previewWidthPercent(): number {
