@@ -56,6 +56,7 @@ export class App {
     return `v${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
   readonly currentYear = computed(() => new Date().getFullYear());
+  readonly ownerName = computed(() => this.store.profile()?.personal.name ?? '');
 
   constructor() {
     this.store.load();
