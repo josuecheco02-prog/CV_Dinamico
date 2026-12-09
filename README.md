@@ -15,205 +15,224 @@ perfil/
 ├── eslint.config.mjs                   ← Reglas ESLint para backend, TypeScript y templates Angular
 ├── .husky/                             ← Validaciones pre-commit, commit-msg y pre-push
 ├── .vscode/                            ← Ajustes y extensión recomendada para ESLint
+├── .kiro/
+│   ├── steering/                       ← Instrucciones y arquitectura para el agente Kiro
+│   └── settings/                       ← Configuración MCP del workspace
+├── .github/
+│   ├── copilot-instructions.md         ← Instrucciones para GitHub Copilot
+│   └── workflows/
+│       └── ci.yml                      ← Pipeline CI: tests, lint y build en cada push/PR a main
 │
 ├── backend/
 │   ├── package.json                    ← Scripts y dependencias del API
-│   ├── .env                            ← PORT, FRONTEND_URL, ADMIN_PASSWORD
+│   ├── .env                            ← Variables locales de desarrollo (no subir)
 │   ├── Dockerfile
 │   ├── .dockerignore
 │   ├── database/
 │   │   └── migrations/
-│   │       ├── 001-create-profile-schema.sql ← Esquema relacional cv
-│   │       └── 002-create-profile-translations.sql ← Traducciones relacionadas por entidad e idioma
+│   │       ├── 001-create-profile-schema.sql        ← Esquema relacional cv (con instrucciones de rollback)
+│   │       └── 002-create-profile-translations.sql  ← Traducciones por entidad e idioma (con rollback)
 │   ├── src/
-│   │   ├── app.js                      ← Bootstrap Express y archivos estáticos
+│   │   ├── app.js                      ← Bootstrap Express, middlewares y graceful shutdown
 │   │   ├── data/
 │   │   │   └── profile.json            ← Fuente JSON de respaldo/rollback
 │   │   ├── repositories/
-│   │   │   ├── profile.repository.js   ← Selección y configuración del repositorio
-│   │   │   └── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv)
+│   │   │   ├── profile.repository.js           ← Fábrica JSON/SQL con caché en memoria
+│   │   │   └── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv) con readCached TTL
 │   │   ├── controllers/
-│   │   │   ├── profile.controller.js   ← Lógica de endpoints de perfil
+│   │   │   ├── profile.controller.js           ← CRUD de perfil con validación Zod
 │   │   │   ├── pdf-certification.controller.js ← Gestión de certificados PDF
-│   │   │   ├── auth.controller.js      ← Sesión única de administración
-│   │   │   └── ai.controller.js        ← Motor de IA simulada
+│   │   │   ├── auth.controller.js              ← Sesión única; comparación timing-safe
+│   │   │   └── ai.controller.js                ← Motor de IA simulada con caché de perfil
 │   │   ├── routes/
-│   │   │   ├── profile.routes.js
-│   │   │   ├── auth.routes.js
-│   │   │   └── ai.routes.js
+│   │   │   ├── profile.routes.js       ← GET público + POST/PUT/DELETE protegidos + endpoints granulares
+│   │   │   ├── auth.routes.js          ← Rate limit 5/15 min
+│   │   │   └── ai.routes.js            ← Rate limit 30/min
 │   │   └── middlewares/
-│   │       ├── auth.middleware.js      ← Protección de rutas administrativas
-│   │       ├── async-handler.js        ← Errores de controladores asíncronos
-│   │       └── cors.middleware.js
+│   │       ├── auth.middleware.js      ← Protección de rutas administrativas (x-admin-token)
+│   │       ├── async-handler.js        ← Wrapper de errores para controllers asíncronos
+│   │       └── cors.middleware.js      ← Orígenes permitidos desde FRONTEND_URL
+│   ├── scripts/
+│   │   ├── import-json-to-sqlserver.js      ← Importador JSON → SQL (dry-run + apply)
+│   │   └── run-sqlserver-repository-check.js ← Verificación CRUD contra base temporal
 │   └── tests/
-│       ├── auth.test.js                ← Pruebas de sesión, rate limit y PDFs
-│       ├── ai.controller.test.js       ← Prueba de lectura actual del perfil por la IA
-│       ├── profile.repository.test.js  ← Prueba de persistencia JSON
-│       ├── profile.repository.config.test.js ← Validación de configuración SQL
-│       └── sqlserver-profile.repository.test.js ← Contrato de lectura relacional
+│       ├── auth.test.js                          ← Sesión, rate limit, PDFs y perfil público
+│       ├── ai.controller.test.js                 ← Lectura actual del perfil por la IA
+│       ├── profile.repository.test.js            ← Persistencia JSON con caché
+│       ├── profile.repository.config.test.js     ← Validación de configuración SQL
+│       ├── profile-import.service.test.js        ← Preview, conteos y validación de importación
+│       ├── sqlserver-profile.repository.test.js  ← Contrato de lectura relacional
+│       └── cors.middleware.test.js               ← Orígenes permitidos
 │
 └── frontend/
-    ├── Dockerfile
-    ├── .dockerignore
-    ├── nginx.conf                      ← SPA y proxy de API/uploads en Compose
+    ├── Dockerfile                      ← Build multi-stage; Nginx corre como usuario no-root en :8080
+    ├── nginx.conf                      ← SPA, proxy de API/uploads, cabeceras de seguridad HTTP
     └── src/
         ├── environments/
-        │   ├── environment.ts              ← API para desarrollo
-        │   └── environment.docker.ts       ← API relativa detrás de Nginx
-        ├── styles.scss                     ← Variables CSS, reset, utilidades
+        │   ├── environment.ts              ← API para desarrollo (localhost:3000)
+        │   └── environment.docker.ts       ← API relativa detrás de Nginx (/api)
+        ├── styles.scss                     ← Variables CSS, reset, utilidades, fuentes Google
         └── app/
-            ├── app.ts                      ← Componente raíz y carga del perfil
+            ├── app.ts                      ← Componente raíz; AdminPanel diferido con @defer(on idle)
             ├── app.html
             ├── app.scss
-            ├── app.config.ts               ← provideHttpClient, provideRouter
+            ├── app.config.ts               ← provideHttpClient, inicialización de idioma
             ├── app.routes.ts
+            ├── i18n/
+            │   ├── es.json                 ← Traducciones de UI en español (default)
+            │   └── en.json                 ← Traducciones de UI en inglés
             ├── core/
             │   ├── models/
-            │   │   └── profile.model.ts    ← Interfaces TypeScript completas
+            │   │   └── profile.model.ts    ← Interfaces TypeScript + normalizeSections
             │   └── services/
-            │       ├── profile.store.ts    ← Estado reactivo del perfil
-            │       ├── auth.service.ts      ← Sesión de administrador
-            │       └── pdf-certification.store.ts ← API y carga de certificados
+            │       ├── profile.store.ts        ← Estado reactivo con signal<Profile>; normalización de avatar
+            │       ├── auth.service.ts         ← Sesión admin en sessionStorage; restoreSession
+            │       ├── theme.service.ts        ← Tema dinámico dark/light + colores en localStorage
+            │       ├── language.service.ts     ← i18n con dynamic import; fallback a español
+            │       └── pdf-certification.store.ts ← API y carga de certificados bajo demanda
             ├── features/
-            │   ├── hero/                   ← Sección intro, avatar, social links
-            │   ├── about/                  ← Bio + formación académica
+            │   ├── hero/                   ← Intro, avatar, social links
+            │   ├── about/                  ← Bio + puntos destacados
+            │   ├── education/              ← Formación académica independiente
             │   ├── skills/                 ← Grid con filtros por categoría
             │   ├── experience/             ← Timeline expandible
-            │   ├── projects/                ← Cards con filtros por tipo
+            │   ├── projects/               ← Cards con filtros por tipo
             │   ├── certifications/         ← Certificaciones + logros
-            │   ├── pdf-certifications/     ← Listado bajo demanda y visor PDF
-            │   └── how-it-works/           ← Stack y flujo de datos
-            ├── ai-chat/                    ← Chat flotante con IA
+            │   ├── pdf-certifications/     ← Listado bajo demanda y visor modal (dialog siempre en DOM)
+            │   └── how-it-works/           ← Stack actualizado, flujo de 9 pasos y diagrama
+            ├── ai-chat/                    ← Chat flotante con IA simulada
             └── shared/
                 ├── components/
-                │   ├── nav/                ← Navbar sticky + menú mobile
-                │   ├── admin-panel/        ← Acceso y ajustes de administración
-                │   ├── edit-profile/       ← Drawer coordinador y pestañas standalone de edición de perfil/PDF
+                │   ├── nav/                ← Navbar sticky con hamburger desde 900px
+                │   ├── admin-panel/        ← Acceso, panel lateral y ajustes de sesión
+                │   ├── edit-profile/       ← Drawer coordinador y pestañas standalone
                 │   ├── section-title/      ← Encabezado reutilizable de sección
-                │   ├── empty-state/         ← Estado vacío reutilizable con título y subtítulo
+                │   ├── empty-state/        ← Estado vacío con título y subtítulo
                 │   ├── badge/              ← Chip de estado/nivel
-                │   └── tag-chip/           ← Botón de filtro seleccionable
-                └── directives/
-                    └── input-filter.directive.ts ← Filtro reutilizable de entrada
+                │   ├── tag-chip/           ← Botón de filtro seleccionable
+                │   ├── cookie-banner/      ← Banner de consentimiento de cookies
+                │   └── visit-counter/      ← Contador de visitas único (solo para admin)
+                ├── directives/
+                │   ├── scroll-reveal.directive.ts    ← Animación de entrada por scroll
+                │   ├── drag-list.directive.ts        ← Reordenamiento con drag & drop nativo
+                │   ├── input-filter.directive.ts     ← Filtro de caracteres configurado
+                │   └── tooltip.directive.ts          ← Tooltip accesible
+                └── pipes/
+                    └── translate.pipe.ts   ← Resolución de claves i18n desde LanguageService
 ```
 
 ---
 
 ## Endpoints API
 
-| Método | Endpoint | Descripción | Query params |
-|--------|----------|-------------|--------------|
-| `GET` | `/health` | Estado del servidor | — |
-| `GET` | `/api/profile` | Perfil completo | — |
-| `GET` | `/api/profile/personal` | Info personal + bio | — |
-| `GET` | `/api/profile/skills` | Skills | `?category=frontend\|backend\|devops\|tools\|soft` |
-| `GET` | `/api/profile/experience` | Experiencia laboral | `?current=true` |
-| `GET` | `/api/profile/projects` | Proyectos | `?featured=true`, `?category=web\|api\|mobile\|oss` |
-| `GET` | `/api/profile/certifications` | Certificaciones + logros | — |
-| `GET` | `/api/profile/academic` | Formación académica | — |
-| `GET` | `/api/profile/visits` | Consulta el total de visitas únicas (requiere token admin) | Header: `x-admin-token` |
-| `POST` | `/api/profile/visit` | Registra una visita tras aceptar cookies; no devuelve el total | JSON: `userId` |
-| `PUT` | `/api/profile` | Guarda el perfil (requiere token admin) | JSON: perfil actualizado |
-| `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | — |
-| `POST` | `/api/profile/pdf-certifications` | Sube un PDF (requiere token admin; máximo 7.5 MB) | multipart: `pdf`, `name`, `issuer`, `date` |
-| `DELETE` | `/api/profile/pdf-certifications/:id` | Elimina un certificado (requiere token admin) | — |
-| `POST` | `/api/auth/login` | Inicia sesión de administración | JSON: `password` |
-| `GET` | `/api/auth/session` | Valida el token de sesión actual | Header: `x-admin-token` |
-| `POST` | `/api/auth/logout` | Cierra la sesión (requiere token admin) | Header: `x-admin-token` |
-| `GET` | `/api/ai/ask` | Consulta al asistente IA | `?query=texto` |
+| Método | Endpoint | Descripción | Acceso |
+|--------|----------|-------------|--------|
+| `GET` | `/health` | Estado del servidor | Público |
+| `GET` | `/api/profile` | Perfil completo (sin visitas ni IDs) | Público |
+| `GET` | `/api/profile/personal` | Info personal + bio | Público |
+| `GET` | `/api/profile/skills` | Skills — `?category=frontend\|backend\|devops\|tools\|soft` | Público |
+| `GET` | `/api/profile/experience` | Experiencia — `?current=true` | Público |
+| `GET` | `/api/profile/projects` | Proyectos — `?featured=true`, `?category=web\|api\|mobile\|oss` | Público |
+| `GET` | `/api/profile/certifications` | Certificaciones + logros | Público |
+| `GET` | `/api/profile/academic` | Formación académica | Público |
+| `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | Público |
+| `GET` | `/api/profile/visits` | Total de visitas únicas | Admin |
+| `POST` | `/api/profile/visit` | Registra visita con consentimiento de cookies — `{ userId }` | Público |
+| `PUT` | `/api/profile` | Guarda perfil completo (validado con Zod) | Admin |
+| `POST` | `/api/profile/skills` | Agrega un skill | Admin |
+| `POST` | `/api/profile/experience` | Agrega una experiencia | Admin |
+| `POST` | `/api/profile/projects` | Agrega un proyecto | Admin |
+| `POST` | `/api/profile/certifications` | Agrega una certificación | Admin |
+| `POST` | `/api/profile/academic` | Agrega entrada académica | Admin |
+| `POST` | `/api/profile/avatar` | Sube y procesa el avatar (máx. 2 MB, redimensiona a 480×480) | Admin |
+| `POST` | `/api/profile/pdf-certifications` | Sube un PDF (máx. 7.5 MB, valida magic bytes) | Admin |
+| `DELETE` | `/api/profile/pdf-certifications/:id` | Elimina un certificado | Admin |
+| `POST` | `/api/auth/login` | Inicia sesión — `{ password }` | Público (rate limit) |
+| `GET` | `/api/auth/session` | Valida el token activo | Admin |
+| `POST` | `/api/auth/logout` | Cierra la sesión | Admin |
+| `GET` | `/api/ai/ask` | Consulta al asistente IA — `?query=texto` | Público (rate limit) |
 
-`GET /api/profile` no incluye los metadatos de los certificados PDF. La sección
-pública solicita el listado cuando se aproxima a la pantalla; los archivos se
-sirven desde `/uploads/certifications/:id.pdf`.
+Admin = requiere header `x-admin-token` con el token de sesión activo.
 
-El panel de administración admite una sola sesión activa. Cada pestaña
-individual del editor conserva sus campos originales y ofrece campos adicionales
-en inglés solo para el contenido traducible: rol y ubicación personales, resumen
-y puntos destacados, descripciones académicas, de experiencia y de proyectos,
-logros de experiencia, títulos y descripciones de reconocimientos, y etiquetas de
-sección. Los nombres propios y etiquetas que deben mantenerse intactos —nombre y
-tagline personales, título e institución académicos, skills, empresa y rol,
-nombre de proyecto, nombre y emisor de certificaciones y certificados PDF— no
-tienen campos de traducción y se muestran igual en ambos idiomas. Si una
-traducción no está disponible o queda vacía, se conserva el contenido original.
-Los cambios al perfil y las operaciones protegidas de PDFs requieren el token de
-esa sesión. Desde el
-panel se puede agregar, editar, ocultar, eliminar y reordenar la formación
-académica, además de gestionar las demás secciones del perfil. Las listas con más
-de dos elementos editables permiten contraer o expandir cada elemento o el grupo
-completo. Se permiten cinco intentos fallidos por IP cada 15 minutos. Los PDFs se
-limitan a 7.5 MB; el
-archivo se guarda en `backend/public/uploads/certifications/` y sus metadatos en
-el repositorio configurado (JSON o SQL Server). El editor mantiene el drawer, las
-pestañas y el guardado en un componente coordinador; cada pestaña es un componente
-standalone. Los botones primario/secundario y las tarjetas ordenables son
-componentes reutilizables parametrizados; las pestañas comparten lógica de
-borrador, reordenamiento, colapso y visibilidad.
-Los campos de texto multilínea usan CKEditor 5 con negrita, cursiva, subrayado
-y listas; el formato se conserva como HTML y se muestra en el perfil con la
-sanitización integrada de Angular. El texto editable y la barra de herramientas
-se adaptan a los colores del tema claro u oscuro. Esta integración usa la distribución
-self-hosted bajo GPL (`licenseKey: 'GPL'`), por lo que su uso debe cumplir los
-términos de esa licencia.
+---
+
+## Seguridad
+
+| Medida | Dónde |
+|--------|-------|
+| Usuarios no-root en contenedores | `backend/Dockerfile` (`appuser`), `frontend/Dockerfile` (`nginx`) |
+| Comparación de contraseña timing-safe | `auth.controller.js` (`crypto.timingSafeEqual`) |
+| Validación de esquema con Zod | `profile.controller.js` — `updateProfile` y cada endpoint granular |
+| Rate limit en login | 5 intentos / 15 min por IP (`auth.routes.js`) |
+| Rate limit en IA | 30 consultas / min por IP (`ai.routes.js`) |
+| Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP` |
+| CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200 |
+| `userId` truncado a 450 chars | `profile.controller.js` — consistencia entre JSON y SQL Server |
+| Sesión admin única en memoria | `auth.controller.js` — fábrica `createAuthController()` |
+| Magic bytes validados en PDF | `pdf-certification.controller.js` — verifica `%PDF-` |
 
 ---
 
 ## Flujo de datos
 
 ```
-profile.repository.js
+profile.repository.js  (caché en memoria para JSON; readCached TTL 60s para SQL)
      │
-     ├── lee/escribe en el repositorio configurado (JSON o SQL Server)
+     ├── lee/escribe en JSON o SQL Server (esquema cv)
      │
      ▼
-Express Controller  ──→  filtra por query params y conserva el contrato HTTP
+Express Controller  ──→  validación Zod + filtros por query params
      │
      ▼  HTTP GET /api/profile
 ProfileStore (Angular)
      │  signal<Profile>
      ├──▶ App muestra loader durante la consulta y error con opción de reintento
-     ├──▶ LanguageService selecciona traducciones del perfil con fallback al original
+     ├──▶ LanguageService aplica traducciones del perfil con fallback al original
      ├──▶ computed() skills filtrados por categoría
      ├──▶ computed() proyectos filtrados por tipo
-     └──▶ computed() experiencia ordenada por fecha
+     └──▶ computed() experiencia, formación y certificaciones ordenadas
                 │
                 ▼
-        Feature Components  ──→  leen signals, renderizan UI y estados vacíos reutilizables
+        Feature Components  ──→  leen signals, renderizan UI y estados vacíos
+
+Visitante acepta cookies
+     │
+     ▼  POST /api/profile/visit  { userId }
+Express  ──→  SQL: registerVisit() directo en UserVisitors + ProfileState
+             JSON: update() del repositorio
 
 Visitante se acerca a Certificaciones PDF
      │
      ▼  GET /api/profile/pdf-certifications
-PdfCertificationStore  ──→  obtiene metadatos bajo demanda
+PdfCertificationStore  ──→  obtiene metadatos bajo demanda (IntersectionObserver)
      │
      ▼  selecciona certificado
-Visor PDF  ──→  solicita el archivo y bloquea el scroll del fondo
+Visor PDF  ──→  <dialog> permanece en DOM (evita WeakSet error); iframe con SafeResourceUrl
 
 Administrador inicia sesión
      │
-     ▼  POST /api/auth/login
-Express  ──→  limita intentos y mantiene un token activo
+     ▼  POST /api/auth/login  { password }
+Express  ──→  timing-safe compare + rate limit + token UUID en memoria
      │
-     ├──▶ PUT /api/profile                       guarda cambios del perfil
-     └──▶ POST /api/profile/pdf-certifications   sube certificados
+     ├──▶ PUT /api/profile               guarda perfil (Zod validado)
+     ├──▶ POST /api/profile/skills|experience|...  agrega elementos (Zod validado)
+     └──▶ POST /api/profile/pdf-certifications     sube PDF
 
 Usuario escribe en chat
      │
-     ▼  GET /api/ai/ask?query=...
-ai.controller.js  ──→  detección de intent por keywords
+     ▼  GET /api/ai/ask?query=...  (rate limit 30/min)
+ai.controller.js  ──→  readCached() TTL 60s + detección de intent por keywords
      │
      ▼  JSON { answer, confidence, mode }
-AiChatComponent  ──→  muestra respuesta con animación
+AiChatComponent  ──→  muestra respuesta con animación de escritura
+
+AdminPanelComponent
+     └──▶ cargado con @defer(on idle) — chunk separado, no bloquea render inicial
 ```
 
-En desarrollo, Angular y Express corren por separado. En Docker Compose,
-Nginx sirve el build estático y enruta `/api`, `/uploads` y `/health` al backend.
-El perfil JSON y los archivos subidos se montan desde el proyecto para que
-persistan al recrear contenedores.
-
-El backend accede a los datos mediante el repositorio seleccionado por
-`PROFILE_STORAGE`: `json` usa `profile.json` y `sqlserver` usa el esquema
-relacional `cv`. En este entorno Compose SQL Server está activo; JSON permanece
-intacto como fuente de rollback.
+En desarrollo, Angular (`:4200`) y Express (`:3000`) corren por separado.
+En Docker Compose, Nginx (`:8080`) sirve el build estático y enruta `/api`, `/uploads` y `/health` al backend interno (`:3000`).
+El perfil JSON y los archivos subidos se montan desde el host para que persistan al recrear contenedores.
 
 ---
 
@@ -221,222 +240,144 @@ intacto como fuente de rollback.
 
 | # | Sección | Componente | Interactividad |
 |---|---------|------------|----------------|
-| 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator y enlaces de contacto (GitHub, LinkedIn, portafolio, correo y teléfono) solo cuando hay datos |
+| 01 | Hero | `HeroComponent` | Animación fadeInUp, scroll indicator, enlaces de contacto condicionales |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
-| 03 | Formación académica | `EducationComponent` | Sección independiente, tarjetas con detalle hover y orden configurable |
-| 04 | Skills | `SkillsComponent` | Filtro por categoría y estado vacío reutilizable |
-| 05 | Experiencia | `ExperienceComponent` | Timeline expandible y estado vacío |
-| 06 | Proyectos | `ProjectsComponent` | Filtro por tipo, descripciones largas con scroll (sin girar la tarjeta al desplazarse), links y estado vacío por categoría |
+| 03 | Formación académica | `EducationComponent` | Tarjetas con detalle hover y orden configurable |
+| 04 | Skills | `SkillsComponent` | Filtro por categoría, estado vacío |
+| 05 | Experiencia | `ExperienceComponent` | Timeline expandible, estado vacío |
+| 06 | Proyectos | `ProjectsComponent` | Filtro por tipo, links, estado vacío por categoría |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
-| 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, estado vacío y visor modal |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack, flujo de datos y diagrama de arquitectura que se apila en móvil para mostrar Angular antes de Docker |
-| — | Chat IA | `AiChatComponent` | Panel sobre los controles flotantes, typing indicator y Enter para enviar |
-| — | Panel admin | `AdminPanelComponent` | Acceso, panel lateral, ajustes y cierre de sesión |
-| — | Navbar | `NavComponent` | Navegación sticky y menú mobile con scroll independiente |
+| 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, visor modal (dialog en DOM) |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama arquitectura |
+| — | Chat IA | `AiChatComponent` | Panel flotante, typing indicator, Enter para enviar |
+| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; acceso, panel lateral, ajustes, sesión |
+| — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil |
 
 ---
 
 ## Idiomas
 
-La barra de navegación muestra un botón de texto en negritas, sin fondo ni
-borde en estado normal. Al pasar el cursor, muestra un fondo translúcido con
-desenfoque y esquinas redondeadas; la sombra del texto aparece solo en hover:
-blanca en tema oscuro y negra en tema claro. El texto usa el color de contraste
-del tema y al pasar el cursor cambia al color primario. El botón indica el idioma
-al que cambiará: `EN` cuando la interfaz está en español y `ES` cuando está en
-inglés. Al presionarlo alterna entre ambos idiomas. La preferencia se guarda en
-`localStorage` (`cv-language`) y actualiza el atributo `lang` del documento. Los
-textos de interfaz se mantienen en
-`frontend/src/app/i18n/es.json` y `frontend/src/app/i18n/en.json`; las plantillas
-usan `TranslatePipe` para resolverlos. Las propiedades usan nombres breves en
-camelCase ASCII, por ejemplo `cambiarEs`, y deben coincidir entre ambos archivos.
-Los textos dinámicos traducibles del perfil se capturan manualmente en los campos
-de inglés de cada pestaña individual del panel; el idioma activo selecciona el
-texto inglés disponible y cada campo vacío conserva como fallback el contenido
-original en español. Los nombres propios y campos designados para conservarse
-idénticos no se traducen. No se generan traducciones automáticas.
+La barra de navegación alterna entre `ES` / `EN` con un botón de texto en negritas.
+La preferencia se guarda en `localStorage` (`cv-language`) y actualiza el atributo `lang` del documento.
+
+- **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
+- **Contenido del perfil**: traducido manualmente desde las pestañas del panel admin. Campos vacíos conservan el original en español. Nombres propios, tagline, habilidades, empresas y títulos no se traducen.
 
 ---
 
 ## IA Simulada
 
-El motor de IA en `ai.controller.js` detecta la intención de la consulta por coincidencia de keywords normalizados (sin tilde, minúsculas) y responde con información actual obtenida a través del repositorio seleccionado. JSON continúa como valor predeterminado si no se configura `PROFILE_STORAGE`; el Compose local actualmente usa SQL Server.
-
-**Intents disponibles:**
+El motor en `ai.controller.js` detecta intención por keywords normalizados (sin tildes, minúsculas) y responde con datos actuales del repositorio. Usa `readCached()` con TTL de 60 s en SQL Server para evitar queries en cada petición.
 
 | Palabras clave | Responde sobre |
 |----------------|----------------|
 | `hola`, `hi`, `hey` | Saludo + instrucciones |
-| `skill`, `tecnolog`, `stack` | Skills principales del perfil |
+| `skill`, `tecnolog`, `stack` | Skills con nivel avanzado/experto |
 | `experiencia`, `trabajo`, `empresa` | Puesto actual + historial |
 | `proyecto`, `portafolio` | Proyectos destacados |
 | `estudio`, `carrera`, `formaci` | Formación académica |
-| `certif`, `aws`, `scrum` | Certificaciones y certificados PDF |
-| `pdf`, `visor pdf` | Visor público y gestión administrativa de certificados PDF |
+| `certif`, `aws`, `scrum` | Certificaciones y logros |
+| `pdf`, `visor pdf` | Certificados PDF y gestión admin |
 | `logro`, `premio`, `hackathon` | Logros y reconocimientos |
 | `contacto`, `email`, `linkedin` | Datos de contacto |
 | `quien`, `bio`, `sobre` | Presentación general |
-| `angular`, `frontend` | Habilidades frontend y experiencia relacionada |
-| `node`, `backend`, `api` | Habilidades backend del perfil y stack de esta aplicación |
-| `visitas`, `cookies` | Registro con consentimiento y contador visible solo para el admin |
-| `admin`, `panel admin` | Sesión única y gestión del perfil |
-| `arquitectura`, `como funciona la pagina` | Stack y funciones actuales, sin afirmar un despliegue configurado |
-| `desplegad`, `despliegue` | Indica que el despliegue sigue pendiente |
+| `angular`, `frontend` | Skills frontend y experiencia |
+| `node`, `backend`, `api` | Skills backend y stack del proyecto |
+| `visitas`, `cookies` | Contador con consentimiento |
+| `admin`, `panel admin` | Sesión única y protección |
+| `arquitectura`, `como funciona` | Stack y funciones actuales |
+| `desplegad`, `despliegue` | Indica que el despliegue está pendiente |
+| `ia simulada`, `chatbot`, `openai` | Explica el motor de intents |
+| `signal`, `store`, `reactivo` | Arquitectura de estado Angular |
+| `tema`, `dark`, `paleta` | Sistema de temas dinámico |
 
-> El chat actual es una IA simulada por intents y palabras clave; no realiza llamadas a OpenAI ni Gemini.
+> No realiza llamadas a OpenAI ni Gemini. La arquitectura está preparada para integrarlo.
 
 ---
 
 ## Comandos
 
+### Desarrollo local
+
+```powershell
+# Instalar todas las dependencias (una sola vez)
+npm run install:all
+
+# Levantar backend (3000) + frontend (4200) en paralelo
+npm run dev
+
+# Solo backend
+npm run start:backend
+
+# Solo frontend
+npm run start:frontend
+
+# Lint
+npm run lint
+npm run lint:fix
+
+# Tests del backend (13 tests con Node test runner nativo)
+npm test --prefix backend
+
+# Build del frontend (también sirve como verificación de tipos TypeScript)
+npm run build --prefix frontend
+```
+
 ### Docker Compose local
 
-El laboratorio local ejecuta frontend y backend con el almacenamiento definido
-en `.env`. En este equipo `PROFILE_STORAGE=sqlserver`; Docker alcanza SQL Server
-mediante `host.docker.internal:1433`. El perfil ya se importó y verificó en
-`LaboratorioDocker`. El 2026-11-03 se sincronizó JSON desde SQL para actualizar
-la ruta relativa del avatar y conservar las visitas más recientes; el dry-run
-confirmó `matches=true`. El rollback de solo lectura a JSON se probó y después
-se restauró SQL como almacenamiento activo. Si hay escrituras nuevas en SQL,
-vuelve a ejecutar el dry-run y reconcilia antes de cambiar de fuente; SQL sigue
-siendo la fuente activa y autoritativa.
-
-1. Si todavía no existe `.env`, copia `.env.example` y define una contraseña
-   administrativa única. No sobrescribas un `.env` ya configurado ni lo subas.
-2. Ejecuta:
+El `.env` raíz configura el almacenamiento y las credenciales para Docker.
+El `backend/.env` configura el entorno de desarrollo local con `localhost` como servidor SQL.
 
 ```powershell
-docker compose up --build -d
-```
-
-3. Abre `http://localhost:8080`. Nginx sirve Angular y pasa las rutas de la API
-   y los archivos al backend; el puerto del backend no se publica en el host.
-4. Para detener los servicios sin borrar los datos:
-
-```powershell
-docker compose down
-```
-
-El JSON y `backend/public/uploads` se enlazan desde el proyecto y permanecen
-en el host. No uses `docker compose down -v` como limpieza rutinaria.
-
-#### Acceso privado con Tailscale
-
-El acceso remoto aprobado es solo a la web del CV desde la PC Windows y un
-celular. SQL Server no debe ser accesible desde esos dispositivos ni desde
-Internet. Los dispositivos se administrarán desde la consola oficial de
-Tailscale, separada del panel administrador del CV; no se guardarán claves ni
-tokens de Tailscale en `.env` ni en SQL.
-
-Tailscale está conectado en la PC y el celular autorizado. Serve publica el
-frontend mediante HTTPS privado en
-[https://rjpacheco.tail972651.ts.net/](https://rjpacheco.tail972651.ts.net/),
-con proxy únicamente a `http://127.0.0.1:8080`. La prueba local al endpoint
-`/health` devolvió HTTP 200. Compose conserva el puerto ligado a localhost, el
-backend continúa interno y SQL Server no forma parte del proxy; no se habilitó
-Funnel ni se abrieron puertos o modificaron reglas del firewall.
-Compose permite como origen de CORS el sitio local y el dominio HTTPS de
-Tailscale. Si se cambia el dominio, actualiza `FRONTEND_URL` en `.env` como una
-lista de orígenes separados por comas y recrea el backend.
-
-La PC es el servidor de esta instalación: debe permanecer encendida, conectada
-a Internet, con Docker Desktop y Tailscale funcionando. Si la PC o los
-contenedores se detienen, el sitio remoto deja de responder. El servicio de
-SQL Server es independiente de los contenedores: detener la aplicación no
-detiene la base de datos.
-
-El usuario confirmó que la página carga desde el celular con Tailscale
-conectado. Aún falta verificar que SQL Server no sea accesible desde otros
-dispositivos del tailnet ni desde dispositivos no autorizados. El acceso depende
-de las políticas de miembros/dispositivos de Tailscale: autoriza solo
-dispositivos de confianza y no compartas contraseñas, auth keys, tokens ni
-claves privadas.
-
-#### Operación habitual
-
-Abre PowerShell en la carpeta raíz del proyecto. Los cambios hechos desde el
-panel administrador se guardan inmediatamente en SQL y no requieren compilar.
-Los cambios al código fuente sí requieren reconstruir la imagen. Si editas
-`.env`, hay que recrear los contenedores para que reciban las variables nuevas.
-
-```powershell
-# Encender o reconstruir para aplicar cambios de código
+# Primera vez o para aplicar cambios de código
 docker compose up -d --build
 
-# Apagar temporalmente la aplicación sin borrar datos
+# Apagar sin borrar datos
 docker compose stop
 
-# Volver a encender contenedores detenidos, sin reconstruir
+# Encender contenedores detenidos (sin reconstruir)
 docker compose start
 
-# Si previamente se ejecutó "docker compose down"
+# Si se ejecutó "docker compose down" anteriormente
 docker compose up -d
 
-# Aplicar cambios en .env recreando los contenedores
+# Aplicar cambios de .env
 docker compose up -d --force-recreate
 
-# Estado y health del stack
+# Estado y health
 docker compose ps
 Invoke-WebRequest http://localhost:8080/health
 
-# Seguir logs o consultar las últimas líneas
+# Logs
 docker compose logs -f --tail=100
 
-# Apagar y eliminar los contenedores (los datos del host permanecen)
+# Apagar y eliminar contenedores (datos del host permanecen)
 docker compose down
 ```
 
-El backend tiene health check y Compose espera a que esté saludable antes de
-iniciar el frontend. Si cambia `.env`, recrea los servicios para que reciban las
-nuevas variables: `docker compose up -d --force-recreate`. No imprimas el
-contenido de `.env` en logs o reportes.
-Al ejecutar `docker compose stop` o `down`, el enlace de Tailscale seguirá
-configurado pero no servirá la página hasta que el frontend vuelva a estar
-activo. `docker compose stop` no apaga el servicio SQL Server de Windows.
+Los cambios del panel admin se guardan directamente en SQL y no requieren reconstruir.
+SQL Server corre como servicio del host: `docker compose stop` no lo detiene.
 
-Compose limita la memoria del backend a 512 MiB y la del frontend Nginx a
-128 MiB. Son límites por contenedor, no reservan memoria y no limitan SQL Server,
-que corre como servicio del host. Ajusta estos topes solo si las mediciones de
-uso o los registros de OOM muestran que hace falta.
+#### Acceso privado con Tailscale
 
-#### Respaldo y restauración
+Tailscale Serve publica el frontend en `https://rjpacheco.tail972651.ts.net/` con proxy a `http://localhost:8080`.
+El compose hace bind a `0.0.0.0:8080` para que Tailscale pueda alcanzar el contenedor desde su interfaz (`100.x.x.x`).
+SQL Server no se publica en el tailnet. CORS permite `https://rjpacheco.tail972651.ts.net` como origen.
 
-Las copias de JSON y uploads verificadas se guardan fuera del repositorio y de
-los volúmenes Docker, en `..\backups\cv-dinamico-20261103`, relativo a la raíz
-del proyecto.
-La política acordada es manual: conserva los respaldos necesarios y elimina los
-antiguos solo después de comprobar que existe otro respaldo válido. No hay
-retención automática ni tarea programada.
+Para que el sitio remoto funcione la PC debe estar encendida con Docker Desktop y Tailscale activos.
+Si cambia el dominio Tailscale, actualiza `FRONTEND_URL` en `.env` y recrea los contenedores.
 
-El SQL Server local escribe los `.bak` en la carpeta de backups de la instancia,
-bajo `$env:ProgramFiles\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup`.
-Ese directorio lo administra el servicio SQL y no es una carpeta del proyecto.
-El respaldo de etapa 6 se verificó y restauró desde esa ubicación. Conserva una
-copia accesible para el operador antes de depender de ella como único respaldo.
-Antes de reconciliar el JSON con SQL se guardó
-`profile-before-reconciliation-20261103.json` en
-`..\backups\cv-dinamico-20261103\operation-20261103-115314`; su SHA-256 es
-`57F780E12B313F6AF0BAF80BE820FD926C25B262158CC5AB205AA07BE1643D0F`.
-
-Para obtener un respaldo SQL completo, usa PowerShell con una cuenta Windows
-con permiso de backup. El directorio debe ser escribible por la identidad del
-servicio SQL Server; en este equipo es `NT Service\MSSQLSERVER`.
+#### Respaldo
 
 ```powershell
+# Respaldo SQL (PowerShell con permisos de backup)
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $sqlBackupDir = Join-Path $env:ProgramFiles 'Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup'
 $backup = Join-Path $sqlBackupDir "LaboratorioDocker-$stamp.bak"
 $safeBackup = $backup.Replace("'", "''")
 sqlcmd -S . -E -b -Q "BACKUP DATABASE [LaboratorioDocker] TO DISK=N'$safeBackup' WITH COPY_ONLY, INIT, CHECKSUM, COMPRESSION; RESTORE VERIFYONLY FROM DISK=N'$safeBackup' WITH CHECKSUM;"
-```
 
-Respalda también los datos y archivos del host. Para que el JSON y los uploads
-sean una copia consistente, detén brevemente el backend durante la copia; el
-JSON puede no coincidir con SQL, así que conserva ambas fuentes y no las
-sincronices automáticamente. Ejecuta este bloque desde PowerShell en la raíz
-del proyecto; crea los respaldos en `..\backups`:
-
-```powershell
+# Respaldo JSON + uploads (detiene brevemente el backend)
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backupDir = Join-Path (Split-Path -Parent (Get-Location)) "backups\cv-dinamico-$stamp"
 New-Item -ItemType Directory -Path $backupDir | Out-Null
@@ -450,157 +391,48 @@ try {
 Get-FileHash (Join-Path $backupDir 'profile.json'), (Join-Path $backupDir 'uploads.zip') -Algorithm SHA256
 ```
 
-El procedimiento probado de SQL restaura el `.bak` a una base **nueva** con
-`RESTORE DATABASE ... WITH MOVE`; después verifica `cv.ProfileState` y los
-conteos antes de eliminar exclusivamente esa base temporal. No restaures sobre
-`LaboratorioDocker` para una prueba. Para recuperar operación, detén el backend,
-restaura en una base verificada, actualiza `SQL_DATABASE` solo tras revisar los
-datos y vuelve a crear el backend. No uses `WITH REPLACE` sin un respaldo actual
-y una decisión explícita de sobrescritura.
-
-Para los uploads, extrae `uploads.zip` a un directorio vacío y compara SHA-256
-antes de copiarlo a `backend/public/uploads`. Conserva el `.zip` original. La
-prueba local verificó los hashes de avatar y PDF restaurados en un directorio
-temporal limpio.
-
-### Preparación de SQL Server
-
-- La base objetivo es `LaboratorioDocker`; el esquema de la aplicación es `cv`.
-- El esquema `cv` con 13 tablas ya fue creado en `LaboratorioDocker`. El script
-  `backend/database/migrations/001-create-profile-schema.sql` es idempotente;
-  ejecútalo desde SSMS con una cuenta de administración de esquema solo para
-  preparar otra base o reconstruir el laboratorio.
-- Concede al usuario de aplicación permisos `SELECT`, `INSERT`, `UPDATE` y
-  `DELETE` sobre el esquema `cv`; no uses esa cuenta para administrar el esquema.
-- `.env.example` muestra las variables esperadas (`SQL_SERVER`, `SQL_PORT`,
-  `SQL_DATABASE`, `SQL_USER`, `SQL_PASSWORD`). Introduce la contraseña solo en
-  el `.env` local. Para certificado local autofirmado, habilita
-  `SQL_TRUST_SERVER_CERTIFICATE=true` únicamente en este entorno de desarrollo.
-- La selección de almacenamiento valida la configuración y falla explícitamente;
-  no cambia a JSON si SQL falla. En el Compose local SQL está activo y la API
-  pública ya pasó una verificación HTTP. El rollback a JSON se probó con
-  solicitudes de solo lectura; las escrituras administrativas de prueba se
-  omitieron por decisión del usuario.
-- El usuario SQL de la aplicación tiene permisos `SELECT`, `INSERT`, `UPDATE` y
-  `DELETE` comprobados en las 13 tablas originales del esquema `cv`. Tras la
-  migración nueva, verifica que esos permisos cubran también las tablas de
-  traducciones; una concesión a nivel de esquema las incluye automáticamente.
-- `backend/database/migrations/002-create-profile-translations.sql` agrega el
-  catálogo de idiomas y tablas de traducciones con claves foráneas a cada
-  registro de contenido. Es aditiva: conserva las tablas y los datos actuales.
-  Debe aplicarse una vez en la base SQL antes de iniciar la API con la versión
-  que incluye traducciones; la aplicación verifica que la versión 2 esté
-  registrada en `cv.SchemaMigrations`.
-- Se importó el perfil en una transacción, con respaldo SQL verificado. Un
-  dry-run posterior confirmó `initialized=true`, `matches=true` y la acción
-  `already_imported_without_changes`. El 2026-11-03, tras sincronizar la ruta
-  relativa del avatar y las visitas más recientes desde SQL a JSON, el dry-run
-  volvió a confirmar `matches=true`; SQL no se modificó. Antes de futuros
-  cambios de fuente, revisa el dry-run: no uses `--apply` para resolver
-  automáticamente un conflicto.
-- La instancia conectada es SQL Server 2025 Enterprise Evaluation, no Express.
-  Los respaldos de esta etapa son manuales; no se configuró programación
-  automática ni retención porque el host y los requisitos de operación aún no
-  se han definido.
-
-Para repetir la importación en otra base, respalda el JSON y los archivos
-subidos. Ejecuta primero el dry-run (no escribe en la base) y revisa que los
-conteos y el estado del destino sean los esperados:
+#### Importación JSON → SQL
 
 ```powershell
+# Dry-run (no escribe en la base)
 docker compose run --rm --no-deps backend npm run db:import
-```
 
-Solo después de revisar esa salida y contar con un respaldo, la importación
-explícita se ejecuta con `--apply`. La operación es transaccional; si detecta un
-perfil ya inicializado y diferente, no lo sobrescribe. Si coincide, no duplica
-registros:
-
-```powershell
+# Importar (solo tras revisar el dry-run y tener respaldo)
 docker compose run --rm --no-deps backend npm run db:import -- --apply
 ```
-
-`backend/scripts/run-sqlserver-repository-check.js` valida CRUD, importación,
-idempotencia, conflicto y filtros HTTP, y rechaza bases cuyo nombre no empiece
-con `CVPerfilCrudTest_`. Ejecuta esa prueba únicamente contra una base temporal
-vacía con ese prefijo; elimina todos sus datos como parte de la comprobación.
-
-Para un cambio futuro del esquema: detén el backend, crea y verifica un backup,
-aplica la migración versionada desde SSMS con una cuenta administrativa, y
-confirma la versión en `cv.SchemaMigrations` antes de iniciar la aplicación.
-Las migraciones no se ejecutan automáticamente durante el arranque. No edites
-una migración ya aplicada; crea una nueva versión. Antes de importar JSON en una
-base nueva, el dry-run debe mostrar `ready_to_import`; no uses `--apply` si
-indica conflicto.
-
-```bash
-# Instalar todas las dependencias (una sola vez)
-npm run install:all
-
-# Levantar backend + frontend en paralelo
-npm run dev
-#  API  →  http://localhost:3000
-#  App  →  http://localhost:4200
-
-# Solo backend
-npm run start:backend
-
-# Solo frontend
-npm run start:frontend
-
-# Revisar el código con ESLint
-npm run lint
-
-# Aplicar automáticamente las correcciones disponibles
-npm run lint:fix
-
-# Ejecutar pruebas del backend
-npm test --prefix backend
-
-# Compilar el frontend
-npm run build --prefix frontend
-```
-
-ESLint incluye las reglas recomendadas de SonarJS para detectar problemas comunes
-de errores, mantenibilidad y seguridad en JavaScript, TypeScript y templates
-Angular. VS Code puede mostrar los diagnósticos al escribir y ofrecer correcciones
-al guardar; instala la extensión recomendada `dbaeumer.vscode-eslint`.
-
-Husky ejecuta `npm run lint` antes de cada commit y cada push. Commitlint valida
-el formato Conventional Commits antes de cada commit; usa asuntos en minúsculas,
-por ejemplo `feat: agrega modo oscuro` o `fix(api): valida el perfil`. Para
-habilitar los hooks después de clonar el proyecto, instala las dependencias de
-la raíz con `npm install`.
 
 ---
 
 ## Stack tecnológico
 
-| Capa | Tecnología | Versión |
-|------|------------|---------|
-| Frontend | Angular | 20.3.18 |
-| Lenguaje | TypeScript | Strict |
-| Estado | Signals + computed() | Angular nativo |
-| Estilos | SCSS + BEM + CSS Variables | — |
-| Backend | Express.js | 4.x |
-| Runtime | Node.js | — |
-| Datos | JSON predeterminado; SQL Server `cv` activo en Compose local | — |
-| Orquestación | concurrently | 8.x |
-| Calidad | ESLint + SonarJS + Husky + Commitlint | — |
+| Capa | Tecnología | Notas |
+|------|------------|-------|
+| Frontend | Angular 20 | Standalone components, Signals, `@defer` |
+| Lenguaje | TypeScript | Strict mode |
+| Estado | Signals + `computed()` | Angular nativo, sin RxJS para estado global |
+| Estilos | SCSS + BEM + CSS Variables | Dark/light theme dinámico |
+| Backend | Express.js 4 | CommonJS, Zod para validación |
+| Runtime | Node.js 22 | |
+| Base de datos | SQL Server (esquema `cv`) | JSON como fallback/rollback |
+| Orquestación | Docker Compose + Nginx | Usuario no-root, puerto 8080 |
+| Calidad | ESLint + SonarJS + Husky + Commitlint | CI con GitHub Actions |
+| Acceso remoto | Tailscale Serve | HTTPS privado sin puertos abiertos |
 
 ---
 
 ## Buenas prácticas aplicadas
 
-- **Carga inicial del perfil** con un GET; los filtros locales usan `computed()`. La lista PDF se consulta bajo demanda.
-- **Signal store** centralizado (`ProfileStore`) — el perfil se actualiza en el estado compartido tras confirmación de la API
-- **Standalone components** — sin módulos Angular, imports explícitos por componente
-- **`input()` / `output()`** en lugar de decoradores `@Input` / `@Output`
-- **`@if` / `@for`** (flujo de control nativo) — sin `*ngIf` ni `*ngFor`
-- **CORS restrictivo** — solo permite el origen del frontend configurado en `.env`
-- **Sesión admin única** — token en memoria, rutas protegidas y límite de intentos de acceso
-- **Certificados PDF** — validación del archivo y carga de metadatos bajo demanda
-- **Validación de entradas** — teléfono de 10 dígitos, filtro de caracteres configurado y límites de archivo
-- **Validación en API** — longitud máxima de query, tipo y presencia verificados antes de procesar
-- **Lint en flujo de trabajo** — ESLint en VS Code, pre-commit y pre-push; Commitlint en commit-msg
-- **BEM** para todos los estilos, variables CSS globales, sin `ngClass` / `ngStyle`
+- **Caché en repositorio** — JSON: en memoria, invalidado en cada `write`. SQL: `readCached()` con TTL 60 s.
+- **Validación de esquema** — Zod en `updateProfile` y todos los endpoints de escritura granular.
+- **Seguridad en contenedores** — procesos no-root, cabeceras HTTP de seguridad (CSP, X-Frame-Options, etc.).
+- **Sesión admin única** — `createAuthController()` encapsula `activeToken` en un closure; `timingSafeEqual` para contraseñas.
+- **Rate limit doble** — login (5/15 min) + IA (30/min) con `express-rate-limit`.
+- **`@defer(on idle)`** — `AdminPanelComponent` en chunk separado; no bloquea el LCP.
+- **Dialog en DOM** — el `<dialog>` del visor PDF permanece montado para evitar el bug de `WeakSet` del `IframeVisibilityNotifier`.
+- **Navbar responsive** — hamburger activo desde 900 px; menú móvil con scroll independiente.
+- **Standalone components** — sin módulos Angular; imports explícitos por componente.
+- **`@if` / `@for`** — flujo de control nativo de Angular 17+.
+- **BEM** — para todos los estilos; CSS Variables globales; sin `ngClass` / `ngStyle`.
+- **Pipeline CI** — GitHub Actions ejecuta tests, lint y build en cada push/PR a `main`.
+- **Tests frontend** — 21 specs (Jasmine/Karma) cubriendo `ProfileStore`, `AuthService` y `TranslatePipe`.
+- **Rollbacks SQL documentados** — instrucciones de `DROP` en orden inverso en cada migración.
