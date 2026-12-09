@@ -41,7 +41,7 @@ export class AdminPanelComponent {
   private readonly passwordInput = viewChild<ElementRef<HTMLInputElement>>('passwordInput');
   readonly adminSidebarOpen = signal(false);
   private readonly openSidebarOnAdminSession = effect(() => {
-    if (this.auth.isAdmin() && this.profileStore.profile()) {
+    if (this.auth.isAdmin() && this.profileStore.hasProfile()) {
       untracked(() => this.openAdminSidebar());
     }
   });
