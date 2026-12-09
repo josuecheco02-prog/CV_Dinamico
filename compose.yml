@@ -45,7 +45,10 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8080:80"
+      # 0.0.0.0 permite acceso desde localhost y desde Tailscale (100.x.x.x).
+      # La seguridad perimetral la gestiona Tailscale ACL + el firewall del host.
+      # Puerto interno 8080 porque Nginx corre como no-root (no puede usar <1024).
+      - "0.0.0.0:8080:8080"
     restart: unless-stopped
     deploy:
       resources:
