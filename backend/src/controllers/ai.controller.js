@@ -7,7 +7,6 @@ const { profileRepository } = require("../repositories/profile.repository");
  */
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
 const normalize = (text) =>
   text
     .toLowerCase()
@@ -386,36 +385,42 @@ const resolveLocally = (query, profile) => {
 
 // ── Controller ────────────────────────────────────────────────────────────────
 
-const createAskAI = (repository = profileRepository) => async (req, res) => {
-  const { query } = req.query;
+const createAskAI = (repository = profileRepository) => {
+  return async (req, res) => {
+    const { query } = req.query;
 
-  if (!query || typeof query !== "string" || query.trim().length === 0) {
-    return res
-      .status(400)
-      .json({ error: 'El parámetro "query" es requerido.' });
-  }
+    if (!query || typeof query !== "string" || query.trim().length === 0) {
+      return res
+        .status(400)
+        .json({ error: 'El parámetro "query" es requerido.' });
+    }
 
-  if (query.length > 300) {
-    return res
-      .status(400)
-      .json({ error: "La consulta no puede superar 300 caracteres." });
-  }
+    if (query.length > 300) {
+      return res
+        .status(400)
+        .json({ error: "La consulta no puede superar 300 caracteres." });
+    }
 
-  let profile;
-  try {
-    profile = await repository.read();
-  } catch (error) {
-    console.error("No se pudo leer el perfil para responder a la consulta:", error);
-    return res.status(500).json({ error: "No se pudo procesar la consulta." });
-  }
+    let profile;
+    try {
+      // Usa readCached si el repositorio lo expone (SQL Server con TTL de 60 s).
+      // Para JSON el repositorio ya mantiene su propio caché en memoria.
+      profile = typeof repository.readCached === "function"
+        ? await repository.readCached()
+        : await repository.read();
+    } catch (error) {
+      console.error("No se pudo leer el perfil para responder a la consulta:", error);
+      return res.status(500).json({ error: "No se pudo procesar la consulta." });
+    }
 
-  const result = resolveLocally(query.trim(), profile);
-  res.json({
-    query: query.trim(),
-    ...result,
-    timestamp: new Date().toISOString(),
-    mode: "simulated", // Cambiar a "openai" cuando se integre la API real
-  });
+    const result = resolveLocally(query.trim(), profile);
+    res.json({
+      query: query.trim(),
+      ...result,
+      timestamp: new Date().toISOString(),
+      mode: "simulated", // Cambiar a "openai" cuando se integre la API real
+    });
+  };
 };
 
 const askAI = createAskAI();

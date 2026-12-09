@@ -3,9 +3,135 @@ const fs = require("fs");
 const { randomUUID } = require("crypto");
 const multer = require("multer");
 const sharp = require("sharp");
+const { z } = require("zod");
 const { profileRepository } = require("../repositories/profile.repository");
 
 const UPLOADS_DIR = path.join(__dirname, "../../public/uploads");
+
+// ── Esquema de validación para updateProfile ──────────────────────────────────
+// Refleja las interfaces TypeScript del frontend (profile.model.ts).
+// Todos los campos son opcionales porque el endpoint acepta actualizaciones parciales.
+const PeriodSchema = z.object({
+  start: z.string(),
+  end: z.string().nullable(),
+});
+
+const TranslationsSchema = z.record(z.record(z.union([z.string(), z.array(z.string())]))).optional();
+
+const PersonalSchema = z.object({
+  name: z.string().max(200),
+  role: z.string().max(300),
+  tagline: z.string(),
+  location: z.string().max(300),
+  email: z.string().max(320),
+  phone: z.string().max(50),
+  avatar: z.string().max(1000),
+  socials: z.object({
+    github: z.string(),
+    linkedin: z.string(),
+    portfolio: z.string(),
+  }).partial(),
+  translations: TranslationsSchema,
+}).partial();
+
+const BioSchema = z.object({
+  summary: z.string(),
+  highlights: z.array(z.string()),
+  translations: TranslationsSchema,
+}).partial();
+
+const AcademicItemSchema = z.object({
+  id: z.string().max(100),
+  degree: z.string().max(500),
+  institution: z.string().max(300),
+  period: PeriodSchema,
+  description: z.string(),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const SkillItemSchema = z.object({
+  id: z.string().max(100),
+  name: z.string().max(200),
+  category: z.enum(["frontend", "backend", "devops", "tools", "soft"]),
+  level: z.enum(["basic", "intermediate", "advanced", "expert"]),
+  icon: z.string().max(200),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const ExperienceItemSchema = z.object({
+  id: z.string().max(100),
+  company: z.string().max(300),
+  role: z.string().max(300),
+  period: PeriodSchema,
+  current: z.boolean(),
+  description: z.string(),
+  technologies: z.array(z.string()),
+  achievements: z.array(z.string()),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const ProjectItemSchema = z.object({
+  id: z.string().max(100),
+  name: z.string().max(300),
+  description: z.string(),
+  technologies: z.array(z.string()),
+  category: z.enum(["web", "mobile", "api", "oss"]),
+  status: z.enum(["active", "completed", "archived"]),
+  featured: z.boolean(),
+  links: z.object({ repo: z.string(), demo: z.string() }).partial(),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const CertificationItemSchema = z.object({
+  id: z.string().max(100),
+  name: z.string().max(300),
+  issuer: z.string().max(300),
+  date: z.string().max(100),
+  credentialUrl: z.string().max(1000),
+  badge: z.string().max(200),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const AchievementItemSchema = z.object({
+  id: z.string().max(100),
+  title: z.string().max(500),
+  description: z.string(),
+  date: z.string().max(100),
+  type: z.enum(["award", "recognition", "publication", "talk"]),
+  order: z.number().int(),
+  visible: z.boolean(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const SectionItemSchema = z.object({
+  id: z.string().max(100),
+  label: z.string().max(200),
+  visible: z.boolean(),
+  order: z.number().int(),
+  translations: TranslationsSchema,
+}).partial({ translations: true });
+
+const UpdateProfileSchema = z.object({
+  personal:       PersonalSchema,
+  bio:            BioSchema,
+  academic:       z.array(AcademicItemSchema),
+  skills:         z.array(SkillItemSchema),
+  experience:     z.array(ExperienceItemSchema),
+  projects:       z.array(ProjectItemSchema),
+  certifications: z.array(CertificationItemSchema),
+  achievements:   z.array(AchievementItemSchema),
+  sections:       z.array(SectionItemSchema),
+}).partial();
 
 const getExperience = async (req, res) => {
   const { current } = req.query;
@@ -13,21 +139,35 @@ const getExperience = async (req, res) => {
   res.json(current === "true" ? experiences.filter((item) => item.current) : experiences);
 };
 
+// Máximo de caracteres del userId. Coincide con el límite NVarChar(450)
+// de SQL Server en cv.UserVisitors (máximo para columnas con índice único).
+// Se trunca aquí para que JSON y SQL almacenen siempre el mismo valor
+// y el mismo visitante no se cuente dos veces al migrar entre repositorios.
+const USER_ID_MAX_LENGTH = 450;
+
 const registerVisit = async (req, res) => {
-  const userId = req.body?.userId;
-  if (!userId || typeof userId !== "string") {
+  const rawUserId = req.body?.userId;
+  if (!rawUserId || typeof rawUserId !== "string") {
     return res.status(400).json({ error: "Falta userId" });
   }
+  const userId = rawUserId.slice(0, USER_ID_MAX_LENGTH);
 
   try {
-    await profileRepository.update((profile) => {
-      if (!Array.isArray(profile.userIds)) profile.userIds = [];
-      if (!profile.userIds.includes(userId)) {
-        profile.userIds.push(userId);
-        profile.visits = (profile.visits || 0) + 1;
-      }
-      return profile;
-    });
+    // Si el repositorio expone registerVisit (SQL Server), lo usa directamente
+    // para evitar el DELETE + INSERT completo de replaceProfile.
+    // Para JSON usa el flujo update() estándar.
+    if (typeof profileRepository.registerVisit === "function") {
+      await profileRepository.registerVisit(userId);
+    } else {
+      await profileRepository.update((profile) => {
+        if (!Array.isArray(profile.userIds)) profile.userIds = [];
+        if (!profile.userIds.includes(userId)) {
+          profile.userIds.push(userId);
+          profile.visits = (profile.visits || 0) + 1;
+        }
+        return profile;
+      });
+    }
     res.json({ registered: true });
   } catch (error) {
     console.error("No se pudo registrar la visita:", error);
@@ -167,19 +307,24 @@ const updateProfile = async (req, res) => {
     return res.status(400).json({ error: "Payload inválido." });
   }
 
+  const parsed = UpdateProfileSchema.safeParse(body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Datos del perfil inválidos.", details: parsed.error.flatten() });
+  }
+
   try {
     const merged = await profileRepository.update((current) => {
-      const updatedProfile = { ...current, ...body };
-      if (body.personal) {
-        updatedProfile.personal = { ...current.personal, ...body.personal };
+      const updatedProfile = { ...current, ...parsed.data };
+      if (parsed.data.personal) {
+        updatedProfile.personal = { ...current.personal, ...parsed.data.personal };
       }
-      if (body.skills) updatedProfile.skills = normalizeArray(body.skills);
-      if (body.experience) updatedProfile.experience = normalizeArray(body.experience);
-      if (body.projects) updatedProfile.projects = normalizeArray(body.projects);
-      if (body.certifications) {
-        updatedProfile.certifications = normalizeArray(body.certifications);
+      if (parsed.data.skills) updatedProfile.skills = normalizeArray(parsed.data.skills);
+      if (parsed.data.experience) updatedProfile.experience = normalizeArray(parsed.data.experience);
+      if (parsed.data.projects) updatedProfile.projects = normalizeArray(parsed.data.projects);
+      if (parsed.data.certifications) {
+        updatedProfile.certifications = normalizeArray(parsed.data.certifications);
       }
-      if (body.academic) updatedProfile.academic = normalizeArray(body.academic);
+      if (parsed.data.academic) updatedProfile.academic = normalizeArray(parsed.data.academic);
       return updatedProfile;
     });
     res.json(merged);
@@ -189,23 +334,38 @@ const updateProfile = async (req, res) => {
   }
 };
 
+// ── Schemas por array para addItemToArray ────────────────────────────────────
+const ADD_ITEM_SCHEMAS = {
+  skills:         SkillItemSchema,
+  experience:     ExperienceItemSchema,
+  projects:       ProjectItemSchema,
+  certifications: CertificationItemSchema,
+  academic:       AcademicItemSchema,
+};
+
 // Métodos para agregar elementos a cada array (skills, experience, projects, certifications, academic)
 function addItemToArray(arrayName) {
+  const schema = ADD_ITEM_SCHEMAS[arrayName];
   return async (req, res) => {
     const item = req.body;
     if (!item || typeof item !== "object") {
       return res.status(400).json({ error: "Elemento inválido." });
     }
+    const parsed = schema.safeParse(item);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Datos del elemento inválidos.", details: parsed.error.flatten() });
+    }
     try {
+      const newItem = parsed.data;
       await profileRepository.update((current) => {
         if (!Array.isArray(current[arrayName])) current[arrayName] = [];
         const arr = current[arrayName];
-        item.order = typeof item.order === "number" ? item.order : arr.length;
-        item.visible = typeof item.visible === "boolean" ? item.visible : true;
-        arr.push(item);
+        newItem.order = typeof newItem.order === "number" ? newItem.order : arr.length;
+        newItem.visible = typeof newItem.visible === "boolean" ? newItem.visible : true;
+        arr.push(newItem);
         return current;
       });
-      res.json(item);
+      res.status(201).json(newItem);
     } catch (error) {
       console.error("No se pudo agregar el elemento al perfil:", error);
       res.status(500).json({ error: "No se pudo agregar el elemento." });
