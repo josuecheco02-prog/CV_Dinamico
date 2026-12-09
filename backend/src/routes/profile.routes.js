@@ -20,10 +20,16 @@ const {
   updateProfile,
   registerVisit,
   getVisitCount,
+  addSkill,
+  addExperience,
+  addProject,
+  addCertification,
+  addAcademic,
 } = require("../controllers/profile.controller");
 
 const router = Router();
 
+// ── Lectura pública ───────────────────────────────────────────────────────────
 router.get("/", asyncHandler(getFullProfile));
 router.get("/personal", asyncHandler(getPersonal));
 router.get("/skills", asyncHandler(getSkills));
@@ -32,23 +38,25 @@ router.get("/projects", asyncHandler(getProjects));
 router.get("/certifications", asyncHandler(getCertifications));
 router.get("/academic", asyncHandler(getAcademic));
 router.get("/pdf-certifications", asyncHandler(getPdfCertifications));
-router.post(
-  "/pdf-certifications",
-  requireAuth,
-  parsePdfUpload,
-  asyncHandler(uploadPdfCertification),
-);
-router.delete("/pdf-certifications/:id", requireAuth, asyncHandler(deletePdfCertification));
-router.post(
-  "/avatar",
-  requireAuth,
-  avatarUpload.single("avatar"),
-  asyncHandler(uploadAvatar),
-);
 
+// ── Escritura protegida — perfil completo ─────────────────────────────────────
 router.put("/", requireAuth, asyncHandler(updateProfile));
-// Endpoints para agregar elementos a cada array
 
+// ── Escritura protegida — agregar elementos individuales ──────────────────────
+router.post("/skills", requireAuth, asyncHandler(addSkill));
+router.post("/experience", requireAuth, asyncHandler(addExperience));
+router.post("/projects", requireAuth, asyncHandler(addProject));
+router.post("/certifications", requireAuth, asyncHandler(addCertification));
+router.post("/academic", requireAuth, asyncHandler(addAcademic));
+
+// ── Escritura protegida — avatar ──────────────────────────────────────────────
+router.post("/avatar", requireAuth, avatarUpload.single("avatar"), asyncHandler(uploadAvatar));
+
+// ── Escritura protegida — PDF certifications ──────────────────────────────────
+router.post("/pdf-certifications", requireAuth, parsePdfUpload, asyncHandler(uploadPdfCertification));
+router.delete("/pdf-certifications/:id", requireAuth, asyncHandler(deletePdfCertification));
+
+// ── Visitas ───────────────────────────────────────────────────────────────────
 router.get("/visits", requireAuth, asyncHandler(getVisitCount));
 router.post("/visit", asyncHandler(registerVisit));
 
