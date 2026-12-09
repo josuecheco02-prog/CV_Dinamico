@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProfileStore } from '../core/services/profile.store';
+import { AiAction } from '../core/models/profile.model';
 import { TranslatePipe } from '../shared/pipes/translate.pipe';
 import { TooltipDirective } from '../shared/directives';
 
@@ -17,6 +18,7 @@ interface Message {
   text: string;
   timestamp: Date;
   loading?: boolean;
+  action?: AiAction | null;
 }
 
 @Component({
@@ -80,7 +82,12 @@ export class AiChatComponent implements AfterViewChecked {
         this.messages.update((msgs) => {
           const copy = [...msgs];
           const lastIdx = copy.length - 1;
-          copy[lastIdx] = { role: 'ai', text: res.answer, timestamp: new Date() };
+          copy[lastIdx] = {
+            role: 'ai',
+            text: res.answer,
+            timestamp: new Date(),
+            action: res.action ?? null,
+          };
           return copy;
         });
         this.sending.set(false);
@@ -101,6 +108,11 @@ export class AiChatComponent implements AfterViewChecked {
         this.shouldScroll = true;
       },
     });
+  }
+
+  goToSection(sectionId: string): void {
+    this.open.set(false);
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   }
 
   onKeydown(event: KeyboardEvent): void {

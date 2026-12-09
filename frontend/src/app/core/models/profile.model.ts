@@ -142,6 +142,17 @@ export interface Profile {
   pdfCertifications?: PdfCertification[];
 }
 
+export interface AiActionLink {
+  label: string;
+  url: string;
+}
+
+export interface AiAction {
+  label?: string;
+  sectionId?: string;
+  links?: AiActionLink[];
+}
+
 export interface AiResponse {
   query: string;
   answer: string;
@@ -149,6 +160,7 @@ export interface AiResponse {
   confidence: number;
   timestamp: string;
   mode: 'simulated' | 'openai';
+  action?: AiAction | null;
 }
 
 export interface Section {

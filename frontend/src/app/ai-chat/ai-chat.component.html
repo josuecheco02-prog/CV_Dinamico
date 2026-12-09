@@ -58,7 +58,35 @@
               <span></span><span></span><span></span>
             </div>
           } @else {
-            <div class="ai-msg__bubble">{{ msg.text | translate }}</div>
+            <div class="ai-msg__bubble">
+              {{ msg.text | translate }}
+              @if (msg.action; as action) {
+                <div class="ai-msg__actions">
+                  @if (action.sectionId) {
+                    <button
+                      type="button"
+                      class="ai-msg__action"
+                      (click)="goToSection(action.sectionId)"
+                    >
+                      {{ action.label }}
+                    </button>
+                  }
+                  @if (action.links?.length) {
+                    <div class="ai-msg__links">
+                      @for (link of action.links; track link.url) {
+                        <a
+                          class="ai-msg__action"
+                          [href]="link.url"
+                          target="_blank"
+                          rel="noopener"
+                          >{{ link.label }}</a
+                        >
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
           }
         </div>
       }
