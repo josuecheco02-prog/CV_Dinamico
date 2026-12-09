@@ -60,7 +60,9 @@
       </div>
     </footer>
     <app-ai-chat />
-    <app-admin-panel />
+    @defer (on idle) {
+      <app-admin-panel />
+    }
   }
 </div>
 @if (!cookie.accepted()) {

@@ -33,6 +33,8 @@ import { TranslatePipe } from './shared/pipes/translate.pipe';
     PdfCertificationsComponent,
     HowItWorksComponent,
     AiChatComponent,
+    // AdminPanelComponent se carga de forma diferida con @defer (on idle)
+    // en el template, pero sigue declarado aquí para la verificación de tipos.
     AdminPanelComponent,
     CookieBannerComponent,
     VisitCounterComponent,

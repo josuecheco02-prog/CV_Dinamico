@@ -50,7 +50,7 @@
     margin: 0;
     padding: 0;
 
-    @media (max-width: 700px) {
+    @media (max-width: 900px) {
       display: none;
     }
   }
@@ -122,7 +122,7 @@
       transition: all 0.3s ease;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 900px) {
       display: flex;
     }
 

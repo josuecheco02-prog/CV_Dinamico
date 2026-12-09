@@ -150,14 +150,18 @@ export class ProfileStore {
     this.loading.set(true);
     this.http.get<Profile>(`${environment.api}/profile`).subscribe({
       next: (data) => {
-        // Normaliza rutas relativas y la URL local anterior al origen de la API.
+        // Normaliza la URL del avatar para que siempre use el origen actual.
+        // Esto resuelve tres casos:
+        // 1. Ruta relativa (/uploads/...) → prefija con el origen del API actual
+        // 2. URL de localhost:3000 (legado dev) → reemplaza con el origen actual
+        // 3. URL con cualquier otro host que apunte a /uploads/ (ej. URL de Tailscale
+        //    guardada como http:// cuando la página se sirve por https://) →
+        //    extrae solo la ruta y la prefija con el origen actual para evitar Mixed Content
         const avatarUrl = data.personal?.avatar;
         const apiOrigin = environment.api.replace(/\/api\/?$/, '');
-        const legacyApiOrigin = 'http://localhost:3000';
-        if (avatarUrl?.startsWith('/uploads/')) {
-          data.personal.avatar = `${apiOrigin}${avatarUrl}`;
-        } else if (avatarUrl?.startsWith(`${legacyApiOrigin}/uploads/`)) {
-          data.personal.avatar = `${apiOrigin}${avatarUrl.slice(legacyApiOrigin.length)}`;
+        const uploadsPath = avatarUrl?.match(/\/uploads\/.+/)?.[0];
+        if (uploadsPath) {
+          data.personal.avatar = `${apiOrigin}${uploadsPath}`;
         }
         data.skills = this.normalizeItems<Skill>(data.skills);
         data.experience = this.normalizeItems<Experience>(data.experience);
