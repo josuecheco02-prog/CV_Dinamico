@@ -54,8 +54,14 @@
     <footer class="footer">
       <div class="container">
         <p class="footer__text">
-          {{ 'construido' | translate }} <span class="footer__accent">Angular 20</span> +
-          <span class="footer__accent">Express.js</span>
+          {{ 'construido' | translate }} <span class="footer__accent">Angular 20</span> ·
+          <span class="footer__accent">Express.js</span> ·
+          <span class="footer__accent">Node.js</span> ·
+          <span class="footer__accent">TypeScript</span>
+        </p>
+        <p class="footer__meta">
+          © {{ currentYear() }} {{ store.profile()?.personal.name }} ·
+          <span class="footer__accent">{{ version() }}</span>
         </p>
       </div>
     </footer>
