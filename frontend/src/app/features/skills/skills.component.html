@@ -6,7 +6,7 @@
       [subtitle]="'tecnologiasHerramientas' | translate"
     />
 
-    <div class="skills__filters filter-list">
+    <div class="skills__filters skills__filters--categories filter-list">
       @for (cat of categories; track cat.value) {
         <app-tag-chip
           [label]="cat.label | translate"
@@ -15,6 +15,24 @@
           (selected)="selectCategory($event)"
         />
       }
+    </div>
+
+    <div class="skills__level-filter">
+      <p class="skills__filter-heading">{{ 'nivelHabilidad' | translate }}</p>
+      <div
+        class="skills__filters skills__filters--levels filter-list"
+        role="group"
+        [attr.aria-label]="'nivelHabilidad' | translate"
+      >
+        @for (level of levels; track level.value) {
+          <app-tag-chip
+            [label]="level.label | translate"
+            [value]="level.value"
+            [active]="store.activeSkillLevel() === level.value"
+            (selected)="selectLevel($event)"
+          />
+        }
+      </div>
     </div>
 
     @if (store.profile()) {

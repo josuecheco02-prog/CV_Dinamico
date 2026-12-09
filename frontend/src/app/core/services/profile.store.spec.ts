@@ -107,6 +107,29 @@ describe('ProfileStore', () => {
     expect(store.skills()).toHaveSize(1);
   });
 
+  it('filters skills by level and combines the level with category filtering', () => {
+    const levels = ['basic', 'intermediate', 'advanced', 'expert'] as const;
+    const skills = levels.map((level) => ({
+      ...MINIMAL_PROFILE.skills[0],
+      id: `${level}-skill`,
+      name: level,
+      category: level === 'advanced' ? 'backend' as const : 'frontend' as const,
+      level,
+    }));
+    store.setProfile({ ...MINIMAL_PROFILE, skills });
+
+    for (const level of levels) {
+      store.setSkillLevel(level);
+      expect(store.skills().map((skill) => skill.id)).toEqual([`${level}-skill`]);
+    }
+
+    store.setSkillCategory('backend');
+    store.setSkillLevel('advanced');
+    expect(store.skills().map((skill) => skill.id)).toEqual(['advanced-skill']);
+    store.setSkillLevel('intermediate');
+    expect(store.skills()).toHaveSize(0);
+  });
+
   it('projects computed filtra por categoría', () => {
     store.load();
     http.expectOne(`${environment.api}/profile`).flush(MINIMAL_PROFILE);

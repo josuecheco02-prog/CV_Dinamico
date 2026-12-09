@@ -13,6 +13,7 @@ import {
   Section,
   Skill,
   SkillCategory,
+  SkillLevel,
   normalizeSections,
 } from '../models/profile.model';
 import { LanguageService } from './language.service';
@@ -22,6 +23,8 @@ export class ProfileStore {
   private readonly http = inject(HttpClient);
   private readonly language = inject(LanguageService);
   private readonly profileData = signal<Profile | null>(null);
+
+  readonly hasProfile = computed(() => this.profileData() !== null);
 
   private normalizeItems<T extends { id: string }>(
     items: T[] | undefined,
@@ -90,13 +93,19 @@ export class ProfileStore {
 
   // ── Filtros ───────────────────────────────────────────────────────────────
   readonly activeSkillCategory = signal<SkillCategory | 'all'>('all');
+  readonly activeSkillLevel = signal<SkillLevel | 'all'>('all');
   readonly activeProjectCategory = signal<ProjectCategory | 'all'>('all');
 
   // ── Derivados ─────────────────────────────────────────────────────────────
   readonly skills = computed(() => {
     const cat = this.activeSkillCategory();
+    const level = this.activeSkillLevel();
     const all = this.orderedVisible(this.normalizeItems<Skill>(this.profile()?.skills));
-    return cat === 'all' ? all : all.filter((s) => s.category === cat);
+    return all.filter(
+      (skill) =>
+        (cat === 'all' || skill.category === cat) &&
+        (level === 'all' || skill.level === level),
+    );
   });
 
   readonly projects = computed(() => {
@@ -201,6 +210,10 @@ export class ProfileStore {
 
   setSkillCategory(cat: SkillCategory | 'all'): void {
     this.activeSkillCategory.set(cat);
+  }
+
+  setSkillLevel(level: SkillLevel | 'all'): void {
+    this.activeSkillLevel.set(level);
   }
 
   setProjectCategory(cat: ProjectCategory | 'all'): void {

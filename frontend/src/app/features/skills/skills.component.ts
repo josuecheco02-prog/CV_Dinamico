@@ -31,6 +31,11 @@ interface CategoryOption {
   label: string;
 }
 
+interface LevelOption {
+  value: SkillLevel | 'all';
+  label: string;
+}
+
 @Component({
   selector: 'app-skills',
   imports: [SectionTitleComponent, TagChipComponent, BadgeComponent, EmptyStateComponent, TranslatePipe],
@@ -49,6 +54,14 @@ export class SkillsComponent {
     { value: 'soft', label: 'softSkills' },
   ];
 
+  readonly levels: LevelOption[] = [
+    { value: 'all', label: 'todosNiveles' },
+    { value: 'basic', label: 'basico' },
+    { value: 'intermediate', label: 'intermedio' },
+    { value: 'advanced', label: 'avanzado' },
+    { value: 'expert', label: 'experto' },
+  ];
+
   levelLabel(level: SkillLevel): string {
     return LEVEL_LABEL[level];
   }
@@ -61,5 +74,9 @@ export class SkillsComponent {
 
   selectCategory(value: string): void {
     this.store.setSkillCategory(value as SkillCategory | 'all');
+  }
+
+  selectLevel(value: string): void {
+    this.store.setSkillLevel(value as SkillLevel | 'all');
   }
 }
