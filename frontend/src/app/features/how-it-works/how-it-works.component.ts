@@ -54,12 +54,12 @@ export class HowItWorksComponent {
       color: '#ed64a6',
     },
     {
-      name: 'Multer',
+      name: 'Multer + Zod',
       role: 'recepcionValidacion',
       color: '#00c7b7',
     },
     {
-      name: 'ESLint + Husky',
+      name: 'ESLint + Husky + CI',
       role: 'analisisCodigo',
       color: '#a855f7',
     },
@@ -105,6 +105,11 @@ export class HowItWorksComponent {
       step: '08',
       title: 'contenidoBilingue',
       desc: 'traduccionesManualFallback',
+    },
+    {
+      step: '09',
+      title: 'contadorVisitas',
+      desc: 'contadorDesc',
     },
   ];
 }

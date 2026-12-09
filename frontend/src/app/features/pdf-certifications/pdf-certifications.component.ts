@@ -1,6 +1,5 @@
 import {
   Component,
-  effect,
   ElementRef,
   inject,
   OnDestroy,
@@ -27,6 +26,7 @@ export class PdfCertificationsComponent implements OnInit, OnDestroy {
   readonly store = inject(PdfCertificationStore);
   readonly selectedCertificate = signal<PdfCertification | null>(null);
   private readonly viewerDialog = viewChild<ElementRef<HTMLDialogElement>>('viewerDialog');
+
   private scrollLock?: {
     scrollY: number;
     bodyPosition: string;
@@ -35,21 +35,6 @@ export class PdfCertificationsComponent implements OnInit, OnDestroy {
     bodyOverflow: string;
     htmlOverflow: string;
   };
-  private readonly syncViewerDialog = effect(() => {
-    const certificate = this.selectedCertificate();
-    const dialog = this.viewerDialog()?.nativeElement;
-
-    if (!certificate) {
-      if (dialog?.open) dialog.close();
-      this.unlockPageScroll();
-      return;
-    }
-
-    if (dialog && !dialog.open) {
-      this.lockPageScroll();
-      dialog.showModal();
-    }
-  });
 
   ngOnInit(): void {
     if (!('IntersectionObserver' in globalThis)) {
@@ -76,10 +61,26 @@ export class PdfCertificationsComponent implements OnInit, OnDestroy {
 
   openViewer(certificate: PdfCertification): void {
     this.selectedCertificate.set(certificate);
+    // Espera un microtask para que Angular renderice el @if interior
+    // antes de llamar showModal(), garantizando que el iframe ya existe.
+    Promise.resolve().then(() => {
+      const dialog = this.viewerDialog()?.nativeElement;
+      if (dialog && !dialog.open) {
+        this.lockPageScroll();
+        dialog.showModal();
+      }
+    });
   }
 
   closeViewer(): void {
+    const dialog = this.viewerDialog()?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
+    }
+    // Limpia el signal después de cerrar el dialog nativo para que
+    // el MutationObserver no procese el iframe mientras el dialog sigue abierto.
     this.selectedCertificate.set(null);
+    this.unlockPageScroll();
   }
 
   closeViewerOnBackdrop(event: MouseEvent): void {

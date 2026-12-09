@@ -46,16 +46,23 @@
   </div>
 </section>
 
-@if (selectedCertificate(); as certificate) {
-  <dialog
-    #viewerDialog
-    class="pdf-viewer"
-    aria-labelledby="pdf-viewer-title"
-    tabindex="-1"
-    (keydown.escape)="closeViewer()"
-    (click)="closeViewerOnBackdrop($event)"
-    (close)="closeViewer()"
-  >
+<!--
+  El <dialog> permanece en el DOM aunque no haya certificado seleccionado.
+  Envolverlo en @if destruye el <iframe> mientras el MutationObserver interno
+  del browser aún lo referencia, lo que provoca "Invalid value used in weak set"
+  al cerrar el modal. El contenido interior sí usa @if para no renderizar
+  el iframe cuando no hay certificado activo.
+-->
+<dialog
+  #viewerDialog
+  class="pdf-viewer"
+  aria-labelledby="pdf-viewer-title"
+  tabindex="-1"
+  (keydown.escape)="closeViewer()"
+  (click)="closeViewerOnBackdrop($event)"
+  (close)="closeViewer()"
+>
+  @if (selectedCertificate(); as certificate) {
     <header class="pdf-viewer__header">
       <div class="pdf-viewer__heading">
         <h2 id="pdf-viewer-title">{{ certificate.name }}</h2>
@@ -77,5 +84,5 @@
       [src]="store.pdfResourceUrl(certificate.id)"
       [title]="('visor' | translate) + ' ' + certificate.name"
     ></iframe>
-  </dialog>
-}
+  }
+</dialog>
