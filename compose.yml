@@ -7,7 +7,7 @@ services:
       NODE_ENV: production
       PORT: 3000
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080,https://rjpacheco.tail972651.ts.net}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080,https://rjpacheco.tail972651.ts.net,https://rjpacheco.tail972651.ts.net:8443}
       PROFILE_STORAGE: ${PROFILE_STORAGE:-json}
       SQL_SERVER: ${SQL_SERVER:-host.docker.internal}
       SQL_PORT: ${SQL_PORT:-1433}

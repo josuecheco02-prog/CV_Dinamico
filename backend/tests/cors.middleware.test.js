@@ -3,7 +3,7 @@ const { after, before, test } = require("node:test");
 const express = require("express");
 
 process.env.FRONTEND_URL =
-  "http://localhost:8080,https://rjpacheco.tail972651.ts.net";
+  "http://localhost:8080,https://rjpacheco.tail972651.ts.net,https://rjpacheco.tail972651.ts.net:8443";
 
 const corsMiddleware = require("../src/middlewares/cors.middleware");
 const app = express();
@@ -32,6 +32,7 @@ test("allows local, development, and Tailscale frontend origins", async () => {
     "http://localhost:8080",
     "http://localhost:4200",
     "https://rjpacheco.tail972651.ts.net",
+    "https://rjpacheco.tail972651.ts.net:8443",
   ]) {
     const response = await fetch(`${baseUrl}/health`, {
       headers: { Origin: origin },
