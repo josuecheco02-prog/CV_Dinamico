@@ -95,7 +95,7 @@ perfil/
             │   ├── hero/                   ← Intro, avatar, social links
             │   ├── about/                  ← Bio + puntos destacados
             │   ├── education/              ← Formación académica independiente
-            │   ├── skills/                 ← Grid con filtros por categoría
+            │   ├── skills/                 ← Grid con filtros por categoría y nivel
             │   ├── experience/             ← Timeline expandible
             │   ├── projects/               ← Cards con filtros por tipo
             │   ├── certifications/         ← Certificaciones + logros
@@ -189,7 +189,7 @@ ProfileStore (Angular)
      │  signal<Profile>
      ├──▶ App muestra loader durante la consulta y error con opción de reintento
      ├──▶ LanguageService aplica traducciones del perfil con fallback al original
-     ├──▶ computed() skills filtrados por categoría
+     ├──▶ computed() skills filtrados por categoría y nivel
      ├──▶ computed() proyectos filtrados por tipo
      └──▶ computed() experiencia, formación y certificaciones ordenadas
                 │
@@ -244,15 +244,16 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y exportación de CV en PDF (diseño propio, máximo dos páginas) |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
 | 03 | Formación académica | `EducationComponent` | Tarjetas con detalle hover y orden configurable |
-| 04 | Skills | `SkillsComponent` | Filtro por categoría, estado vacío |
+| 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto), estado vacío |
 | 05 | Experiencia | `ExperienceComponent` | Timeline expandible, estado vacío |
 | 06 | Proyectos | `ProjectsComponent` | Filtro por tipo, links, estado vacío por categoría |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, visor modal (dialog en DOM) |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama arquitectura |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama Tailscale Serve → Nginx → Express → perfil; Angular :4200 se muestra como servidor de desarrollo |
 | — | Chat IA | `AiChatComponent` | Panel flotante, typing indicator, Enter para enviar |
-| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; acceso, panel lateral, ajustes, sesión |
+| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; acceso, panel lateral, ajustes, sesión; cambiar idioma no reabre el panel |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil |
+| — | Favicon | `favicon.svg` / `favicon.ico` | Identidad `<RJPC/>` con respaldo para navegadores antiguos |
 
 ---
 
@@ -267,7 +268,7 @@ diálogo de impresión de ese documento; selecciona **Guardar como PDF** para de
 exporta ni imprime la página del portafolio.
 
 - **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
-- **Contenido del perfil**: traducido manualmente desde las pestañas del panel admin. Campos vacíos conservan el original en español. Nombres propios, tagline, habilidades, empresas y títulos no se traducen.
+- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales. Nombres propios, tagline, habilidades, empresas y títulos académicos no se traducen.
 
 ---
 
@@ -366,12 +367,12 @@ SQL Server corre como servicio del host: `docker compose stop` no lo detiene.
 
 #### Acceso privado con Tailscale
 
-Tailscale Serve publica el frontend en `https://rjpacheco.tail972651.ts.net/` con proxy a `http://localhost:8080`.
+Tailscale Serve publica el frontend en `https://rjpacheco.tail972651.ts.net:8443/` con proxy a `http://localhost:8080`.
 El compose hace bind a `0.0.0.0:8080` para que Tailscale pueda alcanzar el contenedor desde su interfaz (`100.x.x.x`).
-SQL Server no se publica en el tailnet. CORS permite `https://rjpacheco.tail972651.ts.net` como origen.
+SQL Server no se publica en el tailnet. CORS permite los orígenes `https://rjpacheco.tail972651.ts.net` y `https://rjpacheco.tail972651.ts.net:8443`.
 
 Para que el sitio remoto funcione la PC debe estar encendida con Docker Desktop y Tailscale activos.
-Si cambia el dominio Tailscale, actualiza `FRONTEND_URL` en `.env` y recrea los contenedores.
+Si configuras `FRONTEND_URL` en `.env`, incluye el origen exacto con su puerto (`https://rjpacheco.tail972651.ts.net:8443`) y recrea el backend. Si cambia el dominio Tailscale, actualiza ese origen también.
 
 #### Respaldo
 
