@@ -93,3 +93,87 @@ test("includes education in section listings for profiles saved before it became
 
   assert.match(responseBody.answer, /Formación académica/);
 });
+
+test("contact intent shares a direct WhatsApp link, email and action buttons", async () => {
+  await repository.write({
+    personal: {
+      name: "Josué Pacheco",
+      email: "josue@example.com",
+      phone: "5526636911",
+      socials: {
+        linkedin: "https://linkedin.com/in/josue",
+        github: "https://github.com/josue",
+      },
+    },
+    bio: { summary: "Summary" },
+  });
+
+  let responseBody;
+  await askAI(
+    { query: { query: "¿Cómo puedo contactarte por WhatsApp?" } },
+    {
+      status() {
+        return this;
+      },
+      json(body) {
+        responseBody = body;
+      },
+    },
+  );
+
+  assert.match(responseBody.answer, /https:\/\/wa\.me\/525526636911/);
+  assert.match(responseBody.answer, /josue@example\.com/);
+  assert.equal(responseBody.action.links[0].label, "WhatsApp");
+  assert.match(responseBody.action.links[0].url, /wa\.me\/525526636911/);
+  assert.equal(responseBody.action.links[1].label, "Email");
+  assert.equal(responseBody.action.links[1].url, "mailto:josue@example.com");
+});
+
+test("contact intent does not crash without phone or socials", async () => {
+  await repository.write({
+    personal: { name: "Name Only" },
+    bio: { summary: "Summary" },
+  });
+
+  let responseBody;
+  await askAI(
+    { query: { query: "¿Cómo te contacto?" } },
+    {
+      status() {
+        return this;
+      },
+      json(body) {
+        responseBody = body;
+      },
+    },
+  );
+
+  assert.match(responseBody.answer, /Name Only/);
+  assert.deepEqual(responseBody.action.links, []);
+});
+
+test("section intents include the button that scrolls to the section", async () => {
+  await repository.write({
+    personal: { name: "Josué Pacheco" },
+    bio: { summary: "Summary" },
+    skills: [{ name: "Angular", level: "expert", visible: true }],
+  });
+
+  let responseBody;
+  await askAI(
+    { query: { query: "¿Qué habilidades tienes?" } },
+    {
+      status() {
+        return this;
+      },
+      json(body) {
+        responseBody = body;
+      },
+    },
+  );
+
+  assert.deepEqual(responseBody.action, {
+    label: "Ver habilidades",
+    sectionId: "skills",
+  });
+});

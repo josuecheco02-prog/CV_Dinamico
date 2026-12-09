@@ -57,6 +57,26 @@ const visibleSectionNames = (profile) => {
     .map((section) => sectionNames[section.id] ?? section.id);
 };
 
+// ── Contacto ───────────────────────────────────────────────────────────────────
+// WhatsApp directo (wa.me) a partir del teléfono del perfil (10 dígitos MX).
+const whatsappUrl = (profile) => {
+  const digits = (profile.personal.phone ?? '').replace(/\D/g, '');
+  if (digits.length !== 10) return null;
+  const text = encodeURIComponent(
+    'Hola Josué, vi tu portafolio y me gustaría ponerme en contacto contigo.',
+  );
+  return `https://wa.me/52${digits}?text=${text}`;
+};
+
+const contactLinks = (profile) => {
+  const links = [];
+  const whatsapp = whatsappUrl(profile);
+  if (whatsapp) links.push({ label: 'WhatsApp', url: whatsapp });
+  if (profile.personal.email)
+    links.push({ label: 'Email', url: `mailto:${profile.personal.email}` });
+  return links;
+};
+
 // ── Intent detection ─────────────────────────────────────────────────────────
 
 const createIntents = (profile) => [
@@ -66,8 +86,11 @@ const createIntents = (profile) => [
       `¡Hola! Soy el asistente de **${profile.personal.name}**. Puedes preguntarme sobre sus habilidades, experiencia laboral, proyectos o formación académica. ¿En qué te puedo ayudar?`,
   },
   {
+    section: "skills",
+    actionLabel: "Ver habilidades",
     keywords: [
       "skill",
+      "habilidad",
       "tecnolog",
       "sabe",
       "conoce",
@@ -79,6 +102,8 @@ const createIntents = (profile) => [
       `Las habilidades registradas en el perfil con nivel avanzado o experto son: ${topSkills(profile, 10)}. Para ver el resto de tecnologías y sus niveles, consulta la sección de habilidades del CV.`,
   },
   {
+    section: "experience",
+    actionLabel: "Ver experiencia",
     keywords: [
       "experiencia",
       "trabajo",
@@ -93,6 +118,8 @@ const createIntents = (profile) => [
     },
   },
   {
+    section: "projects",
+    actionLabel: "Ver proyectos",
     keywords: [
       "proyecto",
       "project",
@@ -105,6 +132,8 @@ const createIntents = (profile) => [
       `Proyectos destacados:\n\n${featuredProjects(profile)}\n\nPuedes ver más en la sección de proyectos.`,
   },
   {
+    section: "pdf-certifications",
+    actionLabel: "Ver certificados PDF",
     keywords: ["certificaciones pdf", "certificados pdf", "visor pdf", "subir pdf", "pdf"],
     response: () => {
       const certificates = profile.pdfCertifications ?? [];
@@ -142,6 +171,8 @@ const createIntents = (profile) => [
       "El panel de administración permite editar el perfil y gestionar certificados PDF. Solo se permite una sesión de administrador activa; después de cinco intentos fallidos de acceso se aplica un bloqueo temporal de 15 minutos.",
   },
   {
+    section: "education",
+    actionLabel: "Ver formación académica",
     keywords: [
       "estudio",
       "carrera",
@@ -157,6 +188,8 @@ const createIntents = (profile) => [
     },
   },
   {
+    section: "certifications",
+    actionLabel: "Ver certificaciones",
     keywords: ["certif", "certificacion", "aws", "scrum", "mongodb"],
     response: () => {
       const certs = profile.certifications
@@ -173,6 +206,8 @@ const createIntents = (profile) => [
     },
   },
   {
+    section: "certifications",
+    actionLabel: "Ver logros",
     keywords: [
       "logro",
       "premio",
@@ -192,17 +227,36 @@ const createIntents = (profile) => [
   {
     keywords: [
       "contacto",
+      "contactar",
+      "contactarme",
       "email",
       "correo",
       "llamar",
+      "telefono",
+      "celular",
+      "escribir",
+      "mensaje",
+      "comunica",
       "whatsapp",
       "linkedin",
       "github",
     ],
-    response: () =>
-      `Puedes contactar a **${profile.personal.name}** por:\n• Email: ${profile.personal.email}\n• LinkedIn: ${profile.personal.socials.linkedin}\n• GitHub: ${profile.personal.socials.github}`,
+    links: contactLinks,
+    response: () => {
+      const lines = [`Puedes contactar a **${profile.personal.name}** por:`];
+      const whatsapp = whatsappUrl(profile);
+      if (whatsapp) lines.push(`• WhatsApp: ${whatsapp}`);
+      if (profile.personal.email) lines.push(`• Email: ${profile.personal.email}`);
+      if (profile.personal.socials?.linkedin)
+        lines.push(`• LinkedIn: ${profile.personal.socials.linkedin}`);
+      if (profile.personal.socials?.github)
+        lines.push(`• GitHub: ${profile.personal.socials.github}`);
+      return lines.join("\n");
+    },
   },
   {
+    section: "about",
+    actionLabel: "Ver sobre mí",
     keywords: [
       "quien",
       "quien es",
@@ -269,6 +323,8 @@ const createIntents = (profile) => [
   },
   // ── Intents: Cómo funciona la página ─────────────────────────────────────
   {
+    section: "how-it-works",
+    actionLabel: "Ver cómo funciona",
     keywords: [
       "ia simulada",
       "como funciona la ia",
@@ -284,6 +340,8 @@ const createIntents = (profile) => [
       `El asistente que estás usando es una **IA simulada** que corre en el backend de Express.\n\nFunciona con un motor de detección de intención basado en palabras clave (keywords). Para cada consulta normaliza el texto, busca coincidencias en un catálogo de intents y responde con información real del perfil en JSON.\n\nLa arquitectura está preparada para reemplazar este motor por **OpenAI** o **Gemini** sin cambiar los componentes del frontend.`,
   },
   {
+    section: "how-it-works",
+    actionLabel: "Ver cómo funciona",
     keywords: [
       "como esta hecha la pagina",
       "como fue construida",
@@ -371,10 +429,20 @@ const resolveLocally = (query, profile) => {
   const match = createIntents(profile).find((intent) =>
     intent.keywords.some((kw) => q.includes(normalize(kw))),
   );
-  if (match)
-    return { answer: match.response(query), source: "local-ai", confidence: 0.9 };
+  if (match) {
+    // Acción opcional: botón que desplaza a la sección o enlaces directos
+    // (WhatsApp / Email) según el intent que coincidió.
+    let action = null;
+    if (match.links) {
+      action = { links: match.links(profile) };
+    } else if (match.section) {
+      action = { label: match.actionLabel, sectionId: match.section };
+    }
+    return { answer: match.response(query), action, source: "local-ai", confidence: 0.9 };
+  }
   return {
     answer: `No encontré información específica sobre "${query}". Puedes preguntarme sobre:\n• Habilidades, experiencia, proyectos y formación\n• Certificaciones PDF y panel de administración\n• Cómo funciona esta página, su arquitectura y tecnologías\n• El contador de visitas, la IA simulada o sus secciones`,
+    action: null,
     source: "local-ai",
     confidence: 0.2,
   };
