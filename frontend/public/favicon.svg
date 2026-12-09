@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#161622"/>
+      <stop offset="1" stop-color="#0a0a10"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14" fill="url(#bg)" stroke="url(#edge)" stroke-width="2"/>
+  <text x="32" y="37" text-anchor="middle" font-family="'JetBrains Mono','Fira Code','Cascadia Code',monospace" font-size="12.5" font-weight="700" letter-spacing="0"><tspan fill="#3b82f6">&lt;</tspan><tspan fill="#f1f1f1">RJPC</tspan><tspan fill="#3b82f6">/&gt;</tspan></text>
+</svg>
