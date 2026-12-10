@@ -241,18 +241,18 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 
 | # | Sección | Componente | Interactividad |
 |---|---------|------------|----------------|
-| 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y exportación de CV en PDF (diseño propio, máximo dos páginas) |
+| 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y CV de dos páginas; abre el diálogo de impresión para guardar como PDF, también en móviles |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
-| 03 | Formación académica | `EducationComponent` | Tarjetas con detalle hover y orden configurable |
+| 03 | Formación académica | `EducationComponent` | Tarjetas giratorias de altura fija, con scroll interno solo cuando el contenido excede el espacio visible |
 | 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto), estado vacío |
 | 05 | Experiencia | `ExperienceComponent` | Timeline expandible, estado vacío |
-| 06 | Proyectos | `ProjectsComponent` | Filtro por tipo, links, estado vacío por categoría |
+| 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
-| 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, visor modal (dialog en DOM) |
+| 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda; visor modal en escritorio y apertura directa en móviles para compatibilidad con el lector PDF del navegador |
 | 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama Tailscale Serve → Nginx → Express → perfil; Angular :4200 se muestra como servidor de desarrollo |
 | — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
-| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; acceso, panel lateral, ajustes, sesión; cambiar idioma no reabre el panel |
-| — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil |
+| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables |
+| — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil y tooltip del idioma de destino |
 | — | Favicon | `favicon.svg` / `favicon.ico` | Identidad `<RJPC/>` con respaldo para navegadores antiguos |
 
 ---
@@ -457,7 +457,7 @@ docker compose run --rm --no-deps backend npm run db:import -- --apply
 - **Rate limit doble** — login (5/15 min) + IA (30/min) con `express-rate-limit`.
 - **`@defer(on idle)`** — `AdminPanelComponent` en chunk separado; no bloquea el LCP.
 - **Dialog en DOM** — el `<dialog>` del visor PDF permanece montado para evitar el bug de `WeakSet` del `IframeVisibilityNotifier`.
-- **Navbar responsive** — hamburger activo desde 900 px; menú móvil con scroll independiente.
+- **Navbar responsive** — hamburger activo desde 900 px; menú móvil con scroll independiente y tooltip que indica el idioma al que cambiará.
 - **Standalone components** — sin módulos Angular; imports explícitos por componente.
 - **`@if` / `@for`** — flujo de control nativo de Angular 17+.
 - **BEM** — para todos los estilos; CSS Variables globales; sin `ngClass` / `ngStyle`.
