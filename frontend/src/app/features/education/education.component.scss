@@ -30,18 +30,18 @@
     border-left: 2px solid var(--color-accent);
     background: var(--color-surface);
     border-radius: 0 8px 8px 0;
+    overflow-y: auto;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
   }
 
+  &__card-front {
+    padding-bottom: 2.25rem;
+  }
+
   &__card-back {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.5rem;
-    overflow: hidden;
-    transform: rotateY(180deg);
     background: var(--color-surface-2);
+    transform: rotateY(180deg);
   }
 
   &__period {
@@ -71,10 +71,12 @@
   }
 
   &__description {
+    min-width: 0;
     margin: 0;
     color: var(--color-text-muted);
     font-size: 0.85rem;
     line-height: 1.6;
+    overflow-wrap: anywhere;
   }
 
   &__hint {
