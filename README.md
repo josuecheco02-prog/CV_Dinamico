@@ -250,7 +250,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda, visor modal (dialog en DOM) |
 | 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama Tailscale Serve → Nginx → Express → perfil; Angular :4200 se muestra como servidor de desarrollo |
-| — | Chat IA | `AiChatComponent` | Panel flotante, typing indicator, Enter para enviar |
+| — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; acceso, panel lateral, ajustes, sesión; cambiar idioma no reabre el panel |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil |
 | — | Favicon | `favicon.svg` / `favicon.ico` | Identidad `<RJPC/>` con respaldo para navegadores antiguos |
@@ -365,14 +365,35 @@ docker compose down
 Los cambios del panel admin se guardan directamente en SQL y no requieren reconstruir.
 SQL Server corre como servicio del host: `docker compose stop` no lo detiene.
 
-#### Acceso privado con Tailscale
+#### Acceso público y privado con Tailscale
 
-Tailscale Serve publica el frontend en `https://rjpacheco.tail972651.ts.net:8443/` con proxy a `http://localhost:8080`.
-El compose hace bind a `0.0.0.0:8080` para que Tailscale pueda alcanzar el contenedor desde su interfaz (`100.x.x.x`).
-SQL Server no se publica en el tailnet. CORS permite los orígenes `https://rjpacheco.tail972651.ts.net` y `https://rjpacheco.tail972651.ts.net:8443`.
+Tailscale Funnel publica el sitio en `https://rjpacheco.tail972651.ts.net/` y lo enruta a `http://127.0.0.1:8080`.
+El puerto `8443` (`https://rjpacheco.tail972651.ts.net:8443/`) es acceso privado para dispositivos conectados al mismo tailnet; no compartas ese enlace con visitantes sin Tailscale.
+SQL Server no se publica. CORS permite los orígenes `https://rjpacheco.tail972651.ts.net` y `https://rjpacheco.tail972651.ts.net:8443`.
 
-Para que el sitio remoto funcione la PC debe estar encendida con Docker Desktop y Tailscale activos.
-Si configuras `FRONTEND_URL` en `.env`, incluye el origen exacto con su puerto (`https://rjpacheco.tail972651.ts.net:8443`) y recrea el backend. Si cambia el dominio Tailscale, actualiza ese origen también.
+Para que el sitio remoto funcione, la PC debe estar encendida con Docker Desktop y Tailscale activos.
+Si configuras `FRONTEND_URL` en `.env`, incluye exactamente los orígenes que usarán los navegadores y recrea el backend. Si cambia el dominio Tailscale, actualiza esos orígenes también.
+
+#### Encender después de apagar la PC
+
+Abre Docker Desktop e inicia sesión/conecta Tailscale. En PowerShell, desde la raíz del proyecto:
+
+```powershell
+# Levantar frontend y backend
+docker compose up -d
+
+# Asegurar la ruta pública y la ruta privada de Tailscale
+tailscale funnel --bg 8080
+tailscale serve --bg --https=8443 http://127.0.0.1:8080
+
+# Verificar contenedores, API y rutas
+docker compose ps
+Invoke-WebRequest http://localhost:8080/health
+tailscale funnel status
+tailscale serve status
+```
+
+Comparte `https://rjpacheco.tail972651.ts.net/` con visitantes. El enlace `:8443` solo funciona desde dispositivos conectados al mismo tailnet.
 
 #### Respaldo
 
