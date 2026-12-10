@@ -7,7 +7,6 @@ import {
   signal,
   ViewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ProfileStore } from '../core/services/profile.store';
 import { AiAction } from '../core/models/profile.model';
 import { TranslatePipe } from '../shared/pipes/translate.pipe';
@@ -23,7 +22,7 @@ interface Message {
 
 @Component({
   selector: 'app-ai-chat',
-  imports: [FormsModule, TooltipDirective, TranslatePipe],
+  imports: [TooltipDirective, TranslatePipe],
   templateUrl: './ai-chat.component.html',
   styleUrl: './ai-chat.component.scss',
 })
