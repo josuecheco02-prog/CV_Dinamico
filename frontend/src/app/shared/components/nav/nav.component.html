@@ -24,6 +24,8 @@
     type="button"
     (click)="toggleLanguage()"
     [attr.aria-label]="languageButtonLabel() | translate"
+    [pcTooltip]="languageButtonLabel() | translate"
+    position="bottom"
   >
     {{ languageButtonText() }}
   </button>

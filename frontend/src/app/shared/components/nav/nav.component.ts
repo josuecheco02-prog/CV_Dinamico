@@ -1,11 +1,12 @@
 import { Component, computed, HostListener, inject, signal } from '@angular/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { ProfileStore } from '../../../core/services/profile.store';
+import { TooltipDirective } from '../../directives';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 @Component({
   selector: 'app-nav',
-  imports: [TranslatePipe],
+  imports: [TooltipDirective, TranslatePipe],
   templateUrl: './nav.component.html',
   styleUrl: './nav.component.scss',
   host: { '[class.nav--scrolled]': 'scrolled()' },
