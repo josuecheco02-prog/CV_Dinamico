@@ -49,6 +49,16 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
       headers: { "x-admin-token": token },
     });
 
+  const publicOriginLogin = await request("/api/auth/login", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://rjpacheco.tail972651.ts.net",
+    },
+    body: JSON.stringify({ password: "test-admin-password" }),
+  });
+  assert.equal(publicOriginLogin.status, 403);
+
   const profileResponse = await request("/api/profile");
   assert.equal(profileResponse.status, 200);
   const publicProfile = await profileResponse.json();
@@ -167,4 +177,19 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   const blockedPayload = await blockedResponse.json();
   assert.equal(blockedPayload.remainingAttempts, 0);
   assert.ok(blockedPayload.retryAfterSeconds > 0);
+});
+
+test("expires an administrative session after the configured TTL", async () => {
+  process.env.ADMIN_SESSION_TTL_MS = "1000";
+  const authController = require("../src/controllers/auth.controller");
+  const isolatedAuth = authController.createAuthController();
+  let token;
+  isolatedAuth.login(
+    { body: { password: "test-admin-password" }, rateLimit: undefined },
+    { json: (payload) => { token = payload.token; } },
+  );
+  assert.ok(token);
+  assert.equal(isolatedAuth.validateToken(token), true);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  assert.equal(isolatedAuth.validateToken(token), false);
 });
