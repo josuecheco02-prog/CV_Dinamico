@@ -43,7 +43,7 @@ export class HowItWorksComponent {
       color: '#a855f7',
     },
     {
-      name: 'Tailscale Serve',
+      name: 'Tailscale Funnel + Serve',
       role: 'accesoPrivado',
       color: '#38bdf8',
     },

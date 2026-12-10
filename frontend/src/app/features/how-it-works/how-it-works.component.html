@@ -36,55 +36,101 @@
 
     <!-- Arquitectura local -->
     <div class="how__diagram">
-      <div class="how__arch-row">
-        <div class="how__arch-node how__arch-node--tailscale">
-          <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">Tailscale Serve</div>
-          <div class="how__arch-node-role">{{ 'accesoRemotoHttps' | translate }}</div>
-          <code class="how__arch-node-port">:8443 HTTPS</code>
-        </div>
-
-        <div class="how__arch-connector">
-          <span class="how__arch-connector-label">{{ 'proxyLocal' | translate }}</span>
-          <div class="how__arch-connector-track">
-            <div class="how__arch-connector-line"></div>
+      <div class="how__arch-route">
+        <h3 class="how__arch-route-title">{{ 'flujoPublico' | translate }}</h3>
+        <div class="how__arch-row">
+          <div class="how__arch-node how__arch-node--tailscale">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Tailscale Funnel</div>
+            <div class="how__arch-node-role">{{ 'accesoRemotoHttps' | translate }}</div>
+            <code class="how__arch-node-port">:443 HTTPS</code>
           </div>
-          <span class="how__arch-connector-label">localhost:8080</span>
-        </div>
 
-        <div class="how__arch-node how__arch-node--nginx">
-          <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">Nginx</div>
-          <div class="how__arch-node-role">{{ 'servidorSpa' | translate }}</div>
-          <code class="how__arch-node-port">:8080</code>
-        </div>
-
-        <div class="how__arch-connector">
-          <span class="how__arch-connector-label">GET /api/*</span>
-          <div class="how__arch-connector-track">
-            <div class="how__arch-connector-line"></div>
-            <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
+          <div class="how__arch-connector">
+            <span class="how__arch-connector-label">{{ 'proxyLocal' | translate }}</span>
+            <div class="how__arch-connector-track">
+              <div class="how__arch-connector-line"></div>
+            </div>
+            <span class="how__arch-connector-label">localhost:8080</span>
           </div>
-          <span class="how__arch-connector-label">{{ 'jsonResponse' | translate }}</span>
-        </div>
 
-        <div class="how__arch-node how__arch-node--express">
-          <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">Express.js</div>
-          <div class="how__arch-node-role">REST API</div>
-          <code class="how__arch-node-port">:3000 internal</code>
-        </div>
+          <div class="how__arch-node how__arch-node--nginx">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Nginx</div>
+            <div class="how__arch-node-role">{{ 'servidorSpa' | translate }}</div>
+            <code class="how__arch-node-port">:8080</code>
+          </div>
 
-        <div class="how__arch-connector how__arch-connector--simple">
-          <div class="how__arch-connector-track">
-            <div class="how__arch-connector-line"></div>
+          <div class="how__arch-connector">
+            <span class="how__arch-connector-label">GET /api/*</span>
+            <div class="how__arch-connector-track">
+              <div class="how__arch-connector-line"></div>
+              <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
+            </div>
+            <span class="how__arch-connector-label">{{ 'jsonResponse' | translate }}</span>
+          </div>
+
+          <div class="how__arch-node how__arch-node--express">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Express.js</div>
+            <div class="how__arch-node-role">REST API</div>
+            <code class="how__arch-node-port">:3000 internal</code>
+          </div>
+
+          <div class="how__arch-connector how__arch-connector--simple">
+            <div class="how__arch-connector-track">
+              <div class="how__arch-connector-line"></div>
+            </div>
+          </div>
+
+          <div class="how__arch-node how__arch-node--data">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">{{ 'repositorioPerfil2' | translate }}</div>
+            <div class="how__arch-node-role">{{ 'fuenteDatos' | translate }}</div>
           </div>
         </div>
+      </div>
 
-        <div class="how__arch-node how__arch-node--data">
-          <div class="how__arch-node-dot"></div>
-          <div class="how__arch-node-tech">{{ 'repositorioPerfil2' | translate }}</div>
-          <div class="how__arch-node-role">{{ 'fuenteDatos' | translate }}</div>
+      <div class="how__arch-route">
+        <h3 class="how__arch-route-title">{{ 'flujoAdminTailnet' | translate }}</h3>
+        <div class="how__arch-row">
+          <div class="how__arch-node how__arch-node--tailscale">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Tailscale Serve</div>
+            <div class="how__arch-node-role">{{ 'servePrivado' | translate }}</div>
+            <code class="how__arch-node-port">:8443 HTTPS</code>
+          </div>
+
+          <div class="how__arch-connector">
+            <span class="how__arch-connector-label">{{ 'proxyLocal' | translate }}</span>
+            <div class="how__arch-connector-track">
+              <div class="how__arch-connector-line"></div>
+            </div>
+            <span class="how__arch-connector-label">localhost:8081</span>
+          </div>
+
+          <div class="how__arch-node how__arch-node--nginx">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Nginx admin</div>
+            <div class="how__arch-node-role">{{ 'proxyAdmin' | translate }}</div>
+            <code class="how__arch-node-port">:8081</code>
+          </div>
+
+          <div class="how__arch-connector">
+            <span class="how__arch-connector-label">/api/*</span>
+            <div class="how__arch-connector-track">
+              <div class="how__arch-connector-line"></div>
+              <div class="how__arch-connector-line how__arch-connector-line--reverse"></div>
+            </div>
+            <span class="how__arch-connector-label">{{ 'jsonResponse' | translate }}</span>
+          </div>
+
+          <div class="how__arch-node how__arch-node--express">
+            <div class="how__arch-node-dot"></div>
+            <div class="how__arch-node-tech">Express.js</div>
+            <div class="how__arch-node-role">REST API</div>
+            <code class="how__arch-node-port">:3000 internal</code>
+          </div>
         </div>
       </div>
 
