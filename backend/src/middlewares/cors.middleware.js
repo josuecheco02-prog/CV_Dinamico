@@ -7,16 +7,17 @@ const allowedOrigins = [
 ];
 
 const corsOptions = {
-  origin: (origin, callback) => {
-    // Permite requests sin origin (e.g. Postman, curl) solo en development
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("CORS: origen no permitido"));
-    }
-  },
+  origin: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization", "x-admin-token"],
 };
 
-module.exports = cors(corsOptions);
+const corsMiddleware = cors(corsOptions);
+
+module.exports = (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ error: "Origen no permitido." });
+  }
+  return corsMiddleware(req, res, next);
+};
