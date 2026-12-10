@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const requireAuth = require("../middlewares/auth.middleware");
+const requireAdminOrigin = require("../middlewares/admin-origin.middleware");
 const asyncHandler = require("../middlewares/async-handler");
 const {
   getPdfCertifications,
@@ -40,24 +41,24 @@ router.get("/academic", asyncHandler(getAcademic));
 router.get("/pdf-certifications", asyncHandler(getPdfCertifications));
 
 // ── Escritura protegida — perfil completo ─────────────────────────────────────
-router.put("/", requireAuth, asyncHandler(updateProfile));
+router.put("/", requireAdminOrigin, requireAuth, asyncHandler(updateProfile));
 
 // ── Escritura protegida — agregar elementos individuales ──────────────────────
-router.post("/skills", requireAuth, asyncHandler(addSkill));
-router.post("/experience", requireAuth, asyncHandler(addExperience));
-router.post("/projects", requireAuth, asyncHandler(addProject));
-router.post("/certifications", requireAuth, asyncHandler(addCertification));
-router.post("/academic", requireAuth, asyncHandler(addAcademic));
+router.post("/skills", requireAdminOrigin, requireAuth, asyncHandler(addSkill));
+router.post("/experience", requireAdminOrigin, requireAuth, asyncHandler(addExperience));
+router.post("/projects", requireAdminOrigin, requireAuth, asyncHandler(addProject));
+router.post("/certifications", requireAdminOrigin, requireAuth, asyncHandler(addCertification));
+router.post("/academic", requireAdminOrigin, requireAuth, asyncHandler(addAcademic));
 
 // ── Escritura protegida — avatar ──────────────────────────────────────────────
-router.post("/avatar", requireAuth, avatarUpload.single("avatar"), asyncHandler(uploadAvatar));
+router.post("/avatar", requireAdminOrigin, requireAuth, avatarUpload.single("avatar"), asyncHandler(uploadAvatar));
 
 // ── Escritura protegida — PDF certifications ──────────────────────────────────
-router.post("/pdf-certifications", requireAuth, parsePdfUpload, asyncHandler(uploadPdfCertification));
-router.delete("/pdf-certifications/:id", requireAuth, asyncHandler(deletePdfCertification));
+router.post("/pdf-certifications", requireAdminOrigin, requireAuth, parsePdfUpload, asyncHandler(uploadPdfCertification));
+router.delete("/pdf-certifications/:id", requireAdminOrigin, requireAuth, asyncHandler(deletePdfCertification));
 
 // ── Visitas ───────────────────────────────────────────────────────────────────
-router.get("/visits", requireAuth, asyncHandler(getVisitCount));
+router.get("/visits", requireAdminOrigin, requireAuth, asyncHandler(getVisitCount));
 router.post("/visit", asyncHandler(registerVisit));
 
 module.exports = router;

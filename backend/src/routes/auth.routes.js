@@ -1,6 +1,8 @@
 const { Router } = require("express");
 const { rateLimit } = require("express-rate-limit");
 const requireAuth = require("../middlewares/auth.middleware");
+const requireAdminOrigin = require("../middlewares/admin-origin.middleware");
+const { writeAdminAudit } = require("../utils/admin-audit");
 const { login, logout } = require("../controllers/auth.controller");
 
 const router = Router();
@@ -19,6 +21,7 @@ const loginRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: (req, res) => {
+    writeAdminAudit("login", "blocked", "rate limit");
     res.status(429).json({
       error: "Se agotaron los intentos de inicio de sesión.",
       remainingAttempts: 0,
@@ -27,8 +30,8 @@ const loginRateLimit = rateLimit({
   },
 });
 
-router.post("/login", loginRateLimit, login);
-router.get("/session", requireAuth, (_req, res) => res.json({ ok: true }));
-router.post("/logout", requireAuth, logout);
+router.post("/login", requireAdminOrigin, loginRateLimit, login);
+router.get("/session", requireAdminOrigin, requireAuth, (_req, res) => res.json({ ok: true }));
+router.post("/logout", requireAdminOrigin, requireAuth, logout);
 
 module.exports = router;
