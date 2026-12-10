@@ -7,7 +7,9 @@ services:
       NODE_ENV: production
       PORT: 3000
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080,https://rjpacheco.tail972651.ts.net,https://rjpacheco.tail972651.ts.net:8443}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080,http://localhost:8081,https://rjpacheco.tail972651.ts.net,https://rjpacheco.tail972651.ts.net:8443}
+      ADMIN_FRONTEND_URL: ${ADMIN_FRONTEND_URL:-http://localhost:8081,https://rjpacheco.tail972651.ts.net:8443}
+      ADMIN_SESSION_TTL_MS: ${ADMIN_SESSION_TTL_MS:-1800000}
       PROFILE_STORAGE: ${PROFILE_STORAGE:-json}
       SQL_SERVER: ${SQL_SERVER:-host.docker.internal}
       SQL_PORT: ${SQL_PORT:-1433}
@@ -45,10 +47,9 @@ services:
       backend:
         condition: service_healthy
     ports:
-      # 0.0.0.0 permite acceso desde localhost y desde Tailscale (100.x.x.x).
-      # La seguridad perimetral la gestiona Tailscale ACL + el firewall del host.
-      # Puerto interno 8080 porque Nginx corre como no-root (no puede usar <1024).
-      - "0.0.0.0:8080:8080"
+      # Superficie pública en 8080; superficie administrativa local en 8081.
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8081:8081"
     restart: unless-stopped
     deploy:
       resources:
