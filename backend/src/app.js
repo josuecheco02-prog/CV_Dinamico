@@ -2,6 +2,7 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const corsMiddleware = require("./middlewares/cors.middleware");
+const errorMiddleware = require("./middlewares/error.middleware");
 const profileRoutes = require("./routes/profile.routes");
 const aiRoutes = require("./routes/ai.routes");
 const authRoutes = require("./routes/auth.routes");
@@ -35,11 +36,7 @@ app.get("/health", (req, res) =>
 app.use((req, res) => res.status(404).json({ error: "Ruta no encontrada" }));
 
 // Error handler
-app.use((err, req, res, next) => {
-  console.error(err.message);
-  if (res.headersSent) return next(err);
-  res.status(500).json({ error: "Error interno del servidor" });
-});
+app.use(errorMiddleware);
 
 const startServer = async () => {
   try {
