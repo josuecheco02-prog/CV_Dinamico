@@ -166,11 +166,15 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Validación de esquema con Zod | `profile.controller.js` — `updateProfile` y cada endpoint granular |
 | Rate limit en login | 5 intentos / 15 min por IP (`auth.routes.js`) |
 | Rate limit en IA | 30 consultas / min por IP (`ai.routes.js`) |
-| Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP` |
-| CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200 |
+| Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `HSTS` |
+| CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200; orígenes rechazados reciben 403 |
 | `userId` truncado a 450 chars | `profile.controller.js` — consistencia entre JSON y SQL Server |
 | Sesión admin única en memoria | `auth.controller.js` — fábrica `createAuthController()` |
 | Magic bytes validados en PDF | `pdf-certification.controller.js` — verifica `%PDF-` |
+| Superficies públicas y administrativas separadas | Funnel público `443` usa `8080`; Serve privado del tailnet `8443` enruta al panel administrativo `8081` |
+| Origen administrativo permitido | `admin-origin.middleware.js` — operaciones críticas requieren un origen en `ADMIN_FRONTEND_URL` |
+| Expiración corta de sesión | `auth.controller.js` — TTL configurable por `ADMIN_SESSION_TTL_MS` (30 minutos por defecto) |
+| Auditoría administrativa mínima | `admin-audit.js` — fecha, operación y resultado sin contraseñas, tokens ni datos personales |
 
 ---
 
@@ -233,6 +237,7 @@ AdminPanelComponent
 
 En desarrollo, Angular (`:4200`) y Express (`:3000`) corren por separado.
 En Docker Compose, Nginx (`:8080`) sirve el build estático y enruta `/api`, `/uploads` y `/health` al backend interno (`:3000`).
+El puerto público del frontend está limitado a `127.0.0.1:8080`; Tailscale Funnel publica esa superficie por HTTPS en `443`. El proxy administrativo escucha en `127.0.0.1:8081` y Tailscale Serve lo ofrece solo al tailnet por HTTPS en `8443`.
 El perfil JSON y los archivos subidos se montan desde el host para que persistan al recrear contenedores.
 
 ---
@@ -249,7 +254,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda; visor modal en escritorio y apertura directa en móviles para compatibilidad con el lector PDF del navegador |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos, diagrama Tailscale Serve → Nginx → Express → perfil; Angular :4200 se muestra como servidor de desarrollo |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos y rutas separadas: Funnel público (:443 → 8080) y Serve privado del tailnet (:8443 → 8081 → Express); Angular :4200 se muestra como servidor de desarrollo |
 | — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil y tooltip del idioma de destino |
@@ -367,9 +372,9 @@ SQL Server corre como servicio del host: `docker compose stop` no lo detiene.
 
 #### Acceso público y privado con Tailscale
 
-Tailscale Funnel publica el sitio en `https://rjpacheco.tail972651.ts.net/` y lo enruta a `http://127.0.0.1:8080`.
-El puerto `8443` (`https://rjpacheco.tail972651.ts.net:8443/`) es acceso privado para dispositivos conectados al mismo tailnet; no compartas ese enlace con visitantes sin Tailscale.
-SQL Server no se publica. CORS permite los orígenes `https://rjpacheco.tail972651.ts.net` y `https://rjpacheco.tail972651.ts.net:8443`.
+Tailscale Funnel publica el sitio en `https://rjpacheco.tail972651.ts.net/` y lo enruta a `http://127.0.0.1:8080`, la superficie pública.
+Tailscale Serve ofrece `https://rjpacheco.tail972651.ts.net:8443/` solo dentro del tailnet y lo enruta a `http://127.0.0.1:8081`, la superficie administrativa. Funnel permanece en `443` y no publica el panel admin.
+SQL Server no se publica. CORS permite los orígenes configurados en `FRONTEND_URL` y `ADMIN_FRONTEND_URL`.
 
 Para que el sitio remoto funcione, la PC debe estar encendida con Docker Desktop y Tailscale activos.
 Si configuras `FRONTEND_URL` en `.env`, incluye exactamente los orígenes que usarán los navegadores y recrea el backend. Si cambia el dominio Tailscale, actualiza esos orígenes también.
@@ -382,18 +387,20 @@ Abre Docker Desktop e inicia sesión/conecta Tailscale. En PowerShell, desde la 
 # Levantar frontend y backend
 docker compose up -d
 
-# Asegurar la ruta pública y la ruta privada de Tailscale
+# Asegurar la ruta pública de Tailscale
 tailscale funnel --bg 8080
-tailscale serve --bg --https=8443 http://127.0.0.1:8080
 
-# Verificar contenedores, API y rutas
+# Asegurar la ruta administrativa privada del tailnet
+tailscale serve --bg --https=8443 http://127.0.0.1:8081
+
+# Verificar contenedores y API pública
 docker compose ps
 Invoke-WebRequest http://localhost:8080/health
 tailscale funnel status
 tailscale serve status
 ```
 
-Comparte `https://rjpacheco.tail972651.ts.net/` con visitantes. El enlace `:8443` solo funciona desde dispositivos conectados al mismo tailnet.
+Comparte únicamente `https://rjpacheco.tail972651.ts.net/` con visitantes. La ruta `:8443` requiere acceso al tailnet y es para administración. El propietario actualizará desde la interfaz el enlace público guardado en el perfil; ese cambio aún debe revalidarse.
 
 #### Respaldo
 
@@ -444,7 +451,7 @@ docker compose run --rm --no-deps backend npm run db:import -- --apply
 | Base de datos | SQL Server (esquema `cv`) | JSON como fallback/rollback |
 | Orquestación | Docker Compose + Nginx | Usuario no-root, puerto 8080 |
 | Calidad | ESLint + SonarJS + Husky + Commitlint | CI con GitHub Actions |
-| Acceso remoto | Tailscale Serve | HTTPS privado sin puertos abiertos |
+| Acceso remoto | Tailscale Funnel + Serve | Funnel HTTPS público hacia `8080`; Serve HTTPS privado del tailnet hacia el panel admin `8081` |
 
 ---
 
