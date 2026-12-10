@@ -60,6 +60,11 @@ export class PdfCertificationsComponent implements OnInit, OnDestroy {
   }
 
   openViewer(certificate: PdfCertification): void {
+    if (window.matchMedia('(max-width: 520px)').matches) {
+      window.location.assign(this.store.pdfUrl(certificate.id));
+      return;
+    }
+
     this.selectedCertificate.set(certificate);
     // Espera un microtask para que Angular renderice el @if interior
     // antes de llamar showModal(), garantizando que el iframe ya existe.
