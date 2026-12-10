@@ -35,10 +35,11 @@ export class CvExportService {
     const printWindow = window.open('', '_blank');
     if (!printWindow) return false;
 
-    printWindow.addEventListener('load', () => printWindow.print(), { once: true });
     printWindow.document.open();
     printWindow.document.write(buildCvDocument(profile, labels, language));
     printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
     return true;
   }
 }
