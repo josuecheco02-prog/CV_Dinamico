@@ -1,4 +1,5 @@
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { Alignment } from '@ckeditor/ckeditor5-alignment';
 import { Bold, Italic, Underline } from '@ckeditor/ckeditor5-basic-styles';
 import type { EditorConfig } from '@ckeditor/ckeditor5-core';
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
@@ -31,8 +32,23 @@ export class RichTextEditorComponent {
       licenseKey: 'GPL',
       language,
       ...(language === 'es' ? { translations: [spanishTranslations] } : {}),
-      plugins: [Essentials, Paragraph, Bold, Italic, Underline, List],
-      toolbar: ['undo', 'redo', '|', 'bold', 'italic', 'underline', '|', 'bulletedList', 'numberedList'],
+      plugins: [Essentials, Paragraph, Bold, Italic, Underline, List, Alignment],
+      toolbar: [
+        'undo',
+        'redo',
+        '|',
+        'bold',
+        'italic',
+        'underline',
+        '|',
+        'alignment',
+        '|',
+        'bulletedList',
+        'numberedList',
+      ],
+      alignment: {
+        options: ['left', 'center', 'right', 'justify'],
+      },
       root: { label: this.ariaLabel },
     };
   });
