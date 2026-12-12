@@ -140,7 +140,7 @@ jobs:
             -H 'Content-Type: application/json' \
             --data '{"password":"ci-admin-password-2026"}' \
             http://127.0.0.1:8081/api/auth/login)"
-          token="$(node -e 'let d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>process.stdout.write(JSON.parse(d).token||\"\"))' <<<"$login")"
+          token="$(node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).token||""))' <<<"$login")"
           test -n "$token"
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
             -H 'Origin: http://localhost:8081' \
