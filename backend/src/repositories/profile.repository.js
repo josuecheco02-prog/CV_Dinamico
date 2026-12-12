@@ -9,20 +9,27 @@ const createJsonProfileRepository = (profilePath = PROFILE_PATH) => {
   // Caché en memoria: evita leer el archivo en cada request.
   // Se invalida en cada write para mantener consistencia.
   let cache = null;
+  let editVersion = 0;
 
   const read = () => {
-    if (!cache) cache = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+    if (!cache) {
+      cache = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+      editVersion = Number.isInteger(cache.editVersion) ? cache.editVersion : 0;
+    }
     return cache;
   };
 
   const write = (profile) => {
     const temporaryPath = `${profilePath}.${randomUUID()}.tmp`;
+    editVersion += 1;
+    const versionedProfile = { ...profile, editVersion };
 
     try {
-      fs.writeFileSync(temporaryPath, JSON.stringify(profile, null, 2), "utf8");
+      fs.writeFileSync(temporaryPath, JSON.stringify(versionedProfile, null, 2), "utf8");
       fs.renameSync(temporaryPath, profilePath);
-      cache = profile; // actualiza la caché tras escritura exitosa
+      cache = versionedProfile;
     } catch (error) {
+      editVersion -= 1;
       try {
         fs.rmSync(temporaryPath, { force: true });
       } catch (cleanupError) {
@@ -30,13 +37,22 @@ const createJsonProfileRepository = (profilePath = PROFILE_PATH) => {
       }
       throw error;
     }
+    return versionedProfile;
   };
 
-  const update = (mutate) => {
+  const update = (mutate, expectedEditVersion) => {
     const profile = read();
+    if (
+      expectedEditVersion !== undefined &&
+      Number.isInteger(expectedEditVersion) &&
+      expectedEditVersion !== editVersion
+    ) {
+      const error = new Error("El perfil fue modificado por otra sesión.");
+      error.code = "PROFILE_CONFLICT";
+      throw error;
+    }
     const updatedProfile = mutate(profile);
-    write(updatedProfile);
-    return updatedProfile;
+    return write(updatedProfile);
   };
 
   return { read, write, update };

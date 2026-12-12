@@ -201,7 +201,8 @@ const TRANSLATION_ENTITIES = [
 ];
 
 const PROFILE_QUERIES = [
-  `SELECT [Visits] AS visits, [IsInitialized] AS isInitialized
+  `SELECT [Visits] AS visits, [IsInitialized] AS isInitialized,
+          [EditVersion] AS editVersion
    FROM [${PROFILE_SCHEMA}].[ProfileState]`,
   `SELECT [Name] AS name, [Role] AS role, [Tagline] AS tagline,
           [Location] AS location, [Email] AS email, [Phone] AS phone,
@@ -291,6 +292,7 @@ const readProfile = async (executor, transactionLock = false) => {
       ]),
     ),
     visits: state[0].visits,
+    editVersion: Number(state[0].editVersion ?? 0),
     userIds: visitors.map(({ userId }) => userId),
   };
   attachTranslations(profile, translationRows);
@@ -399,7 +401,8 @@ const replaceProfile = async (transaction, sql, profile) => {
     .input("initialized", sql.Bit, true);
   await stateRequest.query(`
     UPDATE [${PROFILE_SCHEMA}].[ProfileState]
-    SET [Visits] = @visits, [IsInitialized] = @initialized
+    SET [Visits] = @visits, [IsInitialized] = @initialized,
+        [EditVersion] = [EditVersion] + 1
     WHERE [Id] = ${PROFILE_STATE_ID};
     IF @@ROWCOUNT = 0
       THROW 50001, 'Falta la fila de estado del perfil; ejecuta la migración SQL.', 1;
@@ -437,13 +440,29 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
     }
   };
 
+  const CACHE_TTL_MS = 60_000;
+  let cachedProfile = null;
+  let cacheExpiresAt = 0;
+  const invalidateCache = () => {
+    cachedProfile = null;
+    cacheExpiresAt = 0;
+  };
+  const readCached = async () => {
+    const now = Date.now();
+    if (!cachedProfile || now >= cacheExpiresAt) {
+      cachedProfile = await readProfile(await getPool());
+      cacheExpiresAt = now + CACHE_TTL_MS;
+    }
+    return cachedProfile;
+  };
+
   return {
     initialize: async () => {
       const pool = await getPool();
       const result = await pool.request().query(`
         SELECT [Version] AS version
         FROM [${PROFILE_SCHEMA}].[SchemaMigrations]
-        WHERE [Version] IN (1, 2)
+        WHERE [Version] IN (1, 2, 3)
         ORDER BY [Version];
         SELECT [IsInitialized] AS isInitialized
         FROM [${PROFILE_SCHEMA}].[ProfileState]
@@ -456,6 +475,9 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
       if (!versions.has(2)) {
         throw new Error("No se encontró la migración de traducciones SQL cv. Ejecuta 002-create-profile-translations.sql.");
       }
+      if (!versions.has(3)) {
+        throw new Error("No se encontró la migración de concurrencia SQL cv. Ejecuta 003-profile-edit-version.sql.");
+      }
       if (!result.recordsets[1]?.[0]?.isInitialized) {
         throw new Error("El perfil SQL aún no fue importado; conserva PROFILE_STORAGE=json.");
       }
@@ -467,19 +489,8 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
     read: async () => readProfile(await getPool()),
     // readCached: lectura con TTL de 60 s para consultas de alta frecuencia
     // (como el endpoint de IA) que no necesitan datos en tiempo real.
-    readCached: (() => {
-      const CACHE_TTL_MS = 60_000;
-      let cachedProfile = null;
-      let cacheExpiresAt = 0;
-      return async () => {
-        const now = Date.now();
-        if (!cachedProfile || now >= cacheExpiresAt) {
-          cachedProfile = await readProfile(await getPool());
-          cacheExpiresAt = now + CACHE_TTL_MS;
-        }
-        return cachedProfile;
-      };
-    })(),
+    readCached,
+    invalidateCache,
     getImportStatus: async (sourceProfile) => {
       const pool = await getPool();
       const result = await pool.request().query(`
@@ -536,6 +547,9 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
         }
         await replaceProfile(transaction, driver, profile);
         return { imported: true, alreadyImported: false, matches: true };
+      }).then((result) => {
+        invalidateCache();
+        return result;
       }),
     write: async (profile) =>
       withTransaction(async (transaction) => {
@@ -549,13 +563,28 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
         }
         await replaceProfile(transaction, driver, profile);
         return profile;
+      }).then((result) => {
+        invalidateCache();
+        return result;
       }),
-    update: async (mutate) =>
+    update: async (mutate, expectedEditVersion) =>
       withTransaction(async (transaction) => {
         const profile = await readProfile(transaction, true);
+        if (
+          expectedEditVersion !== undefined &&
+          Number.isInteger(expectedEditVersion) &&
+          expectedEditVersion !== profile.editVersion
+        ) {
+          const error = new Error("El perfil fue modificado por otra sesión.");
+          error.code = "PROFILE_CONFLICT";
+          throw error;
+        }
         const updatedProfile = mutate(profile);
         await replaceProfile(transaction, driver, updatedProfile);
         return updatedProfile;
+      }).then((result) => {
+        invalidateCache();
+        return result;
       }),
     // Operación optimizada para registrar visitas: evita el DELETE + INSERT
     // completo de replaceProfile actualizando solo las dos tablas afectadas.
@@ -578,6 +607,9 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
             WHERE [Id] = @profileStateId;
           END
         `);
+      }).then((result) => {
+        invalidateCache();
+        return result;
       }),
   };
 };
