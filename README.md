@@ -33,14 +33,19 @@ perfil/
 │   ├── database/
 │   │   └── migrations/
 │   │       ├── 001-create-profile-schema.sql        ← Esquema relacional cv (con instrucciones de rollback)
-│   │       └── 002-create-profile-translations.sql  ← Traducciones por entidad e idioma (con rollback)
+│   │       ├── 002-create-profile-translations.sql  ← Traducciones por entidad e idioma (con rollback)
+│   │       ├── 003-profile-edit-version.sql         ← Versión para concurrencia optimista
+│   │       └── 004-admin-session.sql                ← Sesión administrativa única compartida
 │   ├── src/
 │   │   ├── app.js                      ← Bootstrap Express, middlewares y graceful shutdown
 │   │   ├── data/
 │   │   │   └── profile.json            ← Fuente JSON de respaldo/rollback
 │   │   ├── repositories/
 │   │   │   ├── profile.repository.js           ← Fábrica JSON/SQL con caché en memoria
-│   │   │   └── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv) con readCached TTL
+│   │   │   ├── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv) con readCached TTL
+│   │   │   └── admin-session.repository.js     ← Sesión única en SQL Server o memoria local JSON
+│   │   ├── services/
+│   │   │   └── transactional-file.service.js  ← Compensación al persistir metadatos de archivos
 │   │   ├── controllers/
 │   │   │   ├── profile.controller.js           ← CRUD de perfil con validación Zod
 │   │   │   ├── pdf-certification.controller.js ← Gestión de certificados PDF
@@ -169,10 +174,12 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Rate limit en login | 5 intentos / 15 min por IP (`auth.routes.js`) |
 | Rate limit en IA | 30 consultas / min por IP (`ai.routes.js`) |
 | Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `HSTS` |
+| CSP contra handlers inline | `nginx.conf` — `script-src-attr 'none'`; Angular sirve el CSS global sin `onload` inline |
 | CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200; orígenes rechazados reciben 403 |
 | Proyección pública filtrada | `public-profile.js` — oculta colecciones con `visible: false` y datos privados |
 | Visitantes deduplicados y firmados | `profile.controller.js` — cookie HttpOnly firmada, consentimiento backend y 20 solicitudes / 10 min |
-| Sesión admin única en memoria | `auth.controller.js` — fábrica `createAuthController()` |
+| Sesión admin única compartida | `admin-session.repository.js` — SQL Server guarda el hash del token y expiración; JSON queda limitado a una instancia |
+| Token admin fuera de localStorage | `AuthService` — `sessionStorage`; no es HttpOnly y requiere prevenir XSS |
 | Magic bytes validados en PDF | `pdf-certification.controller.js` — verifica `%PDF-` |
 | Caché SQL invalidada tras escrituras | `sqlserver-profile.repository.js` — perfil, visitas y colecciones usan datos inmediatos |
 | Concurrencia optimista | `ProfileState.EditVersion` / `editVersion` — respuestas HTTP 409 ante escrituras obsoletas |
@@ -181,6 +188,14 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Origen administrativo permitido | `admin-origin.middleware.js` — operaciones críticas requieren un origen en `ADMIN_FRONTEND_URL` |
 | Expiración corta de sesión | `auth.controller.js` — TTL configurable por `ADMIN_SESSION_TTL_MS` (30 minutos por defecto) |
 | Auditoría administrativa mínima | `admin-audit.js` — fecha, operación y resultado sin contraseñas, tokens ni datos personales |
+| Persistencia escalable | JSON se limita a una instancia; SQL Server es obligatorio para despliegues con más de una réplica |
+| Chat limitado | `AiChatComponent` conserva como máximo 50 mensajes para evitar crecimiento ilimitado de memoria |
+| Trust proxy restringido | `TRUST_PROXY` acepta proxies concretos o rangos; el backend no acepta todos los proxies por defecto |
+
+Con `PROFILE_STORAGE=sqlserver`, ejecuta en orden las migraciones `001`–`004`
+antes de iniciar el backend. La cuenta SQL de la aplicación necesita permisos
+de lectura de `cv.SchemaMigrations` y DML sobre `cv.AdminSession`; la ejecución
+de migraciones corresponde a una cuenta con permisos DDL.
 
 ---
 
@@ -261,7 +276,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda; visor modal en escritorio y apertura directa en móviles para compatibilidad con el lector PDF del navegador |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos y rutas separadas: Funnel público (:443 → 8080) y Serve privado del tailnet (:8443 → 8081 → Express); Angular :4200 se muestra como servidor de desarrollo |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack actualizado con sesión administrativa compartida y seguridad Nginx; flujo de 9 pasos que incluye concurrencia optimista, rutas separadas Funnel/Serve y Angular :4200 como servidor de desarrollo |
 | — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil y tooltip del idioma de destino |
