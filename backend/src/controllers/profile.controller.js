@@ -1,10 +1,11 @@
 const path = require("path");
 const fs = require("fs");
-const { randomUUID } = require("crypto");
+const { randomUUID, createHmac, timingSafeEqual } = require("crypto");
 const multer = require("multer");
 const sharp = require("sharp");
 const { z } = require("zod");
 const { profileRepository } = require("../repositories/profile.repository");
+const { projectPublicProfile, visibleItems } = require("../utils/public-profile");
 
 const UPLOADS_DIR = path.join(__dirname, "../../public/uploads");
 
@@ -135,7 +136,7 @@ const UpdateProfileSchema = z.object({
 
 const getExperience = async (req, res) => {
   const { current } = req.query;
-  const experiences = (await profileRepository.read()).experience;
+  const experiences = visibleItems((await profileRepository.read()).experience);
   res.json(current === "true" ? experiences.filter((item) => item.current) : experiences);
 };
 
@@ -144,13 +145,59 @@ const getExperience = async (req, res) => {
 // Se trunca aquí para que JSON y SQL almacenen siempre el mismo valor
 // y el mismo visitante no se cuente dos veces al migrar entre repositorios.
 const USER_ID_MAX_LENGTH = 450;
+const VISITOR_COOKIE_NAME = "cv_visitor";
+const VISITOR_TOKEN_SECRET =
+  process.env.VISITOR_TOKEN_SECRET ||
+  process.env.ADMIN_PASSWORD ||
+  randomUUID();
+
+const signVisitorToken = (token) => {
+  return createHmac("sha256", VISITOR_TOKEN_SECRET).update(token).digest("hex");
+};
+
+const readVisitorCookie = (req) => {
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) return null;
+  const cookie = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${VISITOR_COOKIE_NAME}=`));
+  if (!cookie) return null;
+  const rawValue = decodeURIComponent(cookie.slice(cookie.indexOf("=") + 1));
+  const separator = rawValue.lastIndexOf(".");
+  if (separator < 1) return null;
+  const token = rawValue.slice(0, separator);
+  const signature = rawValue.slice(separator + 1);
+  if (!/^[0-9a-f]{64}$/i.test(signature)) return null;
+  const expected = signVisitorToken(token);
+  const signatureBuffer = Buffer.from(signature, "hex");
+  const expectedBuffer = Buffer.from(expected, "hex");
+  if (
+    signatureBuffer.length !== expectedBuffer.length ||
+    !timingSafeEqual(signatureBuffer, expectedBuffer)
+  ) {
+    return null;
+  }
+  return token;
+};
 
 const registerVisit = async (req, res) => {
-  const rawUserId = req.body?.userId;
-  if (!rawUserId || typeof rawUserId !== "string") {
-    return res.status(400).json({ error: "Falta userId" });
+  if (req.body?.cookieConsent !== true) {
+    return res.status(400).json({ error: "Se requiere consentimiento de cookies." });
   }
-  const userId = rawUserId.slice(0, USER_ID_MAX_LENGTH);
+
+  let userId = readVisitorCookie(req);
+  if (!userId) {
+    userId = randomUUID();
+    const signature = signVisitorToken(userId);
+    const cookieValue = encodeURIComponent(`${userId}.${signature}`);
+    const secure = req.secure ? "; Secure" : "";
+    res.setHeader(
+      "Set-Cookie",
+      `${VISITOR_COOKIE_NAME}=${cookieValue}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secure}`,
+    );
+  }
+  userId = userId.slice(0, USER_ID_MAX_LENGTH);
 
   try {
     // Si el repositorio expone registerVisit (SQL Server), lo usa directamente
@@ -196,13 +243,22 @@ const avatarUpload = multer({
   limits: { fileSize: 2 * 1024 * 1024 }, // 2 MB
 });
 
+const parseAvatarUpload = (req, res, next) => {
+  avatarUpload.single("avatar")(req, res, (error) => {
+    if (!error) return next();
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({ error: "El avatar no puede superar los 2 MB." });
+    }
+    if (error instanceof multer.MulterError) {
+      return res.status(400).json({ error: "Archivo de avatar inválido." });
+    }
+    return res.status(415).json({ error: error.message || "Tipo de archivo no permitido." });
+  });
+};
+
 const getFullProfile = async (req, res) => {
   const profile = await profileRepository.read();
-  const publicProfile = { ...profile };
-  delete publicProfile.pdfCertifications;
-  delete publicProfile.visits;
-  delete publicProfile.userIds;
-  res.json(publicProfile);
+  res.json(projectPublicProfile(profile));
 };
 
 const getPersonal = async (req, res) => {
@@ -213,15 +269,14 @@ const getPersonal = async (req, res) => {
 const getSkills = async (req, res) => {
   const profile = await profileRepository.read();
   const { category } = req.query;
-  const skills = category
-    ? profile.skills.filter((s) => s.category === category)
-    : profile.skills;
+  let skills = visibleItems(profile.skills);
+  if (category) skills = skills.filter((s) => s.category === category);
   res.json(skills);
 };
 
 const getProjects = async (req, res) => {
   const profile = await profileRepository.read();
-  let projects = profile.projects;
+  let projects = visibleItems(profile.projects);
   const { featured, category } = req.query;
   if (featured === "true") projects = projects.filter((p) => p.featured);
   if (category) projects = projects.filter((p) => p.category === category);
@@ -231,14 +286,14 @@ const getProjects = async (req, res) => {
 const getCertifications = async (req, res) => {
   const profile = await profileRepository.read();
   res.json({
-    certifications: profile.certifications,
-    achievements: profile.achievements,
+    certifications: visibleItems(profile.certifications),
+    achievements: visibleItems(profile.achievements),
   });
 };
 
 const getAcademic = async (req, res) => {
   const profile = await profileRepository.read();
-  res.json(profile.academic);
+  res.json(visibleItems(profile.academic));
 };
 
 // ── Avatar upload ─────────────────────────────────────────────────────────────
@@ -313,6 +368,9 @@ const updateProfile = async (req, res) => {
   }
 
   try {
+    const expectedEditVersion = req.headers["x-profile-version"] !== undefined
+      ? Number(req.headers["x-profile-version"])
+      : undefined;
     const merged = await profileRepository.update((current) => {
       const updatedProfile = { ...current, ...parsed.data };
       if (parsed.data.personal) {
@@ -326,9 +384,12 @@ const updateProfile = async (req, res) => {
       }
       if (parsed.data.academic) updatedProfile.academic = normalizeArray(parsed.data.academic);
       return updatedProfile;
-    });
+    }, expectedEditVersion);
     res.json(merged);
   } catch (error) {
+    if (error.code === "PROFILE_CONFLICT") {
+      return res.status(409).json({ error: "El perfil fue modificado por otra sesión. Recarga antes de guardar." });
+    }
     console.error("No se pudo guardar el perfil:", error);
     res.status(500).json({ error: "No se pudo guardar el perfil." });
   }
@@ -388,6 +449,7 @@ module.exports = {
   getCertifications,
   getAcademic,
   avatarUpload,
+  parseAvatarUpload,
   uploadAvatar,
   updateProfile,
   registerVisit,
