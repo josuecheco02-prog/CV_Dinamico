@@ -16,7 +16,10 @@ CV interactivo full-stack compuesto por:
 - En Angular, usa Signals para estado reactivo y `computed()` para valores derivados, siguiendo los patrones existentes en `ProfileStore`.
 - Mantén sincronizados el comportamiento y la documentación: revisa y actualiza `README.md` en cada cambio funcional; actualiza "Cómo funciona" cuando el cambio afecte la interfaz, el flujo de datos, la arquitectura o las capacidades descritas. No documentes funciones que aún no existen.
 - No agregues configuración ni afirmes que existe un despliegue hasta que se solicite explícitamente; el despliegue es un paso futuro.
-- Al instalar dependencias en backend, usa versiones exactas (`"zod": "3.24.4"`, no `"^3.24.4"`).
+- Al instalar o actualizar dependencias en backend, conserva versiones exactas en el `package.json`; evita rangos con `^` y actualizaciones no solicitadas.
+- Conserva los cambios de código dentro del repositorio salvo autorización explícita para modificar infraestructura, Tailscale, SQL Server, contenedores o servicios externos.
+- Las pruebas de seguridad y pentesting se limitan al entorno local autorizado. No pruebes producción ni hagas escaneo activo sin autorización expresa.
+- No cambies Tailscale Funnel o Serve; solicita autorización antes de modificar enlaces o red.
 
 ---
 
