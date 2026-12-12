@@ -1,5 +1,7 @@
 # CV Interactivo
 
+[![CI](https://github.com/josuecheco02-prog/CV_Dinamico/actions/workflows/ci.yml/badge.svg)](https://github.com/josuecheco02-prog/CV_Dinamico/actions/workflows/ci.yml)
+
 > Full Stack · Angular 20 + Express.js · Asistente IA simulado · Administración de perfil
 
 ---
