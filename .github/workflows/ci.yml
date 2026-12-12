@@ -109,12 +109,33 @@ jobs:
         with:
           node-version: '22'
       - name: Audit backend
-        run: npm audit --audit-level=high
         working-directory: backend
-        # Informativo por ahora; quitar cuando la auditoría esté limpia.
-        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=high --json > audit-backend.json
+          echo "BACKEND_AUDIT_STATUS=$?" >> "$GITHUB_ENV"
+          exit 0
       - name: Audit frontend
-        run: npm audit --audit-level=high
         working-directory: frontend
-        # Informativo por ahora; quitar cuando la auditoría esté limpia.
-        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=high --json > audit-frontend.json
+          echo "FRONTEND_AUDIT_STATUS=$?" >> "$GITHUB_ENV"
+          exit 0
+      - name: Upload audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-reports
+          path: |
+            backend/audit-backend.json
+            frontend/audit-frontend.json
+          if-no-files-found: error
+      - name: Enforce audit policy
+        shell: bash
+        run: |
+          if [ "${BACKEND_AUDIT_STATUS:-0}" != "0" ] || [ "${FRONTEND_AUDIT_STATUS:-0}" != "0" ]; then
+            echo "npm audit encontró vulnerabilidades incompatibles con el umbral high."
+            exit 1
+          fi
