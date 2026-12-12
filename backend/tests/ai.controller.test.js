@@ -177,3 +177,31 @@ test("section intents include the button that scrolls to the section", async () 
     sectionId: "skills",
   });
 });
+
+test("returns explicit fallbacks for empty experience and education collections", async () => {
+  await repository.write({
+    personal: { name: "Perfil vacío" },
+    bio: { summary: "Sin datos" },
+    experience: [],
+    academic: [],
+  });
+
+  const ask = async (query) => {
+    let responseBody;
+    await askAI(
+      { query: { query } },
+      {
+        status() {
+          return this;
+        },
+        json(body) {
+          responseBody = body;
+        },
+      },
+    );
+    return responseBody.answer;
+  };
+
+  assert.match(await ask("¿Dónde trabajas?"), /no hay experiencia laboral visible/);
+  assert.match(await ask("¿Dónde estudiaste?"), /no hay formación académica visible/);
+});

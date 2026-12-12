@@ -8,6 +8,12 @@ const authRoutes = require("../src/routes/auth.routes");
 const requireAuth = require("../src/middlewares/auth.middleware");
 const profileRoutes = require("../src/routes/profile.routes");
 const aiRoutes = require("../src/routes/ai.routes");
+const { profileRepository } = require("../src/repositories/profile.repository");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const profilePath = path.join(__dirname, "../src/data/profile.json");
+const originalProfileJson = fs.readFileSync(profilePath, "utf8");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -27,6 +33,7 @@ before(async () => {
 });
 
 after(async () => {
+  await profileRepository.write(JSON.parse(originalProfileJson));
   if (server) await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
@@ -65,6 +72,27 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   assert.equal(Object.hasOwn(publicProfile, "pdfCertifications"), false);
   assert.equal(Object.hasOwn(publicProfile, "visits"), false);
   assert.equal(Object.hasOwn(publicProfile, "userIds"), false);
+  const visitWithoutConsent = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ cookieConsent: false, userId: "attacker-chosen-id" }),
+  });
+  assert.equal(visitWithoutConsent.status, 400);
+  const visitWithConsent = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ cookieConsent: true, userId: "attacker-chosen-id" }),
+  });
+  assert.equal(visitWithConsent.status, 200);
+  const setCookie = visitWithConsent.headers.get("set-cookie");
+  assert.ok(setCookie);
+  const cookie = setCookie.split(";")[0];
+  const repeatedVisit = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({ cookieConsent: true, userId: "other-attacker-id" }),
+  });
+  assert.equal(repeatedVisit.status, 200);
   const backendSkills = await request("/api/profile/skills?category=backend");
   assert.equal(backendSkills.status, 200);
   assert.ok((await backendSkills.json()).every((skill) => skill.category === "backend"));
