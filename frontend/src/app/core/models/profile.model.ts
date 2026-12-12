@@ -130,6 +130,7 @@ export interface Achievement {
 }
 
 export interface Profile {
+  editVersion?: number;
   personal: Personal;
   bio: Bio;
   academic: Academic[];

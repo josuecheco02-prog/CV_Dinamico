@@ -195,12 +195,16 @@ export class EditProfileComponent {
     this.saveSuccess.set(false);
     this.http
       .put<Profile>(`${environment.api}/profile`, normalizedDraft, {
-        headers: { 'x-admin-token': this.auth.getToken() },
+        headers: {
+          'x-admin-token': this.auth.getToken(),
+          'x-profile-version': String(draft.editVersion ?? 0),
+        },
       })
       .subscribe({
         next: (updated) => {
           const mergedProfile = {
             ...normalizedDraft,
+            editVersion: updated.editVersion ?? normalizedDraft.editVersion,
             personal: {
               ...normalizedDraft.personal,
               avatar: updated.personal?.avatar ?? normalizedDraft.personal.avatar,
@@ -212,11 +216,10 @@ export class EditProfileComponent {
           setTimeout(() => this.saveSuccess.set(false), 2500);
         },
         error: (response: HttpErrorResponse) => {
-          this.saveError.set(
-            response.status === 401
-              ? 'sesionAdministrador'
-              : (response.error?.error ?? 'errorGuardar'),
-          );
+          let saveError = response.error?.error ?? 'errorGuardar';
+          if (response.status === 401) saveError = 'sesionAdministrador';
+          if (response.status === 409) saveError = 'perfilModificado';
+          this.saveError.set(saveError);
           this.saving.set(false);
         },
       });
