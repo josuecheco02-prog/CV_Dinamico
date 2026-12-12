@@ -6,6 +6,7 @@ const errorMiddleware = require("./middlewares/error.middleware");
 const profileRoutes = require("./routes/profile.routes");
 const aiRoutes = require("./routes/ai.routes");
 const authRoutes = require("./routes/auth.routes");
+const { sessionRepository } = require("./controllers/auth.controller");
 const {
   closeProfileRepository,
   initializeProfileRepository,
@@ -16,7 +17,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ── Middlewares ─────────────────────────────────────────────────────
-app.set("trust proxy", 1);
+const configuredTrustProxy = (process.env.TRUST_PROXY || "loopback, linklocal, uniquelocal")
+  .split(",")
+  .map((value) => value.trim())
+  .filter(Boolean);
+app.set("trust proxy", configuredTrustProxy);
 app.disable("x-powered-by");
 app.use(corsMiddleware);
 app.use(express.json());
@@ -41,10 +46,12 @@ app.use(errorMiddleware);
 const startServer = async () => {
   try {
     await initializeProfileRepository();
+    await sessionRepository.initialize();
   } catch (error) {
     console.error(`No se pudo inicializar el repositorio ${PROFILE_STORAGE}:`, error);
     try {
       await closeProfileRepository();
+      await sessionRepository.close();
     } catch (closeError) {
       console.error("No se pudo cerrar el repositorio después del error de inicio:", closeError);
     }
@@ -64,6 +71,7 @@ const startServer = async () => {
       if (error) console.error("No se pudo cerrar el servidor HTTP:", error);
       try {
         await closeProfileRepository();
+        await sessionRepository.close();
       } catch (closeError) {
         console.error("No se pudo cerrar el repositorio:", closeError);
         process.exitCode = 1;
