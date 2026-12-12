@@ -6,6 +6,7 @@ const sharp = require("sharp");
 const { z } = require("zod");
 const { profileRepository } = require("../repositories/profile.repository");
 const { projectPublicProfile, visibleItems } = require("../utils/public-profile");
+const { replaceFileAndPersist } = require("../services/transactional-file.service");
 
 const UPLOADS_DIR = path.join(__dirname, "../../public/uploads");
 
@@ -321,27 +322,32 @@ const uploadAvatar = async (req, res) => {
   }
 
   const tempPath = path.join(UPLOADS_DIR, `.avatar-${randomUUID()}.tmp`);
+  const finalPath = path.join(UPLOADS_DIR, "avatar.jpg");
+  const avatarPath = `/uploads/avatar.jpg?t=${Date.now()}`;
   try {
+    await fs.promises.mkdir(UPLOADS_DIR, { recursive: true });
     await fs.promises.writeFile(tempPath, optimizedAvatar, { flag: "wx" });
-    await fs.promises.rename(tempPath, path.join(UPLOADS_DIR, "avatar.jpg"));
+    await replaceFileAndPersist({
+      temporaryPath: tempPath,
+      targetPath: finalPath,
+      fileSystem: fs.promises,
+      persist: () =>
+        profileRepository.update((current) => {
+          current.personal.avatar = avatarPath;
+          return current;
+        }),
+    });
   } catch (error) {
-    await fs.promises.rm(tempPath, { force: true });
+    try {
+      await fs.promises.rm(tempPath, { force: true });
+    } catch (cleanupError) {
+      console.error("No se pudo limpiar el avatar temporal:", cleanupError);
+    }
     console.error("No se pudo guardar la imagen del avatar:", error);
     return res.status(500).json({ error: "No se pudo guardar la imagen del avatar." });
   }
 
   const baseUrl = `${req.protocol}://${req.get("host")}`;
-  const avatarPath = `/uploads/avatar.jpg?t=${Date.now()}`;
-
-  try {
-    await profileRepository.update((current) => {
-      current.personal.avatar = avatarPath;
-      return current;
-    });
-  } catch (error) {
-    console.error("No se pudo actualizar el perfil:", error);
-    return res.status(500).json({ error: "No se pudo actualizar el perfil." });
-  }
 
   res.json({ avatar: `${baseUrl}${avatarPath}` });
 };
