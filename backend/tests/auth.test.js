@@ -4,16 +4,34 @@ const express = require("express");
 
 process.env.ADMIN_PASSWORD = "test-admin-password";
 
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {
+  createJsonProfileRepository,
+  profileRepository,
+} = require("../src/repositories/profile.repository");
+const profilePath = path.join(__dirname, "../src/data/profile.json");
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "perfil-auth-test-"));
+const isolatedRepository = createJsonProfileRepository(
+  path.join(temporaryDirectory, "profile.json"),
+);
+isolatedRepository.write(JSON.parse(fs.readFileSync(profilePath, "utf8")));
+const originalRepositoryMethods = {
+  read: profileRepository.read,
+  write: profileRepository.write,
+  update: profileRepository.update,
+};
+Object.assign(profileRepository, {
+  read: isolatedRepository.read,
+  write: isolatedRepository.write,
+  update: isolatedRepository.update,
+});
+
 const authRoutes = require("../src/routes/auth.routes");
 const requireAuth = require("../src/middlewares/auth.middleware");
 const profileRoutes = require("../src/routes/profile.routes");
 const aiRoutes = require("../src/routes/ai.routes");
-const { profileRepository } = require("../src/repositories/profile.repository");
-const fs = require("node:fs");
-const path = require("node:path");
-
-const profilePath = path.join(__dirname, "../src/data/profile.json");
-const originalProfileJson = fs.readFileSync(profilePath, "utf8");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -33,10 +51,11 @@ before(async () => {
 });
 
 after(async () => {
-  await profileRepository.write(JSON.parse(originalProfileJson));
   if (server) await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+  Object.assign(profileRepository, originalRepositoryMethods);
+  fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 });
 
 test("enforces one admin session, authorized logout, and failed-login limit", async () => {
@@ -212,12 +231,12 @@ test("expires an administrative session after the configured TTL", async () => {
   const authController = require("../src/controllers/auth.controller");
   const isolatedAuth = authController.createAuthController();
   let token;
-  isolatedAuth.login(
+  await isolatedAuth.login(
     { body: { password: "test-admin-password" }, rateLimit: undefined },
     { json: (payload) => { token = payload.token; } },
   );
   assert.ok(token);
-  assert.equal(isolatedAuth.validateToken(token), true);
+  assert.equal(await isolatedAuth.validateToken(token), true);
   await new Promise((resolve) => setTimeout(resolve, 1100));
-  assert.equal(isolatedAuth.validateToken(token), false);
+  assert.equal(await isolatedAuth.validateToken(token), false);
 });

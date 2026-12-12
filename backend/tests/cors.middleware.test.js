@@ -52,3 +52,17 @@ test("rejects an unauthorized origin with 403 and no CORS header", async () => {
   assert.equal(response.headers.get("access-control-allow-origin"), null);
   assert.deepEqual(await response.json(), { error: "Origen no permitido." });
 });
+
+test("allows the profile version header in cross-origin preflight requests", async () => {
+  const response = await fetch(`${baseUrl}/health`, {
+    method: "OPTIONS",
+    headers: {
+      Origin: "http://localhost:8080",
+      "Access-Control-Request-Method": "PUT",
+      "Access-Control-Request-Headers": "x-profile-version,x-admin-token",
+    },
+  });
+
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("access-control-allow-headers"), /x-profile-version/i);
+});
