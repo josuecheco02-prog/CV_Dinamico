@@ -103,10 +103,6 @@ jobs:
   audit:
     name: Auditoría — dependencias npm
     runs-on: ubuntu-latest
-    # Informativo por ahora: reporta vulnerabilidades altas/críticas sin
-    # bloquear el merge. Cuando el reporte salga limpio, quitar esta línea
-    # para que sí bloquee.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -115,6 +111,10 @@ jobs:
       - name: Audit backend
         run: npm audit --audit-level=high
         working-directory: backend
+        # Informativo por ahora; quitar cuando la auditoría esté limpia.
+        continue-on-error: true
       - name: Audit frontend
         run: npm audit --audit-level=high
         working-directory: frontend
+        # Informativo por ahora; quitar cuando la auditoría esté limpia.
+        continue-on-error: true
