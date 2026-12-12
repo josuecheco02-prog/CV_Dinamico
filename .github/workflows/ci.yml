@@ -100,6 +100,74 @@ jobs:
       - name: Build frontend image
         run: docker build -t cv-frontend:ci ./frontend
 
+  docker-integration:
+    name: Docker Compose — integración pública y administrativa
+    runs-on: ubuntu-latest
+    env:
+      ADMIN_PASSWORD: ci-admin-password-2026
+      FRONTEND_URL: http://localhost:8080,http://localhost:8081
+      ADMIN_FRONTEND_URL: http://localhost:8081
+      PROFILE_STORAGE: json
+      TRUST_PROXY: loopback,linklocal,uniquelocal
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar Compose
+        run: docker compose up -d --build
+      - name: Esperar y validar superficies
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              docker compose ps
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" = "200"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' -X PUT http://127.0.0.1:8080/api/profile)" = "403"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/auth/session)" = "403"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/api/profile)" = "200"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' -X PUT -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:8081/api/profile)" = "401"
+
+          login="$(curl --fail --silent \
+            -H 'Origin: http://localhost:8081' \
+            -H 'Content-Type: application/json' \
+            --data '{"password":"ci-admin-password-2026"}' \
+            http://127.0.0.1:8081/api/auth/login)"
+          token="$(node -e 'let d=\"\";process.stdin.on(\"data\",c=>d+=c).on(\"end\",()=>process.stdout.write(JSON.parse(d).token||\"\"))' <<<"$login")"
+          test -n "$token"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -H 'Origin: http://localhost:8081' \
+            -H \"x-admin-token: $token\" \
+            http://127.0.0.1:8081/api/auth/session)" = "200"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            -X PUT \
+            -H 'Origin: http://localhost:8081' \
+            -H 'Content-Type: application/json' \
+            -H \"x-admin-token: $token\" \
+            --data '{"personal":{"name":"CI Persistencia"}}' \
+            http://127.0.0.1:8081/api/profile)" = "200"
+          curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"
+
+          docker compose restart backend
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" = "200"
+          curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"
+      - name: Limpiar Compose
+        if: always()
+        run: docker compose down -v --remove-orphans
+
   audit:
     name: Auditoría — dependencias npm
     runs-on: ubuntu-latest
