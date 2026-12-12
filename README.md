@@ -140,7 +140,7 @@ perfil/
 | `GET` | `/api/profile/academic` | Formación académica | Público |
 | `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | Público |
 | `GET` | `/api/profile/visits` | Total de visitas únicas | Admin |
-| `POST` | `/api/profile/visit` | Registra visita con consentimiento de cookies — `{ userId }` | Público |
+| `POST` | `/api/profile/visit` | Registra una visita consentida con cookie firmada — `{ cookieConsent: true }` | Público (rate limit) |
 | `PUT` | `/api/profile` | Guarda perfil completo (validado con Zod) | Admin |
 | `POST` | `/api/profile/skills` | Agrega un skill | Admin |
 | `POST` | `/api/profile/experience` | Agrega una experiencia | Admin |
@@ -170,9 +170,13 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Rate limit en IA | 30 consultas / min por IP (`ai.routes.js`) |
 | Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `HSTS` |
 | CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200; orígenes rechazados reciben 403 |
-| `userId` truncado a 450 chars | `profile.controller.js` — consistencia entre JSON y SQL Server |
+| Proyección pública filtrada | `public-profile.js` — oculta colecciones con `visible: false` y datos privados |
+| Visitantes deduplicados y firmados | `profile.controller.js` — cookie HttpOnly firmada, consentimiento backend y 20 solicitudes / 10 min |
 | Sesión admin única en memoria | `auth.controller.js` — fábrica `createAuthController()` |
 | Magic bytes validados en PDF | `pdf-certification.controller.js` — verifica `%PDF-` |
+| Caché SQL invalidada tras escrituras | `sqlserver-profile.repository.js` — perfil, visitas y colecciones usan datos inmediatos |
+| Concurrencia optimista | `ProfileState.EditVersion` / `editVersion` — respuestas HTTP 409 ante escrituras obsoletas |
+| Avatar con errores específicos | `profile.controller.js` — 413 por tamaño, 400/415 por archivo o MIME inválido |
 | Superficies públicas y administrativas separadas | Funnel público `443` usa `8080`; Serve privado del tailnet `8443` enruta al panel administrativo `8081` |
 | Origen administrativo permitido | `admin-origin.middleware.js` — operaciones críticas requieren un origen en `ADMIN_FRONTEND_URL` |
 | Expiración corta de sesión | `auth.controller.js` — TTL configurable por `ADMIN_SESSION_TTL_MS` (30 minutos por defecto) |
@@ -204,9 +208,10 @@ ProfileStore (Angular)
 
 Visitante acepta cookies
      │
-     ▼  POST /api/profile/visit  { userId }
+     ▼  POST /api/profile/visit  { cookieConsent: true }
 Express  ──→  SQL: registerVisit() directo en UserVisitors + ProfileState
              JSON: update() del repositorio
+             Cookie HttpOnly firmada para deduplicar el visitante
 
 Visitante se acerca a Certificaciones PDF
      │
