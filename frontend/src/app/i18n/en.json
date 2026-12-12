@@ -288,6 +288,7 @@
   "telefonoDebe": "The phone number must contain exactly 10 digits.",
   "sesionAdministrador": "The admin session expired. Sign in again to save.",
   "errorGuardar": "Could not save. Please try again.",
+  "perfilModificado": "The profile was modified by another session. Reload before saving.",
   "numeroVisitas": "Number of unique visits",
   "visitas": "Visits:",
   "frontend": "Frontend",

@@ -287,6 +287,7 @@
   "telefonoDebe": "El teléfono debe contener exactamente 10 dígitos.",
   "sesionAdministrador": "La sesión de administrador expiró. Inicia sesión nuevamente para guardar.",
   "errorGuardar": "Error al guardar. Inténtalo de nuevo.",
+  "perfilModificado": "El perfil fue modificado por otra sesión. Recarga antes de guardar.",
   "numeroVisitas": "Número de visitas únicas",
   "visitas": "Visitas:",
   "frontend": "frontend",
