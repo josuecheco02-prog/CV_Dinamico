@@ -580,6 +580,7 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
           throw error;
         }
         const updatedProfile = mutate(profile);
+        updatedProfile.editVersion = Number(profile.editVersion ?? 0) + 1;
         await replaceProfile(transaction, driver, updatedProfile);
         return updatedProfile;
       }).then((result) => {
