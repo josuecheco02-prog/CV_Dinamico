@@ -31,7 +31,30 @@ test("reads, updates, and atomically persists the JSON profile", async () => {
     personal: { name: "Test profile" },
     visits: 1,
     userIds: ["visitor-1"],
+    editVersion: 2,
   });
   assert.deepEqual(updatedProfile, await repository.read());
   assert.deepEqual(fs.readdirSync(temporaryDirectory), ["profile.json"]);
+});
+
+test("rejects stale JSON profile updates with a conflict", async () => {
+  await repository.write({
+    personal: { name: "Versión inicial" },
+    visits: 0,
+    userIds: [],
+  });
+  const firstVersion = (await repository.read()).editVersion;
+
+  await repository.update((profile) => {
+    profile.personal.name = "Primera edición";
+    return profile;
+  }, firstVersion);
+
+  assert.throws(
+    () => repository.update((profile) => {
+      profile.personal.name = "Edición obsoleta";
+      return profile;
+    }, firstVersion),
+    (error) => error.code === "PROFILE_CONFLICT",
+  );
 });

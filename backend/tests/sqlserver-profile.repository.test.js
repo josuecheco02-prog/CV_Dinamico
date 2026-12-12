@@ -150,7 +150,7 @@ test("requires the profile translation migration before activating SQL storage",
       request() {
         return {
           query: async () => ({
-            recordsets: [[{ version: 1 }], [{ isInitialized: true }]],
+          recordsets: [[{ version: 1 }, { version: 3 }], [{ isInitialized: true }]],
           }),
         };
       }
@@ -159,5 +159,55 @@ test("requires the profile translation migration before activating SQL storage",
   const repository = createSqlServerProfileRepository({}, driver);
 
   await assert.rejects(repository.initialize(), /migración de traducciones/);
+  await repository.close();
+});
+
+test("invalidateCache forces an immediate SQL profile refresh", async () => {
+  let readCalls = 0;
+  const driver = {
+    ConnectionPool: class {
+      async connect() {
+        return this;
+      }
+      async close() {}
+      request() {
+        return {
+          query: async () => {
+            readCalls += 1;
+            return {
+              recordsets: [
+                [{ visits: readCalls, isInitialized: true, editVersion: readCalls }],
+                [{
+                  name: "Perfil",
+                  role: "Rol",
+                  tagline: "Tag",
+                  location: "Lugar",
+                  email: "correo@example.com",
+                  phone: "555",
+                  avatar: "/uploads/avatar.jpg",
+                  socialsJson: "{}",
+                }],
+                [{ summary: "Bio", highlightsJson: "[]" }],
+                [], [], [], [], [], [], [], [],
+                [],
+                [],
+              ],
+            };
+          },
+        };
+      }
+    },
+  };
+  const repository = createSqlServerProfileRepository({}, driver);
+
+  const first = await repository.readCached();
+  const second = await repository.readCached();
+  assert.equal(readCalls, 1);
+  assert.equal(second.visits, first.visits);
+
+  repository.invalidateCache();
+  const refreshed = await repository.readCached();
+  assert.equal(readCalls, 2);
+  assert.equal(refreshed.visits, 2);
   await repository.close();
 });
