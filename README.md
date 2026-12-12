@@ -276,7 +276,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda; visor modal en escritorio y apertura directa en móviles para compatibilidad con el lector PDF del navegador |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack actualizado con sesión administrativa compartida y seguridad Nginx; flujo de 9 pasos que incluye concurrencia optimista, rutas separadas Funnel/Serve y Angular :4200 como servidor de desarrollo |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack actualizado con sesión administrativa compartida y seguridad Nginx; flujo de 9 pasos que incluye concurrencia optimista, rutas separadas Funnel/Serve y Angular :4200 como servidor de desarrollo; diagrama adaptable que se apila cuando el ancho disponible no permite mostrar todos los nodos |
 | — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
 | — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil y tooltip del idioma de destino |
