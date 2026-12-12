@@ -144,13 +144,13 @@ jobs:
           test -n "$token"
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
             -H 'Origin: http://localhost:8081' \
-            -H \"x-admin-token: $token\" \
+            -H "x-admin-token: $token" \
             http://127.0.0.1:8081/api/auth/session)" = "200"
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
             -X PUT \
             -H 'Origin: http://localhost:8081' \
             -H 'Content-Type: application/json' \
-            -H \"x-admin-token: $token\" \
+            -H "x-admin-token: $token" \
             --data '{"personal":{"name":"CI Persistencia"}}' \
             http://127.0.0.1:8081/api/profile)" = "200"
           curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"
