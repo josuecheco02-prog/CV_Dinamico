@@ -2,7 +2,7 @@
 
 ## Estado
 
-- Estado: Entrega 2 verificada
+- Estado: Entrega 4 verificada
 - Fecha de creación: 2026-12-12
 - Revisión base: commit `4095d7d`, rama `master`
 - Fuente: `auditoria_CV_Dinamico_hallazgos.md`
@@ -30,20 +30,20 @@ Estrategia:
 | F-07 | P1 | Verificado | 1 |
 | F-17 | P1 | Verificado | 1 |
 | F-01 | P2 | Verificado | 2 |
-| F-02 | P2 | Pendiente | 3 |
+| F-02 | P2 | Verificado | 3 |
 | F-08 | P2 | Verificado | 2 |
 | F-09 | P2 | Verificado | 2 |
-| F-10 | P2 | Pendiente | 3 |
+| F-10 | P2 | Verificado | 3 |
 | F-13 | P2 | Verificado | 2 |
-| F-14 | P2 | Pendiente | 3 |
-| F-18 | P2 | Pendiente | 4 |
-| F-03 | P3 | Pendiente | 4 |
-| F-04 | P3 | Pendiente | 4 |
-| F-12 | P3 | Pendiente | 4 |
-| F-15 | P3 | Pendiente | 4 |
-| F-16 | P3 | Pendiente | 4 |
-| F-19 | P3 | Pendiente | 4 |
-| F-20 | P3 | Pendiente | 4 |
+| F-14 | P2 | Verificado | 3 |
+| F-18 | P2 | Verificado | 4 |
+| F-03 | P3 | Verificado | 4 |
+| F-04 | P3 | Verificado | 4 |
+| F-12 | P3 | Verificado | 4 |
+| F-15 | P3 | Verificado | 4 |
+| F-16 | P3 | Verificado | 4 |
+| F-19 | P3 | Verificado | 4 |
+| F-20 | P3 | Verificado | 4 |
 
 Estados permitidos: Pendiente, En progreso, Bloqueado, Verificado.
 
@@ -175,11 +175,14 @@ Archivos relacionados:
 
 ### F-02 — Sesión administrativa compartida
 
-- [ ] Elegir SQL Server o Redis como almacén compartido.
-- [ ] Persistir token activo y expiración.
-- [ ] Mantener una sola sesión administrativa activa.
-- [ ] Implementar expiración y revocación.
-- [ ] Probar reinicio y más de una instancia.
+- [x] Elegir SQL Server como almacén compartido.
+- [x] Persistir hash del token activo y expiración.
+- [x] Mantener una sola sesión administrativa activa.
+- [x] Implementar expiración deslizante y revocación.
+- [x] Probar reinicio simulado y más de una instancia.
+
+La migración `004-admin-session.sql` debe ejecutarse después de `003`.
+La cuenta de aplicación necesita permisos DML sobre `cv.AdminSession`.
 
 Archivos relacionados:
 
@@ -188,11 +191,16 @@ Archivos relacionados:
 
 ### F-14 — Protección del token administrativo
 
-- [ ] Evaluar cookie `HttpOnly`, `Secure` y `SameSite`.
-- [ ] Añadir protección CSRF si se usa cookie.
-- [ ] Revisar CORS y proxy administrativo.
-- [ ] Si permanece `sessionStorage`, reforzar CSP y prevención XSS.
-- [ ] Probar expiración y restauración de sesión.
+- [x] Evaluar cookie `HttpOnly`, `Secure` y `SameSite`; se mantiene `sessionStorage`.
+- [x] No se introduce cookie administrativa, por lo que no se requiere CSRF nuevo.
+- [x] Permitir `x-profile-version` en el preflight CORS.
+- [x] Reforzar CSP con `script-src-attr 'none'` en Nginx público y administrativo.
+- [x] Verificar la salida Angular de producción; desactivar `inlineCritical` evita un `onload` inline bloqueado por la CSP.
+- [x] Probar expiración y restauración de sesión.
+
+El token en `sessionStorage` no es HttpOnly. `script-src-attr 'none'` bloquea
+handlers HTML inline, pero no evita que código JavaScript ejecutado en el
+origen acceda al token; la prevención de XSS sigue siendo necesaria.
 
 Archivo relacionado:
 
@@ -200,12 +208,12 @@ Archivo relacionado:
 
 ### F-10 — Consistencia entre archivos y base de datos
 
-- [ ] Usar archivos temporales o versionados.
-- [ ] Confirmar primero la persistencia necesaria.
-- [ ] Añadir compensación ante fallos parciales.
-- [ ] Evitar referencias rotas y archivos huérfanos.
-- [ ] Revisar avatar y certificados PDF.
-- [ ] Simular fallos de filesystem y base de datos.
+- [x] Usar archivos temporales y copias de respaldo temporales.
+- [x] Mantener la compensación de persistencia si falla la escritura de metadatos.
+- [x] Restaurar el archivo original ante fallos parciales.
+- [x] Evitar referencias rotas en avatar y certificados PDF.
+- [x] Revisar flujos de avatar y certificados PDF.
+- [x] Simular fallos de filesystem y persistencia de metadatos.
 
 Archivos relacionados:
 
@@ -216,11 +224,11 @@ Archivos relacionados:
 
 ### F-18 — Prueba integral de Docker Compose
 
-- [ ] Levantar Compose en CI.
-- [ ] Validar healthchecks.
-- [ ] Comprobar comunicación Nginx/backend.
-- [ ] Comprobar persistencia.
-- [ ] Detener y limpiar el entorno temporal.
+- [x] Levantar Compose en CI.
+- [x] Validar healthchecks.
+- [x] Comprobar comunicación Nginx/backend.
+- [x] Comprobar persistencia.
+- [x] Detener y limpiar el entorno temporal.
 
 Archivo relacionado:
 
@@ -228,13 +236,13 @@ Archivo relacionado:
 
 ### F-20 — Pruebas de superficies Nginx
 
-- [ ] Público: `GET /api/profile` responde 200.
-- [ ] Público: `PUT /api/profile` responde 403.
-- [ ] Público: `GET /api/auth/session` responde 403.
-- [ ] Administrativo: `GET /api/profile` responde 200.
-- [ ] Administrativo sin token responde 401.
-- [ ] Administrativo con token válido funciona.
-- [ ] Verificar exposición de puertos en el host.
+- [x] Público: `GET /api/profile` responde 200.
+- [x] Público: `PUT /api/profile` responde 403.
+- [x] Público: `GET /api/auth/session` responde 403.
+- [x] Administrativo: `GET /api/profile` responde 200.
+- [x] Administrativo sin token responde 401.
+- [x] Administrativo con token válido funciona.
+- [x] Verificar exposición de puertos en el host.
 
 Archivo relacionado:
 
@@ -242,8 +250,8 @@ Archivo relacionado:
 
 ### F-03 — Comparación de contraseña
 
-- [ ] Normalizar ambos valores mediante hashes de longitud fija.
-- [ ] Comparar los buffers con `timingSafeEqual`.
+- [x] Normalizar ambos valores mediante hashes de longitud fija.
+- [x] Comparar los buffers con `timingSafeEqual`.
 
 Archivo relacionado:
 
@@ -251,9 +259,9 @@ Archivo relacionado:
 
 ### F-04 — Endurecer CSP
 
-- [ ] Evaluar hashes o nonces.
-- [ ] Retirar `script-src 'unsafe-inline'` cuando Angular sea compatible.
-- [ ] Verificar scripts legítimos y componentes de terceros.
+- [x] Evaluar hashes o nonces.
+- [x] Retirar `script-src 'unsafe-inline'` cuando Angular sea compatible.
+- [x] Verificar scripts legítimos y componentes de terceros.
 
 Archivo relacionado:
 
@@ -261,9 +269,9 @@ Archivo relacionado:
 
 ### F-12 — Alcance del repositorio JSON
 
-- [ ] Mantener JSON únicamente para una instancia.
-- [ ] Usar SQL Server para despliegues escalables.
-- [ ] Documentar la limitación si JSON continúa disponible.
+- [x] Mantener JSON únicamente para una instancia.
+- [x] Usar SQL Server para despliegues escalables.
+- [x] Documentar la limitación si JSON continúa disponible.
 
 Archivo relacionado:
 
@@ -271,9 +279,9 @@ Archivo relacionado:
 
 ### F-15 — Reducir responsabilidades del editor
 
-- [ ] Extraer borrador y normalización a una clase o servicio pequeño.
-- [ ] Extraer persistencia si existe una responsabilidad medible.
-- [ ] Mantener el componente como coordinador de UI.
+- [x] Extraer borrador y normalización a una clase o servicio pequeño.
+- [x] Extraer persistencia si existe una responsabilidad medible.
+- [x] Mantener el componente como coordinador de UI.
 
 Archivo relacionado:
 
@@ -281,9 +289,9 @@ Archivo relacionado:
 
 ### F-16 — Limitar historial del chat
 
-- [ ] Definir un máximo, recomendado 50 mensajes.
-- [ ] Implementar el recorte conservando contexto suficiente.
-- [ ] Probar conversaciones largas.
+- [x] Definir un máximo, recomendado 50 mensajes.
+- [x] Implementar el recorte conservando contexto suficiente.
+- [x] Probar conversaciones largas.
 
 Archivo relacionado:
 
@@ -291,10 +299,10 @@ Archivo relacionado:
 
 ### F-19 — Configurar trust proxy
 
-- [ ] Identificar la topología real de proxies.
-- [ ] Configurar ranges o proxies concretos.
-- [ ] Restringir acceso directo al backend.
-- [ ] Verificar límites de IP y rate limiting.
+- [x] Identificar la topología real de proxies.
+- [x] Configurar ranges o proxies concretos.
+- [x] Restringir acceso directo al backend.
+- [x] Verificar límites de IP y rate limiting.
 
 Archivo relacionado:
 
@@ -302,24 +310,11 @@ Archivo relacionado:
 
 ## Plan de gestión de Dependabot
 
-No mezclar 17 PR de actualización con una entrega funcional grande.
-
-- [ ] Clasificar PR por severidad y alcance.
-- [ ] Priorizar vulnerabilidades altas o críticas.
-- [ ] Mantener Angular 20 sin actualizar a versiones mayores durante
-  remediaciones funcionales.
-- [ ] Integrar actualizaciones compatibles en lotes de pocas dependencias.
-- [ ] Investigar cada bloqueo de instalación y documentar su causa.
-- [ ] Cerrar o diferir migraciones mayores como migraciones separadas.
-- [ ] Ejecutar lint, backend tests y frontend build después de cada lote.
-
-Lotes sugeridos:
-
-1. Dependencias con vulnerabilidades confirmadas.
-2. Dependencias menores y parches sin migración.
-3. Dependencias mayores separadas y migraciones planificadas.
-
-No actualizar Angular de 20 a 22 dentro del plan de hallazgos.
+El procedimiento, la clasificación de riesgo, los lotes, la plantilla de
+decisión y el registro de PR se mantienen en el
+[plan de seguimiento de Dependabot](./plan-seguimiento-dependabot.md).
+Mantener Angular 20 como línea estable y no mezclar actualizaciones mayores
+con entregas funcionales.
 
 ## Validación obligatoria por entrega
 
@@ -350,7 +345,8 @@ Registrar en este documento:
 
 | Fecha | Hallazgos completados | Validaciones | Observaciones |
 |---|---|---|---|
-|  |  |  |  |
+| 2026-12-12 | F-14 — revalidación visual de CSP | Build Angular y frontend Docker; estilos computados correctos en `8080`, `8081`, Funnel `443` y Serve `8443` | CSS cargado sin handler inline; CSP intacta y sin errores de consola en cargas nuevas |
+| 2026-12-12 | F-03, F-04, F-12, F-15, F-16, F-18, F-19, F-20 | `npm.cmd run lint`, `npm.cmd test --prefix backend`, `npm.cmd run build --prefix frontend`, `docker compose config` y matriz local Compose | Entrega 4 verificada: 31 pruebas backend pasan, build Angular pasa con advertencias presupuestarias existentes, Compose levanta ambos servicios y valida rutas públicas/admin, persistencia JSON tras reinicio y limpieza |
 
 ## Criterio de cierre
 
