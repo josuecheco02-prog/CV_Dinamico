@@ -111,6 +111,8 @@ jobs:
       TRUST_PROXY: loopback,linklocal,uniquelocal
     steps:
       - uses: actions/checkout@v5
+      - name: Preparar permisos de datos para Compose
+        run: chmod -R a+rwX backend/src/data backend/public/uploads
       - name: Levantar Compose
         run: docker compose up -d --build
       - name: Esperar y validar superficies
