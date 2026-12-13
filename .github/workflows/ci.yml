@@ -157,13 +157,18 @@ jobs:
 
           docker compose restart backend
           for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null; then
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null &&
+              test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" = "200" &&
+              curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"; then
               break
+            fi
+            if [ "$attempt" = "30" ]; then
+              docker compose ps
+              docker compose logs backend frontend
+              exit 1
             fi
             sleep 2
           done
-          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" = "200"
-          curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"
       - name: Limpiar Compose
         if: always()
         run: docker compose down -v --remove-orphans
