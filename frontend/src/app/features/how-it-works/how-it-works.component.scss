@@ -335,10 +335,20 @@
   }
 }
 
-/* Tema claro: el amarillo del nodo de datos (#f6e05e) no se distingue
-   sobre fondo claro; se oscurece a ámbar para mantener contraste. */
+/* Tema claro: los colores de nodo pensados para fondo oscuro no alcanzan
+   contraste sobre la superficie clara (#e8e8f4); se oscurecen solo aquí.
+   Contraste del badge resultante: todos ≥ 4.5:1. */
 :host-context(html.theme-light) {
+  .how__arch-node--tailscale {
+    --node-color: #075985;
+  }
+  .how__arch-node--express {
+    --node-color: #166534;
+  }
+  .how__arch-node--nginx {
+    --node-color: #006b27;
+  }
   .how__arch-node--data {
-    --node-color: #b45309;
+    --node-color: #92400e;
   }
 }
