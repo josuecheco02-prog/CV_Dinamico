@@ -53,6 +53,11 @@ const AcademicItemSchema = z.object({
   translations: TranslationsSchema,
 }).partial({ translations: true });
 
+const SkillReferenceSchema = z.object({
+  label: z.string().max(200),
+  target: z.enum(["projects", "experience"]),
+});
+
 const SkillItemSchema = z.object({
   id: z.string().max(100),
   name: z.string().max(200),
@@ -61,6 +66,8 @@ const SkillItemSchema = z.object({
   icon: z.string().max(200),
   order: z.number().int(),
   visible: z.boolean(),
+  references: z.array(SkillReferenceSchema).max(10).optional(),
+  evidence: z.string().max(500).optional(),
   translations: TranslationsSchema,
 }).partial({ translations: true });
 

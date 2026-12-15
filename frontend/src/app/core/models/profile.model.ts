@@ -49,6 +49,13 @@ export interface Academic {
 export type SkillCategory = 'frontend' | 'backend' | 'devops' | 'tools' | 'soft';
 export type SkillLevel = 'basic' | 'intermediate' | 'advanced' | 'expert';
 
+export type SkillReferenceTarget = 'projects' | 'experience';
+
+export interface SkillReference {
+  label: string;
+  target: SkillReferenceTarget;
+}
+
 export interface Skill {
   id: string;
   name: string;
@@ -57,6 +64,8 @@ export interface Skill {
   icon: string;
   order: number;
   visible: boolean;
+  references?: SkillReference[];
+  evidence?: string;
   translations?: ProfileTranslations;
 }
 

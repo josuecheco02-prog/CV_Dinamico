@@ -1,5 +1,9 @@
-import { Component, inject } from '@angular/core';
-import { SkillCategory, SkillLevel } from '../../core/models/profile.model';
+import { Component, computed, inject } from '@angular/core';
+import {
+  SkillCategory,
+  SkillLevel,
+  SkillReferenceTarget,
+} from '../../core/models/profile.model';
 import { ProfileStore } from '../../core/services/profile.store';
 import { BadgeComponent } from '../../shared/components/badge/badge.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -44,6 +48,15 @@ interface LevelOption {
 })
 export class SkillsComponent {
   readonly store = inject(ProfileStore);
+
+  // Nivel más alto primero; dentro del mismo nivel se conserva el orden del perfil.
+  readonly sortedSkills = computed(() =>
+    [...this.store.skills()].sort((a, b) => LEVEL_ORDER[b.level] - LEVEL_ORDER[a.level]),
+  );
+
+  scrollToSection(target: SkillReferenceTarget): void {
+    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   readonly categories: CategoryOption[] = [
     { value: 'all', label: 'todasSkills' },

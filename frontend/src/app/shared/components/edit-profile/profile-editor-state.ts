@@ -13,6 +13,7 @@ import {
   Skill,
   SkillCategory,
   SkillLevel,
+  SkillReference,
   Social,
 } from '../../../core/models/profile.model';
 import { ProfileEditorListState } from './profile-editor-list-state';
@@ -229,6 +230,38 @@ export class ProfileEditorState {
       ...draft,
       skills: this.normalizeItems(
         draft.skills.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+      ),
+    }));
+  }
+
+  // Referencias como texto: "Etiqueta:projects, Otra:experience".
+  // Sin sufijo de sección se asume "projects".
+  skillReferencesText(skill: Skill): string {
+    return (skill.references ?? []).map((ref) => `${ref.label}:${ref.target}`).join(', ');
+  }
+
+  updateSkillReferences(index: number, text: string): void {
+    const references: SkillReference[] = text
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((part): SkillReference => {
+        const separator = part.lastIndexOf(':');
+        const target = separator >= 0 ? part.slice(separator + 1).trim() : '';
+        if (target === 'projects' || target === 'experience') {
+          return { label: part.slice(0, separator).trim(), target };
+        }
+        return { label: part, target: 'projects' as const };
+      })
+      .filter((ref) => ref.label.length > 0);
+    this.updateSkill(index, 'references', references.length ? references : undefined);
+  }
+
+  updateSkillTranslation(index: number, field: 'evidence', value: string): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      skills: draft.skills.map((item, i) =>
+        i === index ? this.setTranslation(item, field, value) : item,
       ),
     }));
   }

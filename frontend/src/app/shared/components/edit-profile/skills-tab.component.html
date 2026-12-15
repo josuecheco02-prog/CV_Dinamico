@@ -52,6 +52,28 @@
                       }
                     </select>
                   </div>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'referenciasSkill' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="editor.skillReferencesText(skill)"
+                      (change)="editor.updateSkillReferences(i, $any($event.target).value)"
+                      [placeholder]="'referenciasSkillAyuda' | translate"
+                    />
+                  </label>
+                  <label class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'evidenciaSkill' | translate }}</span>
+                    <input
+                      class="ep-input"
+                      [ngModel]="skill.evidence ?? ''"
+                      (ngModelChange)="editor.updateSkill(i, 'evidence', $event || undefined)"
+                    />
+                  </label>
+                  <app-profile-translation-field
+                    [label]="'evidenciaSkill'"
+                    [value]="editor.translationValue(skill, 'evidence')"
+                    (valueChange)="editor.updateSkillTranslation(i, 'evidence', $event)"
+                  />
                 </div>
                 }
                 <app-button class="ep-card__remove" variant="secondary" tone="danger" [compact]="true" (clicked)="editor.removeSkill(i)">
