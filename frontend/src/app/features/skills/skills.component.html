@@ -52,23 +52,42 @@
                   <span class="skills__dot" [class.skills__dot--filled]="dot === 1"></span>
                 }
               </div>
-              @if (skill.references?.length) {
-                <p class="skills__refs">
-                  <span class="skills__refs-label">{{ 'aplicadaEn' | translate }}</span>
-                  @for (ref of skill.references; track $index; let last = $last) {
-                    <button
-                      type="button"
-                      class="skills__ref"
-                      (click)="scrollToSection(ref.target)"
-                    >
-                      {{ ref.label }}</button
-                    >@if (!last) {
-                      <span class="skills__ref-sep">·</span>
-                    }
+              @if (skill.references?.length || skill.evidence) {
+                <div
+                  #detailBlock
+                  class="skills__detail"
+                  [class.skills__detail--expanded]="expandedIds().has(skill.id)"
+                  [attr.data-skill-id]="skill.id"
+                >
+                  @if (skill.references?.length) {
+                    <p class="skills__refs">
+                      <span class="skills__refs-label">{{ 'aplicadaEn' | translate }}</span>
+                      @for (ref of skill.references; track $index; let last = $last) {
+                        <button
+                          type="button"
+                          class="skills__ref"
+                          (click)="scrollToSection(ref.target)"
+                        >
+                          {{ ref.label }}</button
+                        >@if (!last) {
+                          <span class="skills__ref-sep">·</span>
+                        }
+                      }
+                    </p>
+                  } @else if (skill.evidence) {
+                    <p class="skills__evidence">{{ skill.evidence }}</p>
                   }
-                </p>
-              } @else if (skill.evidence) {
-                <p class="skills__evidence">{{ skill.evidence }}</p>
+                </div>
+                @if (overflowingIds().has(skill.id)) {
+                  <button
+                    type="button"
+                    class="skills__toggle"
+                    [attr.aria-expanded]="expandedIds().has(skill.id)"
+                    (click)="toggleExpanded(skill.id)"
+                  >
+                    {{ (expandedIds().has(skill.id) ? 'verMenos' : 'verMas') | translate }}
+                  </button>
+                }
               }
             </div>
           }
