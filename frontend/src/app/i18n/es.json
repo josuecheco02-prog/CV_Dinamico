@@ -69,6 +69,8 @@
   "intermedio": "Intermedio",
   "basico": "Básico",
   "aplicadaEn": "Aplicada en:",
+  "verMas": "Ver más",
+  "verMenos": "Ver menos",
   "referenciasSkill": "Referencias (proyecto o empresa:sección, separadas por coma)",
   "referenciasSkillAyuda": "ej. CV Interactivo:projects, Canal Once:experience",
   "evidenciaSkill": "Evidencia (si no hay referencias)",
