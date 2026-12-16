@@ -55,7 +55,7 @@
               @if (skill.references?.length) {
                 <p class="skills__refs">
                   <span class="skills__refs-label">{{ 'aplicadaEn' | translate }}</span>
-                  @for (ref of skill.references; track ref.label; let last = $last) {
+                  @for (ref of skill.references; track $index; let last = $last) {
                     <button
                       type="button"
                       class="skills__ref"

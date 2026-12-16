@@ -271,7 +271,7 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y CV de dos páginas; abre el diálogo de impresión para guardar como PDF, también en móviles |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
 | 03 | Formación académica | `EducationComponent` | Tarjetas giratorias de altura fija, con scroll interno solo cuando el contenido excede el espacio visible |
-| 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto), estado vacío |
+| 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto); grid ordenada de Experto a Básico; línea "Aplicada en" con enlaces que hacen scroll suave a la sección de proyectos o experiencia, y evidencia en texto para habilidades sin referencias; estado vacío |
 | 05 | Experiencia | `ExperienceComponent` | Timeline expandible, estado vacío |
 | 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
@@ -295,7 +295,7 @@ diálogo de impresión de ese documento; selecciona **Guardar como PDF** para de
 exporta ni imprime la página del portafolio.
 
 - **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
-- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales. Nombres propios, tagline, habilidades, empresas y títulos académicos no se traducen.
+- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales. Nombres propios, tagline, nombres de habilidades, empresas y títulos académicos no se traducen; la evidencia textual de una habilidad sí se traduce al inglés.
 
 ---
 
