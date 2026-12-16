@@ -70,21 +70,7 @@
       "level": "advanced",
       "icon": "angular",
       "order": 0,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-2",
@@ -93,17 +79,7 @@
       "level": "advanced",
       "icon": "dotnet",
       "order": 1,
-      "visible": true,
-      "references": [
-        {
-          "label": "CATSystem — Tesla Code Confirmation",
-          "target": "projects"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-3",
@@ -112,13 +88,7 @@
       "level": "intermediate",
       "icon": "laravel",
       "order": 2,
-      "visible": true,
-      "references": [
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-4",
@@ -145,17 +115,7 @@
       "level": "intermediate",
       "icon": "jasmine",
       "order": 5,
-      "visible": true,
-      "references": [
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        },
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-7",
@@ -164,17 +124,7 @@
       "level": "intermediate",
       "icon": "figma",
       "order": 6,
-      "visible": true,
-      "references": [
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        },
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-8",
@@ -183,21 +133,7 @@
       "level": "intermediate",
       "icon": "microsoftsqlserver",
       "order": 7,
-      "visible": true,
-      "references": [
-        {
-          "label": "CATSystem — Tesla Code Confirmation",
-          "target": "projects"
-        },
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-9",
@@ -233,17 +169,7 @@
       "level": "advanced",
       "icon": "api",
       "order": 11,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-13",
@@ -252,17 +178,7 @@
       "level": "intermediate",
       "icon": "git",
       "order": 12,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-14",
@@ -271,17 +187,7 @@
       "level": "intermediate",
       "icon": "gitlab",
       "order": 13,
-      "visible": true,
-      "references": [
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        },
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-15",
@@ -290,21 +196,7 @@
       "level": "intermediate",
       "icon": "powerbi",
       "order": 14,
-      "visible": true,
-      "references": [
-        {
-          "label": "Quarentaine — Gestión de Materiales",
-          "target": "projects"
-        },
-        {
-          "label": "Associates Offboard",
-          "target": "projects"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-16",
@@ -400,13 +292,7 @@
       "level": "intermediate",
       "icon": "",
       "order": 22,
-      "visible": true,
-      "references": [
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-typescript",
@@ -415,17 +301,7 @@
       "level": "advanced",
       "icon": "typescript",
       "order": 23,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "Robert Bosch",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-nodejs",
@@ -434,13 +310,7 @@
       "level": "intermediate",
       "icon": "nodedotjs",
       "order": 24,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-expressjs",
@@ -449,13 +319,7 @@
       "level": "intermediate",
       "icon": "express",
       "order": 25,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-docker",
@@ -464,13 +328,7 @@
       "level": "intermediate",
       "icon": "docker",
       "order": 26,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-github-actions",
@@ -479,13 +337,7 @@
       "level": "intermediate",
       "icon": "githubactions",
       "order": 27,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-figma",
@@ -494,17 +346,7 @@
       "level": "intermediate",
       "icon": "figma",
       "order": 28,
-      "visible": true,
-      "references": [
-        {
-          "label": "XEIPN Canal Once",
-          "target": "experience"
-        },
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     },
     {
       "id": "sk-ia--spec-driven-development",
@@ -513,17 +355,7 @@
       "level": "intermediate",
       "icon": "",
       "order": 29,
-      "visible": true,
-      "references": [
-        {
-          "label": "CV Interactivo con IA",
-          "target": "projects"
-        },
-        {
-          "label": "Grupo Salinas - Banco Azteca",
-          "target": "experience"
-        }
-      ]
+      "visible": true
     }
   ],
   "experience": [
@@ -554,7 +386,15 @@
         "Implementación de pruebas end-to-end con Playwright"
       ],
       "order": 0,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-6",
+        "sk-7",
+        "sk-14",
+        "skill-1776367299788",
+        "sk-figma",
+        "sk-ia--spec-driven-development"
+      ]
     },
     {
       "id": "ex-1",
@@ -584,7 +424,16 @@
         "Desarrollo y mantenimiento de pruebas unitarias con Karma y Jasmine"
       ],
       "order": 1,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-1",
+        "sk-3",
+        "sk-6",
+        "sk-7",
+        "sk-13",
+        "sk-14",
+        "sk-figma"
+      ]
     },
     {
       "id": "ex-2",
@@ -612,7 +461,15 @@
         "Associates Offboard: encuestas de salida y generación de estadísticas para Recursos Humanos"
       ],
       "order": 2,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-1",
+        "sk-2",
+        "sk-8",
+        "sk-12",
+        "sk-15",
+        "sk-typescript"
+      ]
     }
   ],
   "visits": 12,
@@ -650,7 +507,19 @@
         "demo": ""
       },
       "order": 0,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-1",
+        "sk-8",
+        "sk-12",
+        "sk-13",
+        "sk-typescript",
+        "sk-nodejs",
+        "sk-expressjs",
+        "sk-docker",
+        "sk-github-actions",
+        "sk-ia--spec-driven-development"
+      ]
     },
     {
       "id": "pr-2",
@@ -670,7 +539,11 @@
         "demo": ""
       },
       "order": 1,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-2",
+        "sk-8"
+      ]
     },
     {
       "id": "pr-3",
@@ -690,7 +563,10 @@
         "demo": ""
       },
       "order": 2,
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-15"
+      ]
     },
     {
       "id": "pr-4",
@@ -729,7 +605,10 @@
         "repo": "",
         "demo": ""
       },
-      "visible": true
+      "visible": true,
+      "skillIds": [
+        "sk-15"
+      ]
     },
     {
       "id": "pr-6",

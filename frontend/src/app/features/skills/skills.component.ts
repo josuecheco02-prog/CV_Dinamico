@@ -9,6 +9,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import {
+  Skill,
   SkillCategory,
   SkillLevel,
   SkillReferenceTarget,
@@ -65,6 +66,20 @@ export class SkillsComponent {
 
   scrollToSection(target: SkillReferenceTarget): void {
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Las referencias llegan derivadas por id desde el store; el label visible
+  // se resuelve aquí con el nombre real de la empresa o del proyecto.
+  skillReferences(skill: Skill): Array<{ label: string; target: SkillReferenceTarget }> {
+    return (skill.references ?? [])
+      .map((reference) => ({
+        label:
+          reference.target === 'experience'
+            ? this.store.experience().find((item) => item.id === reference.refId)?.company ?? ''
+            : this.store.projects().find((item) => item.id === reference.refId)?.name ?? '',
+        target: reference.target,
+      }))
+      .filter((reference) => reference.label.length > 0);
   }
 
   // Bloque de referencias/evidencia con alto fijo: "Ver más" habilita el
