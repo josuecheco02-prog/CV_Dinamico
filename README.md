@@ -194,8 +194,11 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Chat limitado | `AiChatComponent` conserva como máximo 50 mensajes para evitar crecimiento ilimitado de memoria |
 | Trust proxy restringido | `TRUST_PROXY` acepta proxies concretos o rangos; el backend no acepta todos los proxies por defecto |
 
-Con `PROFILE_STORAGE=sqlserver`, ejecuta en orden las migraciones `001`–`004`
-antes de iniciar el backend. La cuenta SQL de la aplicación necesita permisos
+Con `PROFILE_STORAGE=sqlserver`, ejecuta en orden las migraciones `001`–`005`
+antes de iniciar el backend. La `005` añade la columna `Evidence` en `cv.Skills`,
+las tablas de unión `cv.SkillExperienceLinks`/`cv.SkillProjectLinks` (claves foráneas
+en cascada) y las vistas de lectura `cv.vw_Skills`, `cv.vw_Experience` y `cv.vw_Projects`
+que agregan enlaces y evidencia con `FOR JSON PATH`. La cuenta SQL de la aplicación necesita permisos
 de lectura de `cv.SchemaMigrations` y DML sobre `cv.AdminSession`; la ejecución
 de migraciones corresponde a una cuenta con permisos DDL.
 
@@ -297,7 +300,7 @@ diálogo de impresión de ese documento; selecciona **Guardar como PDF** para de
 exporta ni imprime la página del portafolio.
 
 - **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
-- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales. Nombres propios, tagline, nombres de habilidades, empresas y títulos académicos no se traducen; la evidencia textual de una habilidad sí se traduce al inglés. Los enlaces entre habilidades y experiencia/proyectos se editan como chips en las tarjetas de experiencia y proyecto (`skillIds`); las referencias "Aplicada en" de cada habilidad se derivan de esos enlaces y no se persisten.
+- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales, incluida la evidencia EN de las skills en `cv.SkillsTranslations`. Nombres propios, tagline, nombres de habilidades, empresas y títulos académicos no se traducen; la evidencia textual de una habilidad sí se traduce al inglés (columna `cv.Skills.Evidence` para el texto base). Los enlaces entre habilidades y experiencia/proyectos se editan como chips en las tarjetas de experiencia y proyecto (`skillIds`), se persisten en JSON dentro del propio ítem y en SQL en las tablas de unión `cv.SkillExperienceLinks`/`cv.SkillProjectLinks`; las referencias "Aplicada en" de cada habilidad se derivan de esos enlaces y no se persisten.
 
 ---
 

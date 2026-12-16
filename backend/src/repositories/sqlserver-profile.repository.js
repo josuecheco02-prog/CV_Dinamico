@@ -27,12 +27,16 @@ const COLLECTIONS = [
   {
     table: "Skills",
     key: "skills",
+    // Lectura desde la vista que agrega los enlaces normalizados con FOR JSON.
+    query: `SELECT [Id], [Name], [Category], [Level], [Icon], [DisplayOrder], [IsVisible], [Evidence]
+            FROM [${PROFILE_SCHEMA}].[vw_Skills] ORDER BY [DisplayOrder], [Id]`,
     columns: [
       ["Id", "id", (sql) => sql.NVarChar(100), (item) => item.id],
       ["Name", "name", (sql) => sql.NVarChar(200), (item) => item.name],
       ["Category", "category", (sql) => sql.NVarChar(100), (item) => item.category],
       ["Level", "level", (sql) => sql.NVarChar(100), (item) => item.level],
       ["Icon", "icon", (sql) => sql.NVarChar(200), (item) => item.icon],
+      ["Evidence", "evidence", (sql) => sql.NVarChar(sql.MAX), (item) => item.evidence ?? null],
       ["DisplayOrder", "order", (sql) => sql.Int, (item) => item.order],
       ["IsVisible", "visible", (sql) => sql.Bit, (item) => item.visible],
     ],
@@ -44,11 +48,17 @@ const COLLECTIONS = [
       icon: row.Icon,
       order: row.DisplayOrder,
       visible: row.IsVisible,
+      ...(row.Evidence != null ? { evidence: row.Evidence } : {}),
     }),
   },
   {
     table: "Experience",
     key: "experience",
+    // La vista aporta SkillIdsJson desde cv.SkillExperienceLinks (FOR JSON PATH).
+    query: `SELECT [Id], [Company], [Role], [PeriodStart], [PeriodEnd], [IsCurrent],
+                    [Description], [TechnologiesJson], [AchievementsJson], [SkillIdsJson],
+                    [DisplayOrder], [IsVisible]
+            FROM [${PROFILE_SCHEMA}].[vw_Experience] ORDER BY [DisplayOrder], [Id]`,
     columns: [
       ["Id", "id", (sql) => sql.NVarChar(100), (item) => item.id],
       ["Company", "company", (sql) => sql.NVarChar(300), (item) => item.company],
@@ -73,11 +83,16 @@ const COLLECTIONS = [
       achievements: JSON.parse(row.AchievementsJson),
       order: row.DisplayOrder,
       visible: row.IsVisible,
+      ...(row.SkillIdsJson ? { skillIds: parseSkillIds(row.SkillIdsJson) } : {}),
     }),
   },
   {
     table: "Projects",
     key: "projects",
+    // La vista aporta SkillIdsJson desde cv.SkillProjectLinks (FOR JSON PATH).
+    query: `SELECT [Id], [Name], [Description], [TechnologiesJson], [Category], [Status],
+                    [IsFeatured], [LinksJson], [SkillIdsJson], [DisplayOrder], [IsVisible]
+            FROM [${PROFILE_SCHEMA}].[vw_Projects] ORDER BY [DisplayOrder], [Id]`,
     columns: [
       ["Id", "id", (sql) => sql.NVarChar(100), (item) => item.id],
       ["Name", "name", (sql) => sql.NVarChar(300), (item) => item.name],
@@ -101,6 +116,7 @@ const COLLECTIONS = [
       links: JSON.parse(row.LinksJson),
       order: row.DisplayOrder,
       visible: row.IsVisible,
+      ...(row.SkillIdsJson ? { skillIds: parseSkillIds(row.SkillIdsJson) } : {}),
     }),
   },
   {
@@ -211,7 +227,8 @@ const PROFILE_QUERIES = [
   `SELECT [Summary] AS summary, [HighlightsJson] AS highlightsJson
    FROM [${PROFILE_SCHEMA}].[BioProfile]`,
   ...COLLECTIONS.map(
-    ({ table }) =>
+    ({ table, query }) =>
+      query ??
       `SELECT * FROM [${PROFILE_SCHEMA}].[${table}] ORDER BY [DisplayOrder], [Id]`,
   ),
   `SELECT [UserId] AS userId FROM [${PROFILE_SCHEMA}].[UserVisitors] ORDER BY [DisplayOrder]`,
@@ -224,6 +241,14 @@ const PROFILE_QUERIES = [
 ];
 
 const decodeJson = (value) => JSON.parse(value);
+
+// FOR JSON PATH devuelve arreglos de objetos (p. ej. [{"SkillId":"sk-1"}]);
+// los tests unitarios simulan filas con arreglos planos de cadenas, así que
+// el parser tolera ambas formas antes de filtrar valores vacíos.
+const parseSkillIds = (value) =>
+  JSON.parse(value)
+    .map((entry) => (typeof entry === "string" ? entry : entry?.SkillId ?? entry?.refId))
+    .filter(Boolean);
 
 const normalizeForComparison = (value) => {
   if (Array.isArray(value)) return value.map(normalizeForComparison);
@@ -339,6 +364,28 @@ const writeTranslations = async (transaction, sql, profile) => {
   }
 };
 
+const writeSkillLinks = async (transaction, sql, profile) => {
+  const insertLink = async (table, idColumn, ownerId, skillId) => {
+    const request = new sql.Request(transaction)
+      .input("ownerId", sql.NVarChar(100), ownerId)
+      .input("skillId", sql.NVarChar(100), skillId);
+    await request.query(
+      `INSERT INTO [${PROFILE_SCHEMA}].[${table}] ([SkillId], [${idColumn}])
+       VALUES (@skillId, @ownerId)`,
+    );
+  };
+  for (const experience of profile.experience ?? []) {
+    for (const skillId of experience.skillIds ?? []) {
+      await insertLink("SkillExperienceLinks", "ExperienceId", experience.id, skillId);
+    }
+  }
+  for (const project of profile.projects ?? []) {
+    for (const skillId of project.skillIds ?? []) {
+      await insertLink("SkillProjectLinks", "ProjectId", project.id, skillId);
+    }
+  }
+};
+
 const replaceProfile = async (transaction, sql, profile) => {
   await new sql.Request(transaction).query(`
     ${TRANSLATION_ENTITIES.map(({ table }) => `DELETE FROM [${PROFILE_SCHEMA}].[${table}];`).join("\n")}
@@ -380,6 +427,9 @@ const replaceProfile = async (transaction, sql, profile) => {
   for (const { table, key, columns } of COLLECTIONS) {
     await writeRows(transaction, sql, table, columns, profile[key] ?? []);
   }
+  // Los DELETE de Skills/Experience/Projects ya limpiaron las tablas de unión
+  // por cascada; los enlaces se insertan cuando los padres ya existen.
+  await writeSkillLinks(transaction, sql, profile);
   await writeTranslations(transaction, sql, profile);
   // NVarChar(450) es el máximo para columnas con índice único en SQL Server.
   // El controller ya trunca a este límite antes de llamar al repositorio.
@@ -462,7 +512,7 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
       const result = await pool.request().query(`
         SELECT [Version] AS version
         FROM [${PROFILE_SCHEMA}].[SchemaMigrations]
-        WHERE [Version] IN (1, 2, 3)
+        WHERE [Version] IN (1, 2, 3, 5)
         ORDER BY [Version];
         SELECT [IsInitialized] AS isInitialized
         FROM [${PROFILE_SCHEMA}].[ProfileState]
@@ -477,6 +527,11 @@ const createSqlServerProfileRepository = (config, driver = require("mssql")) => 
       }
       if (!versions.has(3)) {
         throw new Error("No se encontró la migración de concurrencia SQL cv. Ejecuta 003-profile-edit-version.sql.");
+      }
+      if (!versions.has(5)) {
+        throw new Error(
+          "No se encontró la migración de enlaces de skills SQL cv. Ejecuta 005-skill-links-evidence.sql.",
+        );
       }
       if (!result.recordsets[1]?.[0]?.isInitialized) {
         throw new Error("El perfil SQL aún no fue importado; conserva PROFILE_STORAGE=json.");
