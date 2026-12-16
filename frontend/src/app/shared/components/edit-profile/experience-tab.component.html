@@ -76,6 +76,14 @@
                       (ngModelChange)="editor.updateExpList(i, 'technologies', $event)"
                     />
                   </label>
+                  <div class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'habilidadesAplicadas' | translate }}</span>
+                    <app-skill-chips-field
+                      [skills]="editor.visibleSkills()"
+                      [selectedIds]="editor.experienceSkillIds(exp)"
+                      (selectedIdsChange)="editor.updateExperienceSkillIds(i, $event)"
+                    />
+                  </div>
                   <app-profile-translation-field
                     [label]="'logros'"
                     [rich]="true"

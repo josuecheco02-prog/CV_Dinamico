@@ -14,6 +14,7 @@ import {
   Skill,
   SkillCategory,
   SkillLevel,
+  SkillReference,
   normalizeSections,
 } from '../models/profile.model';
 import { LanguageService } from './language.service';
@@ -46,7 +47,38 @@ export class ProfileStore {
   // ── Estado ────────────────────────────────────────────────────────────────
   readonly profile = computed(() => {
     const profile = this.profileData();
-    if (!profile || this.language.language() !== 'en') return profile;
+    if (!profile) return profile;
+
+    // Inversión de los enlaces skillIds: cada skill recibe sus referencias
+    // derivadas de experiencia y proyectos. El label se resuelve en la vista
+    // desde company/name, así que aquí solo viaja el identificador del origen.
+    const referencesBySkillId = new Map<string, SkillReference[]>();
+    const addReference = (skillId: string, reference: SkillReference) => {
+      const references = referencesBySkillId.get(skillId) ?? [];
+      references.push(reference);
+      referencesBySkillId.set(skillId, references);
+    };
+    for (const experience of profile.experience) {
+      if (experience.visible === false) continue;
+      for (const skillId of experience.skillIds ?? []) {
+        addReference(skillId, { target: 'experience', refId: experience.id });
+      }
+    }
+    for (const project of profile.projects) {
+      if (project.visible === false) continue;
+      for (const skillId of project.skillIds ?? []) {
+        addReference(skillId, { target: 'projects', refId: project.id });
+      }
+    }
+    const profileWithReferences: Profile = {
+      ...profile,
+      skills: profile.skills.map((skill) => ({
+        ...skill,
+        references: referencesBySkillId.get(skill.id) ?? [],
+      })),
+    };
+
+    if (this.language.language() !== 'en') return profileWithReferences;
 
     const translate = <
       T extends { translations?: { en?: Record<string, string | string[]> } },
@@ -70,22 +102,24 @@ export class ProfileStore {
     };
 
     return {
-      ...profile,
-      personal: translate(profile.personal, ['role', 'location']),
-      bio: translate(profile.bio, ['summary']),
-      academic: profile.academic.map((item) =>
+      ...profileWithReferences,
+      personal: translate(profileWithReferences.personal, ['role', 'location']),
+      bio: translate(profileWithReferences.bio, ['summary']),
+      academic: profileWithReferences.academic.map((item) =>
         translate(item, ['description']),
       ),
-      skills: profile.skills.map((item) => translate(item, ['evidence'])),
-      experience: profile.experience.map((item) =>
+      skills: profileWithReferences.skills.map((item) => translate(item, ['evidence'])),
+      experience: profileWithReferences.experience.map((item) =>
         translate(item, ['description']),
       ),
-      projects: profile.projects.map((item) => translate(item, ['description'])),
-      certifications: profile.certifications,
-      achievements: profile.achievements.map((item) =>
+      projects: profileWithReferences.projects.map((item) =>
+        translate(item, ['description']),
+      ),
+      certifications: profileWithReferences.certifications,
+      achievements: profileWithReferences.achievements.map((item) =>
         translate(item, ['title', 'description']),
       ),
-      sections: profile.sections.map((item) => translate(item, ['label'])),
+      sections: profileWithReferences.sections.map((item) => translate(item, ['label'])),
     };
   });
   readonly loading = signal(false);

@@ -53,11 +53,6 @@ const AcademicItemSchema = z.object({
   translations: TranslationsSchema,
 }).partial({ translations: true });
 
-const SkillReferenceSchema = z.object({
-  label: z.string().max(200),
-  target: z.enum(["projects", "experience"]),
-});
-
 const SkillItemSchema = z.object({
   id: z.string().max(100),
   name: z.string().max(200),
@@ -66,10 +61,11 @@ const SkillItemSchema = z.object({
   icon: z.string().max(200),
   order: z.number().int(),
   visible: z.boolean(),
-  references: z.array(SkillReferenceSchema).max(10).optional(),
   evidence: z.string().max(500).optional(),
   translations: TranslationsSchema,
 }).partial({ translations: true });
+
+const SkillIdsSchema = z.array(z.string().max(100)).max(50).optional();
 
 const ExperienceItemSchema = z.object({
   id: z.string().max(100),
@@ -80,6 +76,7 @@ const ExperienceItemSchema = z.object({
   description: z.string(),
   technologies: z.array(z.string()),
   achievements: z.array(z.string()),
+  skillIds: SkillIdsSchema,
   order: z.number().int(),
   visible: z.boolean(),
   translations: TranslationsSchema,
@@ -94,6 +91,7 @@ const ProjectItemSchema = z.object({
   status: z.enum(["active", "completed", "archived"]),
   featured: z.boolean(),
   links: z.object({ repo: z.string(), demo: z.string() }).partial(),
+  skillIds: SkillIdsSchema,
   order: z.number().int(),
   visible: z.boolean(),
   translations: TranslationsSchema,
@@ -141,6 +139,28 @@ const UpdateProfileSchema = z.object({
   achievements:   z.array(AchievementItemSchema),
   sections:       z.array(SectionItemSchema),
 }).partial();
+
+// ── Validación cruzada de enlaces skillIds ─────────────────────────────────────
+// Equivalente JSON de la clave foránea: todo skillId referenciado desde una
+// experiencia o proyecto debe existir en las skills del perfil resultante.
+// Recibe colecciones ya resueltas (payload o perfil vigente tras el merge).
+const firstUnknownSkillId = ({ skills = [], experience = [], projects = [] } = {}) => {
+  const knownSkillIds = new Set(skills.map((skill) => skill.id));
+  const linkedCollections = [
+    ["experience", experience],
+    ["projects", projects],
+  ];
+  for (const [collection, items] of linkedCollections) {
+    for (const item of items) {
+      for (const skillId of item.skillIds ?? []) {
+        if (!knownSkillIds.has(skillId)) {
+          return `skillId '${skillId}' in ${collection} '${item.id}' does not exist in skills`;
+        }
+      }
+    }
+  }
+  return null;
+};
 
 const getExperience = async (req, res) => {
   const { current } = req.query;
@@ -380,6 +400,25 @@ const updateProfile = async (req, res) => {
     return res.status(400).json({ error: "Datos del perfil inválidos.", details: parsed.error.flatten() });
   }
 
+  let currentProfile;
+  try {
+    currentProfile = await profileRepository.read();
+  } catch (error) {
+    console.error("No se pudo leer el perfil antes de guardar:", error);
+    return res.status(500).json({ error: "No se pudo guardar el perfil." });
+  }
+
+  // Valida el perfil resultante del merge: los skillIds de experiencia y
+  // proyectos deben apuntar a skills existentes.
+  const invalidSkillLink = firstUnknownSkillId({
+    skills: parsed.data.skills ?? currentProfile.skills ?? [],
+    experience: parsed.data.experience ?? currentProfile.experience ?? [],
+    projects: parsed.data.projects ?? currentProfile.projects ?? [],
+  });
+  if (invalidSkillLink) {
+    return res.status(400).json({ error: invalidSkillLink });
+  }
+
   try {
     const expectedEditVersion = req.headers["x-profile-version"] !== undefined
       ? Number(req.headers["x-profile-version"])
@@ -431,6 +470,20 @@ function addItemToArray(arrayName) {
     }
     try {
       const newItem = parsed.data;
+
+      // Los endpoints granulares de experiencia y proyectos también deben
+      // rechazar skillIds que no existan en las skills del perfil vigente.
+      if (arrayName === "experience" || arrayName === "projects") {
+        const currentProfile = await profileRepository.read();
+        const invalidSkillLink = firstUnknownSkillId({
+          skills: currentProfile.skills ?? [],
+          [arrayName]: [newItem],
+        });
+        if (invalidSkillLink) {
+          return res.status(400).json({ error: invalidSkillLink });
+        }
+      }
+
       await profileRepository.update((current) => {
         if (!Array.isArray(current[arrayName])) current[arrayName] = [];
         const arr = current[arrayName];
@@ -472,4 +525,5 @@ module.exports = {
   addProject,
   addCertification,
   addAcademic,
+  firstUnknownSkillId,
 };

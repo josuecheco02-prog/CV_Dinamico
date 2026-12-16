@@ -145,6 +145,58 @@ describe('ProfileStore', () => {
     expect(store.profile()?.personal.name).toBe('Test User');
   });
 
+  it('deriva las referencias de cada skill desde los skillIds de experiencia y proyectos', () => {
+    store.setProfile({
+      ...MINIMAL_PROFILE,
+      skills: [
+        { ...MINIMAL_PROFILE.skills[0] },
+        { ...MINIMAL_PROFILE.skills[1], visible: true },
+      ],
+      experience: [
+        {
+          id: 'ex-1',
+          company: 'Robert Bosch',
+          role: 'Dev',
+          period: { start: '2024-01', end: null },
+          current: false,
+          description: '',
+          technologies: [],
+          achievements: [],
+          skillIds: ['sk-1', 'sk-2'],
+          order: 0,
+          visible: true,
+        },
+        {
+          id: 'ex-2',
+          company: 'Oculto',
+          role: 'Dev',
+          period: { start: '2023-01', end: null },
+          current: false,
+          description: '',
+          technologies: [],
+          achievements: [],
+          skillIds: ['sk-2'],
+          order: 1,
+          visible: false,
+        },
+      ],
+      projects: [
+        { ...MINIMAL_PROFILE.projects[0], skillIds: ['sk-1'] },
+        MINIMAL_PROFILE.projects[1],
+      ],
+    });
+
+    const skills = store.profile()?.skills ?? [];
+    expect(skills.find((skill) => skill.id === 'sk-1')?.references).toEqual([
+      { target: 'experience', refId: 'ex-1' },
+      { target: 'projects', refId: 'pr-1' },
+    ]);
+    // La experiencia oculta no aporta referencias visibles.
+    expect(skills.find((skill) => skill.id === 'sk-2')?.references).toEqual([
+      { target: 'experience', refId: 'ex-1' },
+    ]);
+  });
+
   it('updateAvatar debe actualizar solo la URL del avatar', () => {
     store.setProfile(MINIMAL_PROFILE);
     store.updateAvatar('/uploads/new-avatar.jpg?t=123');
