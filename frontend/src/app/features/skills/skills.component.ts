@@ -1,4 +1,13 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChildren,
+} from '@angular/core';
 import {
   Skill,
   SkillCategory,
@@ -71,6 +80,47 @@ export class SkillsComponent {
         target: reference.target,
       }))
       .filter((reference) => reference.label.length > 0);
+  }
+
+  // Bloque de referencias/evidencia con alto fijo: "Ver más" habilita el
+  // scroll interno solo cuando el contenido desborda ese alto.
+  private readonly detailBlocks = viewChildren<ElementRef<HTMLElement>>('detailBlock');
+  readonly expandedIds = signal<ReadonlySet<string>>(new Set());
+  readonly overflowingIds = signal<ReadonlySet<string>>(new Set());
+
+  constructor() {
+    // Remedir cuando cambian las skills visibles (filtros, idioma, carga).
+    effect(() => {
+      this.sortedSkills();
+      queueMicrotask(() => this.measureOverflow());
+    });
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.measureOverflow();
+  }
+
+  private measureOverflow(): void {
+    const overflowing = new Set<string>();
+    for (const block of this.detailBlocks()) {
+      const el = block.nativeElement;
+      const id = el.dataset['skillId'];
+      if (id && el.scrollHeight > el.clientHeight + 1) {
+        overflowing.add(id);
+      }
+    }
+    this.overflowingIds.set(overflowing);
+  }
+
+  toggleExpanded(skillId: string): void {
+    const next = new Set(this.expandedIds());
+    if (next.has(skillId)) {
+      next.delete(skillId);
+    } else {
+      next.add(skillId);
+    }
+    this.expandedIds.set(next);
   }
 
   readonly categories: CategoryOption[] = [
