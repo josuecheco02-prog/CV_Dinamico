@@ -68,6 +68,43 @@
       background: var(--color-accent);
     }
   }
+
+  &__refs {
+    margin: 0.65rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  &__refs-label {
+    margin-right: 0.3rem;
+  }
+
+  &__ref {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--color-accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__ref-sep {
+    margin: 0 0.3rem;
+  }
+
+  &__evidence {
+    margin: 0.65rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
 }
 
 @keyframes fadeIn {

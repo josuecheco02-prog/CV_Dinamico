@@ -76,7 +76,7 @@ export class ProfileStore {
       academic: profile.academic.map((item) =>
         translate(item, ['description']),
       ),
-      skills: profile.skills,
+      skills: profile.skills.map((item) => translate(item, ['evidence'])),
       experience: profile.experience.map((item) =>
         translate(item, ['description']),
       ),

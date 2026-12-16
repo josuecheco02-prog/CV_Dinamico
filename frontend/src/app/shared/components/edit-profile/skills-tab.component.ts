@@ -6,6 +6,7 @@ import { EditProfileCardHeaderComponent } from './edit-profile-card-header.compo
 import { EditProfileGroupControlsComponent } from './edit-profile-group-controls.component';
 import { ProfileEditorTabBase } from './profile-editor-tab.base';
 import { ProfileEditorSortableCardComponent } from './profile-editor-sortable-card.component';
+import { ProfileTranslationFieldComponent } from './profile-translation-field.component';
 
 @Component({
   selector: 'app-edit-profile-skills-tab',
@@ -17,6 +18,7 @@ import { ProfileEditorSortableCardComponent } from './profile-editor-sortable-ca
     EditProfileCardHeaderComponent,
     EditProfileGroupControlsComponent,
     ProfileEditorSortableCardComponent,
+    ProfileTranslationFieldComponent,
   ],
   templateUrl: './skills-tab.component.html',
 })

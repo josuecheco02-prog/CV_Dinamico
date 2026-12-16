@@ -70,7 +70,21 @@
       "level": "advanced",
       "icon": "angular",
       "order": 0,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-2",
@@ -79,7 +93,17 @@
       "level": "advanced",
       "icon": "dotnet",
       "order": 1,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "CATSystem — Tesla Code Confirmation",
+          "target": "projects"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-3",
@@ -88,7 +112,13 @@
       "level": "intermediate",
       "icon": "laravel",
       "order": 2,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-4",
@@ -115,7 +145,17 @@
       "level": "intermediate",
       "icon": "jasmine",
       "order": 5,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        },
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-7",
@@ -124,7 +164,17 @@
       "level": "intermediate",
       "icon": "figma",
       "order": 6,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        },
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-8",
@@ -133,7 +183,21 @@
       "level": "intermediate",
       "icon": "microsoftsqlserver",
       "order": 7,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "CATSystem — Tesla Code Confirmation",
+          "target": "projects"
+        },
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-9",
@@ -155,7 +219,7 @@
     },
     {
       "id": "sk-11",
-      "name": "Elastic Search",
+      "name": "Elasticsearch",
       "category": "backend",
       "level": "intermediate",
       "icon": "elasticsearch",
@@ -169,7 +233,17 @@
       "level": "advanced",
       "icon": "api",
       "order": 11,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-13",
@@ -178,7 +252,17 @@
       "level": "intermediate",
       "icon": "git",
       "order": 12,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-14",
@@ -187,7 +271,17 @@
       "level": "intermediate",
       "icon": "gitlab",
       "order": 13,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        },
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-15",
@@ -196,7 +290,21 @@
       "level": "intermediate",
       "icon": "powerbi",
       "order": 14,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "Quarentaine — Gestión de Materiales",
+          "target": "projects"
+        },
+        {
+          "label": "Associates Offboard",
+          "target": "projects"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
     },
     {
       "id": "sk-16",
@@ -218,7 +326,7 @@
     },
     {
       "id": "sk-18",
-      "name": "Adm. Servidor MS",
+      "name": "Administración de servidores Windows",
       "category": "tools",
       "level": "intermediate",
       "icon": "windows",
@@ -232,7 +340,13 @@
       "level": "advanced",
       "icon": "jira",
       "order": 18,
-      "visible": true
+      "visible": true,
+      "evidence": "Scrumban con gestión en Jira durante la reingeniería de sistemas en Canal Once.",
+      "translations": {
+        "en": {
+          "evidence": "Scrumban with Jira tracking during the systems reengineering at Canal Once."
+        }
+      }
     },
     {
       "id": "sk-20",
@@ -241,7 +355,13 @@
       "level": "advanced",
       "icon": "people",
       "order": 19,
-      "visible": true
+      "visible": true,
+      "evidence": "Responsable de Proyectos Angular en Canal Once: dirección y asignación de actividades del equipo de desarrollo.",
+      "translations": {
+        "en": {
+          "evidence": "Angular Project Lead at Canal Once: directed the development team and assigned its activities."
+        }
+      }
     },
     {
       "id": "sk-21",
@@ -250,7 +370,13 @@
       "level": "advanced",
       "icon": "lightbulb",
       "order": 20,
-      "visible": true
+      "visible": true,
+      "evidence": "Migración de aplicaciones legacy ASP/PHP a arquitectura modular Angular + Laravel en Canal Once.",
+      "translations": {
+        "en": {
+          "evidence": "Migrated legacy ASP/PHP applications to a modular Angular + Laravel architecture at Canal Once."
+        }
+      }
     },
     {
       "id": "sk-22",
@@ -259,7 +385,13 @@
       "level": "advanced",
       "icon": "team",
       "order": 21,
-      "visible": true
+      "visible": true,
+      "evidence": "6 aplicaciones internas en producción con equipos de manufactura y RR. HH. en Robert Bosch; colaboración multidisciplinaria en Banco Azteca.",
+      "translations": {
+        "en": {
+          "evidence": "6 internal applications in production with manufacturing and HR teams at Robert Bosch; multidisciplinary collaboration at Banco Azteca."
+        }
+      }
     },
     {
       "id": "skill-1776367299788",
@@ -268,7 +400,130 @@
       "level": "intermediate",
       "icon": "",
       "order": 22,
-      "visible": true
+      "visible": true,
+      "references": [
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
+    },
+    {
+      "id": "sk-typescript",
+      "name": "TypeScript",
+      "category": "frontend",
+      "level": "advanced",
+      "icon": "typescript",
+      "order": 23,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "Robert Bosch",
+          "target": "experience"
+        }
+      ]
+    },
+    {
+      "id": "sk-nodejs",
+      "name": "Node.js",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "nodedotjs",
+      "order": 24,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        }
+      ]
+    },
+    {
+      "id": "sk-expressjs",
+      "name": "Express.js",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "express",
+      "order": 25,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        }
+      ]
+    },
+    {
+      "id": "sk-docker",
+      "name": "Docker",
+      "category": "devops",
+      "level": "intermediate",
+      "icon": "docker",
+      "order": 26,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        }
+      ]
+    },
+    {
+      "id": "sk-github-actions",
+      "name": "GitHub Actions",
+      "category": "devops",
+      "level": "intermediate",
+      "icon": "githubactions",
+      "order": 27,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        }
+      ]
+    },
+    {
+      "id": "sk-figma",
+      "name": "Figma",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "figma",
+      "order": 28,
+      "visible": true,
+      "references": [
+        {
+          "label": "XEIPN Canal Once",
+          "target": "experience"
+        },
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
+    },
+    {
+      "id": "sk-ia--spec-driven-development",
+      "name": "IA / Spec Driven Development",
+      "category": "tools",
+      "level": "intermediate",
+      "icon": "",
+      "order": 29,
+      "visible": true,
+      "references": [
+        {
+          "label": "CV Interactivo con IA",
+          "target": "projects"
+        },
+        {
+          "label": "Grupo Salinas - Banco Azteca",
+          "target": "experience"
+        }
+      ]
     }
   ],
   "experience": [
@@ -310,7 +565,7 @@
         "end": "2025-10"
       },
       "current": false,
-      "description": "Lider en  el desarrollo de reingeniería de los sistemas internos, migrando aplicaciones heredadas basadas en ASP con frames y PHP puro hacia una arquitectura modular moderna utilizando Angular (frontend) y Laravel (backend).",
+      "description": "Lideré el desarrollo de reingeniería de los sistemas internos, migrando aplicaciones heredadas basadas en ASP con frames y PHP puro hacia una arquitectura modular moderna utilizando Angular (frontend) y Laravel (backend).",
       "technologies": [
         "Angular",
         "Laravel",

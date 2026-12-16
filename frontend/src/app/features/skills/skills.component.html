@@ -36,9 +36,9 @@
     </div>
 
     @if (store.profile()) {
-      @if (store.skills().length > 0) {
+      @if (sortedSkills().length > 0) {
         <div class="skills__grid">
-          @for (skill of store.skills(); track skill.id) {
+          @for (skill of sortedSkills(); track skill.id) {
             <div class="skills__card surface-card">
               <div class="skills__card-top">
                 <span class="skills__name">{{ skill.name }}</span>
@@ -52,6 +52,24 @@
                   <span class="skills__dot" [class.skills__dot--filled]="dot === 1"></span>
                 }
               </div>
+              @if (skill.references?.length) {
+                <p class="skills__refs">
+                  <span class="skills__refs-label">{{ 'aplicadaEn' | translate }}</span>
+                  @for (ref of skill.references; track $index; let last = $last) {
+                    <button
+                      type="button"
+                      class="skills__ref"
+                      (click)="scrollToSection(ref.target)"
+                    >
+                      {{ ref.label }}</button
+                    >@if (!last) {
+                      <span class="skills__ref-sep">·</span>
+                    }
+                  }
+                </p>
+              } @else if (skill.evidence) {
+                <p class="skills__evidence">{{ skill.evidence }}</p>
+              }
             </div>
           }
         </div>
