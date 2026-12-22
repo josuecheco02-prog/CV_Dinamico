@@ -660,6 +660,96 @@
       "badge": "mendix",
       "order": 2,
       "visible": true
+    },
+    {
+      "id": "cert-udemy-devops-essentials",
+      "name": "DevOps Essentials: The Complete Guide to Modern DevOps",
+      "issuer": "Udemy — Julián Meléndez",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 3,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Julián Meléndez"
+        }
+      }
+    },
+    {
+      "id": "cert-udemy-angular-testing",
+      "name": "Angular Testing con Jasmine y Karma",
+      "issuer": "Udemy — Efisio Chessa",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 4,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Efisio Chessa"
+        }
+      }
+    },
+    {
+      "id": "cert-udemy-docker",
+      "name": "Fundamentos de Docker: Aprende desde cero",
+      "issuer": "Udemy — Juan Pablo De la torre Valdez",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 5,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Juan Pablo De la torre Valdez"
+        }
+      }
+    },
+    {
+      "id": "cert-udemy-git-github",
+      "name": "Git + GitHub: Todo un sistema de control de versiones de cero",
+      "issuer": "Udemy — Fernando Herrera",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 6,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Fernando Herrera"
+        }
+      }
+    },
+    {
+      "id": "cert-udemy-typescript",
+      "name": "Curso de TypeScript: Tu completa guía y manual de mano",
+      "issuer": "Udemy — Fernando Herrera",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 7,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Fernando Herrera"
+        }
+      }
+    },
+    {
+      "id": "cert-udemy-windows-server",
+      "name": "Administración de Windows Server 2016/2019/2022 para principiantes",
+      "issuer": "Udemy — Pedro Sánchez",
+      "date": "",
+      "credentialUrl": "",
+      "badge": "udemy",
+      "order": 8,
+      "visible": true,
+      "translations": {
+        "en": {
+          "issuer": "Udemy — Pedro Sánchez"
+        }
+      }
     }
   ],
   "achievements": [
@@ -747,15 +837,6 @@
       "order": 8
     }
   ],
-  "pdfCertifications": [
-    {
-      "id": "82db0283-63bf-4f15-bcaf-171bb968bdd6",
-      "name": "vvv",
-      "issuer": "vvv",
-      "date": "vvvv",
-      "order": 0,
-      "visible": true
-    }
-  ],
+  "pdfCertifications": [],
   "editVersion": 3
 }
