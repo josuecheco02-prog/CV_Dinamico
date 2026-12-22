@@ -837,15 +837,6 @@
       "order": 8
     }
   ],
-  "pdfCertifications": [
-    {
-      "id": "82db0283-63bf-4f15-bcaf-171bb968bdd6",
-      "name": "vvv",
-      "issuer": "vvv",
-      "date": "vvvv",
-      "order": 0,
-      "visible": true
-    }
-  ],
+  "pdfCertifications": [],
   "editVersion": 3
 }
