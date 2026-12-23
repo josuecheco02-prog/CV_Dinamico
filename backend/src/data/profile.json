@@ -191,12 +191,18 @@
     },
     {
       "id": "sk-15",
-      "name": "Power BI",
+      "name": "Power BI / DAX",
       "category": "tools",
       "level": "intermediate",
       "icon": "powerbi",
       "order": 14,
-      "visible": true
+      "visible": true,
+      "evidence": "API que alimentaba un tablero de Power BI: Power BI consultaba la información y mostraba dashboards con modelos en DAX.",
+      "translations": {
+        "en": {
+          "evidence": "API feeding a Power BI dashboard: Power BI queried the data and rendered dashboards with DAX models."
+        }
+      }
     },
     {
       "id": "sk-16",
@@ -356,6 +362,21 @@
       "icon": "",
       "order": 29,
       "visible": true
+    },
+    {
+      "id": "sk-efcore",
+      "name": "EF Core",
+      "category": "backend",
+      "level": "intermediate",
+      "icon": "dotnet",
+      "order": 30,
+      "visible": true,
+      "evidence": "Trabajo real con EF Core: scaffold, documentación con Swagger, generación de Excel y Active Directory.",
+      "translations": {
+        "en": {
+          "evidence": "Real-world EF Core work: scaffolding, Swagger documentation, Excel generation and Active Directory."
+        }
+      }
     }
   ],
   "experience": [
