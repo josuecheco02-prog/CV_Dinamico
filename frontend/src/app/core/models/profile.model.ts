@@ -196,8 +196,9 @@ export const DEFAULT_SECTIONS: Section[] = [
   { id: 'experience', label: 'experiencia', visible: true, order: 4 },
   { id: 'projects', label: 'proyectos', visible: true, order: 5 },
   { id: 'certifications', label: 'certificaciones', visible: true, order: 6 },
-  { id: 'pdf-certifications', label: 'certificadosPdf', visible: true, order: 7 },
-  { id: 'how-it-works', label: 'funciona', visible: true, order: 8 },
+  { id: 'achievements', label: 'logros', visible: true, order: 7 },
+  { id: 'pdf-certifications', label: 'certificadosPdf', visible: true, order: 8 },
+  { id: 'how-it-works', label: 'funciona', visible: true, order: 9 },
 ];
 
 export function normalizeSections(sections?: Section[]): Section[] {
@@ -212,5 +213,32 @@ export function normalizeSections(sections?: Section[]): Section[] {
     }
   }
 
-  return normalized.map((section, order) => ({ ...section, order }));
+  // Certificaciones y Logros son secciones separadas: si los datos guardados
+  // (SQL/panel) aún no traen 'achievements', se deriva tras 'certifications'
+  // sin tocar el modelo de datos, igual que 'education' arriba.
+  if (!normalized.some((section) => section.id === 'achievements')) {
+    const achievements = DEFAULT_SECTIONS.find((section) => section.id === 'achievements');
+    if (achievements) {
+      const certificationsIndex = normalized.findIndex(
+        (section) => section.id === 'certifications',
+      );
+      normalized.splice(
+        certificationsIndex < 0 ? normalized.length : certificationsIndex + 1,
+        0,
+        { ...achievements },
+      );
+    }
+  }
+
+  // Etiquetas canónicas i18n para estas dos secciones: en producción pueden
+  // venir como texto literal («Certificaciones») y el nav debe traducirlas.
+  const canonicalLabels: Record<string, string> = {
+    certifications: 'certificaciones',
+    achievements: 'logros',
+  };
+  return normalized.map((section, order) => ({
+    ...section,
+    label: canonicalLabels[section.id] ?? section.label,
+    order,
+  }));
 }

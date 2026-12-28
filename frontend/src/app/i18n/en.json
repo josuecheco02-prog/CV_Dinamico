@@ -331,5 +331,7 @@
   "email": "Email",
   "nivel": "Level",
   "cargandoCertificados": "Loading certificates…",
-  "noPudo9": "Could not load the selected language. Please try again."
+  "noPudo9": "Could not load the selected language. Please try again.",
+  "certificacionesSubtitulo": "Continuous learning and credentials",
+  "logrosSubtitulo": "Recognition and results"
 }
