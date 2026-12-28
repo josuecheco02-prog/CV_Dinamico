@@ -51,13 +51,17 @@
     app-badge {
       flex: 0 0 auto;
       max-width: 100%;
+      margin-left: auto;
     }
   }
 
   &__name {
-    flex: 1 1 auto;
+    // Base mínima: si nombre + chip no caben, el chip baja de línea en vez
+    // de encimarse. `anywhere` (no `break-word`) sí reduce el min-content
+    // de palabras largas de una sola pieza como «Elasticsearch».
+    flex: 1 1 7.5rem;
     min-width: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     font-weight: 600;
     font-size: 0.9rem;
     color: var(--color-text-primary);
