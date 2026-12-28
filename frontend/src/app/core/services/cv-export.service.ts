@@ -202,7 +202,7 @@ export function buildCvDocument(
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(plainText(personal.name))} — ${escapeHtml(labels.title)}</title>
     <style>
-      @page { size: A4; margin: 14mm 15mm; }
+      @page { size: A4; margin: 12mm 14mm; }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body { background: #eceaf6; color: #18182e; font: 9.5pt/1.45 Arial, sans-serif; }
@@ -249,7 +249,9 @@ export function buildCvDocument(
       @media print {
         body { background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
         .sheet { width: auto; min-height: auto; margin: 0; padding: 0; }
-        .identity { margin: -14mm -15mm 7mm; padding: 12mm 15mm 8mm; }
+        /* Sin márgenes negativos: el encabezado vive dentro del área
+           imprimible de @page para que el logo no se recorte arriba. */
+        .identity { margin: 0 0 7mm; padding: 10mm 12mm 8mm; border-radius: 3mm; }
       }
     </style>
   </head>
