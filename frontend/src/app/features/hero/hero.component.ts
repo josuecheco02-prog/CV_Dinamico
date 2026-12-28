@@ -4,13 +4,14 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { ProfileStore } from '../../core/services/profile.store';
-import { CvExportService } from '../../core/services/cv-export.service';
+import { CvExportService, CvSelection } from '../../core/services/cv-export.service';
+import { CvSelectorComponent } from './cv-selector.component';
 import { LanguageService } from '../../core/services/language.service';
 import { TooltipDirective } from '../../shared/directives';
 
 @Component({
   selector: 'app-hero',
-  imports: [TooltipDirective, TranslatePipe],
+  imports: [TooltipDirective, TranslatePipe, CvSelectorComponent],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })
@@ -37,6 +38,7 @@ export class HeroComponent {
   readonly cropOffsetX = signal(0.5);
   readonly cropOffsetY = signal(0.5);
   readonly exportError = signal('');
+  readonly selectorOpen = signal(false);
 
   private cropImage?: HTMLImageElement;
   private cropObjectUrl?: string;
@@ -64,10 +66,16 @@ export class HeroComponent {
   }
 
   exportCv(): void {
+    if (!this.store.profile()) return;
+    this.exportError.set('');
+    this.selectorOpen.set(true);
+  }
+
+  generateCv(selection: CvSelection): void {
     const profile = this.store.profile();
+    this.selectorOpen.set(false);
     if (!profile) return;
 
-    this.exportError.set('');
     const opened = this.cvExport.open(
       profile,
       {
@@ -79,9 +87,25 @@ export class HeroComponent {
         skills: this.language.translate('skills'),
         projects: this.language.translate('proyectos'),
         certifications: this.language.translate('certificaciones'),
+        achievements: this.language.translate('logros'),
         present: this.language.translate('presente'),
+        verify: this.language.translate('cvVerify'),
+        categories: {
+          frontend: 'Frontend',
+          backend: 'Backend',
+          devops: 'DevOps',
+          tools: this.language.translate('herramientas'),
+          soft: this.language.translate('softSkills'),
+        },
+        levels: {
+          basic: this.language.translate('basico'),
+          intermediate: this.language.translate('intermedio'),
+          advanced: this.language.translate('avanzado'),
+          expert: this.language.translate('experto'),
+        },
       },
       this.language.language(),
+      selection,
     );
     if (!opened) this.exportError.set('cvExportBlocked');
   }

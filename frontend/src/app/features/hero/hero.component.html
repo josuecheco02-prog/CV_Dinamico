@@ -88,6 +88,13 @@
               {{ 'cvExportButton' | translate }}
             </button>
           </div>
+          @if (selectorOpen() && store.profile(); as profile) {
+            <app-cv-selector
+              [profile]="profile"
+              (generate)="generateCv($event)"
+              (closed)="selectorOpen.set(false)"
+            />
+          }
           @if (exportError()) {
             <p class="hero__upload-error" role="alert">{{ exportError() | translate }}</p>
           }
