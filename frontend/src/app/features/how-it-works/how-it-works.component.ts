@@ -29,7 +29,7 @@ export class HowItWorksComponent {
     { name: 'Express.js', role: 'backendRest', color: '#68d391' },
     {
       name: 'Nginx (Docker)',
-      role: 'servidorSpa',
+      role: 'servidorSpaSeguridad',
       color: '#009639',
     },
     {
@@ -62,6 +62,11 @@ export class HowItWorksComponent {
       name: 'ESLint + Husky + CI',
       role: 'analisisCodigo',
       color: '#a855f7',
+    },
+    {
+      name: 'Sesión admin compartida',
+      role: 'sesionSqlCompartida',
+      color: '#38bdf8',
     },
   ];
 

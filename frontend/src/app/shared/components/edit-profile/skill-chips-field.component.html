@@ -1,0 +1,13 @@
+<div class="ep-skill-chips" role="group">
+  @for (skill of sortedSkills(); track skill.id) {
+    <button
+      type="button"
+      class="ep-skill-chips__chip"
+      [class.ep-skill-chips__chip--selected]="isSelected(skill.id)"
+      [attr.aria-pressed]="isSelected(skill.id)"
+      (click)="toggle(skill.id)"
+    >
+      {{ skill.name || ('ejAngular' | translate) }}
+    </button>
+  }
+</div>

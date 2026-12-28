@@ -20,6 +20,13 @@ interface Message {
   action?: AiAction | null;
 }
 
+export const CHAT_HISTORY_LIMIT = 50;
+
+export const trimChatHistory = (messages: Message[]): Message[] =>
+  messages.length <= CHAT_HISTORY_LIMIT
+    ? messages
+    : messages.slice(-CHAT_HISTORY_LIMIT);
+
 @Component({
   selector: 'app-ai-chat',
   imports: [TooltipDirective, TranslatePipe],
@@ -67,11 +74,11 @@ export class AiChatComponent implements AfterViewChecked {
     const query = this.inputValue().trim();
     if (!query || this.sending()) return;
 
-    this.messages.update((msgs) => [
+    this.messages.update((msgs) => trimChatHistory([
       ...msgs,
       { role: 'user', text: query, timestamp: new Date() },
       { role: 'ai', text: '', timestamp: new Date(), loading: true },
-    ]);
+    ]));
     this.inputValue.set('');
     this.sending.set(true);
     this.shouldScroll = true;

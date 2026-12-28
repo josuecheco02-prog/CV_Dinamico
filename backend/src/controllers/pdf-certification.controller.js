@@ -3,6 +3,10 @@ const path = require("path");
 const { randomUUID } = require("crypto");
 const multer = require("multer");
 const { profileRepository } = require("../repositories/profile.repository");
+const {
+  removeFileAndPersist,
+  replaceFileAndPersist,
+} = require("../services/transactional-file.service");
 
 const PDF_DIRECTORY = path.join(__dirname, "../../public/uploads/certifications");
 const MAX_PDF_SIZE = 7_500_000;
@@ -67,31 +71,38 @@ const uploadPdfCertification = async (req, res) => {
 
   const id = randomUUID();
   const filePath = path.join(PDF_DIRECTORY, `${id}.pdf`);
+  const temporaryPath = path.join(PDF_DIRECTORY, `.${id}.tmp`);
   let certificate;
 
   try {
     await fs.promises.mkdir(PDF_DIRECTORY, { recursive: true });
-    await fs.promises.writeFile(filePath, req.file.buffer, { flag: "wx" });
-    await profileRepository.update((profile) => {
-      const certificates = Array.isArray(profile.pdfCertifications)
-        ? profile.pdfCertifications
-        : [];
-      certificate = {
-        id,
-        name,
-        issuer,
-        date,
-        order: certificates.length,
-        visible: true,
-      };
-      profile.pdfCertifications = [...certificates, certificate];
-      return profile;
+    await fs.promises.writeFile(temporaryPath, req.file.buffer, { flag: "wx" });
+    await replaceFileAndPersist({
+      temporaryPath,
+      targetPath: filePath,
+      fileSystem: fs.promises,
+      persist: () =>
+        profileRepository.update((profile) => {
+          const certificates = Array.isArray(profile.pdfCertifications)
+            ? profile.pdfCertifications
+            : [];
+          certificate = {
+            id,
+            name,
+            issuer,
+            date,
+            order: certificates.length,
+            visible: true,
+          };
+          profile.pdfCertifications = [...certificates, certificate];
+          return profile;
+        }),
     });
   } catch (error) {
     try {
-      await fs.promises.rm(filePath, { force: true });
+      await fs.promises.rm(temporaryPath, { force: true });
     } catch (cleanupError) {
-      console.error("No se pudo limpiar el archivo PDF temporal:", cleanupError);
+      console.error("No se pudo limpiar el PDF temporal:", cleanupError);
     }
     console.error("No se pudo guardar la certificación PDF:", error);
     return res.status(500).json({ error: "No se pudo guardar la certificación PDF." });
@@ -119,24 +130,20 @@ const deletePdfCertification = async (req, res) => {
   }
 
   try {
-    await profileRepository.update((current) => {
-      current.pdfCertifications = certificates
-        .filter((certificate) => certificate.id !== id)
-        .map((certificate, order) => ({ ...certificate, order }));
-      return current;
+    await removeFileAndPersist({
+      targetPath: path.join(PDF_DIRECTORY, `${id}.pdf`),
+      fileSystem: fs.promises,
+      persist: () =>
+        profileRepository.update((current) => {
+          current.pdfCertifications = (current.pdfCertifications ?? [])
+            .filter((certificate) => certificate.id !== id)
+            .map((certificate, order) => ({ ...certificate, order }));
+          return current;
+        }),
     });
   } catch (error) {
-    console.error("No se pudo eliminar la certificación PDF:", error);
+    console.error("No se pudo sincronizar la eliminación del certificado PDF:", error);
     return res.status(500).json({ error: "No se pudo eliminar la certificación PDF." });
-  }
-
-  try {
-    await fs.promises.rm(path.join(PDF_DIRECTORY, `${id}.pdf`), { force: true });
-  } catch (error) {
-    console.error("No se pudo eliminar el archivo PDF:", error);
-    return res.status(500).json({
-      error: "Se quitó la certificación del perfil, pero no se pudo eliminar el archivo.",
-    });
   }
 
   res.json({ ok: true });

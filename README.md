@@ -33,14 +33,19 @@ perfil/
 │   ├── database/
 │   │   └── migrations/
 │   │       ├── 001-create-profile-schema.sql        ← Esquema relacional cv (con instrucciones de rollback)
-│   │       └── 002-create-profile-translations.sql  ← Traducciones por entidad e idioma (con rollback)
+│   │       ├── 002-create-profile-translations.sql  ← Traducciones por entidad e idioma (con rollback)
+│   │       ├── 003-profile-edit-version.sql         ← Versión para concurrencia optimista
+│   │       └── 004-admin-session.sql                ← Sesión administrativa única compartida
 │   ├── src/
 │   │   ├── app.js                      ← Bootstrap Express, middlewares y graceful shutdown
 │   │   ├── data/
 │   │   │   └── profile.json            ← Fuente JSON de respaldo/rollback
 │   │   ├── repositories/
 │   │   │   ├── profile.repository.js           ← Fábrica JSON/SQL con caché en memoria
-│   │   │   └── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv) con readCached TTL
+│   │   │   ├── sqlserver-profile.repository.js ← Adaptador SQL Server (esquema cv) con readCached TTL
+│   │   │   └── admin-session.repository.js     ← Sesión única en SQL Server o memoria local JSON
+│   │   ├── services/
+│   │   │   └── transactional-file.service.js  ← Compensación al persistir metadatos de archivos
 │   │   ├── controllers/
 │   │   │   ├── profile.controller.js           ← CRUD de perfil con validación Zod
 │   │   │   ├── pdf-certification.controller.js ← Gestión de certificados PDF
@@ -61,6 +66,7 @@ perfil/
 │       ├── auth.test.js                          ← Sesión, rate limit, PDFs y perfil público
 │       ├── ai.controller.test.js                 ← Lectura actual del perfil por la IA
 │       ├── profile.repository.test.js            ← Persistencia JSON con caché
+│       ├── profile.controller.test.js            ← Validación Zod y enlaces skillIds del guardado
 │       ├── profile.repository.config.test.js     ← Validación de configuración SQL
 │       ├── profile-import.service.test.js        ← Preview, conteos y validación de importación
 │       ├── sqlserver-profile.repository.test.js  ← Contrato de lectura relacional
@@ -140,7 +146,7 @@ perfil/
 | `GET` | `/api/profile/academic` | Formación académica | Público |
 | `GET` | `/api/profile/pdf-certifications` | Metadatos públicos de certificados PDF | Público |
 | `GET` | `/api/profile/visits` | Total de visitas únicas | Admin |
-| `POST` | `/api/profile/visit` | Registra visita con consentimiento de cookies — `{ userId }` | Público |
+| `POST` | `/api/profile/visit` | Registra una visita consentida con cookie firmada — `{ cookieConsent: true }` | Público (rate limit) |
 | `PUT` | `/api/profile` | Guarda perfil completo (validado con Zod) | Admin |
 | `POST` | `/api/profile/skills` | Agrega un skill | Admin |
 | `POST` | `/api/profile/experience` | Agrega una experiencia | Admin |
@@ -166,17 +172,35 @@ Admin = requiere header `x-admin-token` con el token de sesión activo.
 | Usuarios no-root en contenedores | `backend/Dockerfile` (`appuser`), `frontend/Dockerfile` (`nginx`) |
 | Comparación de contraseña timing-safe | `auth.controller.js` (`crypto.timingSafeEqual`) |
 | Validación de esquema con Zod | `profile.controller.js` — `updateProfile` y cada endpoint granular |
+| Enlaces skill ↔ experiencia/proyecto íntegros | `profile.controller.js` — cada `skillId` de una experiencia o proyecto debe existir en las skills del perfil resultante; si no, responde 400 con un mensaje accionable |
 | Rate limit en login | 5 intentos / 15 min por IP (`auth.routes.js`) |
 | Rate limit en IA | 30 consultas / min por IP (`ai.routes.js`) |
 | Cabeceras HTTP de seguridad | `nginx.conf` — `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `CSP`, `HSTS` |
+| CSP contra handlers inline | `nginx.conf` — `script-src-attr 'none'`; Angular sirve el CSS global sin `onload` inline |
 | CORS restrictivo | `cors.middleware.js` — solo orígenes en `FRONTEND_URL` + localhost:4200; orígenes rechazados reciben 403 |
-| `userId` truncado a 450 chars | `profile.controller.js` — consistencia entre JSON y SQL Server |
-| Sesión admin única en memoria | `auth.controller.js` — fábrica `createAuthController()` |
+| Proyección pública filtrada | `public-profile.js` — oculta colecciones con `visible: false` y datos privados |
+| Visitantes deduplicados y firmados | `profile.controller.js` — cookie HttpOnly firmada, consentimiento backend y 20 solicitudes / 10 min |
+| Sesión admin única compartida | `admin-session.repository.js` — SQL Server guarda el hash del token y expiración; JSON queda limitado a una instancia |
+| Token admin fuera de localStorage | `AuthService` — `sessionStorage`; no es HttpOnly y requiere prevenir XSS |
 | Magic bytes validados en PDF | `pdf-certification.controller.js` — verifica `%PDF-` |
+| Caché SQL invalidada tras escrituras | `sqlserver-profile.repository.js` — perfil, visitas y colecciones usan datos inmediatos |
+| Concurrencia optimista | `ProfileState.EditVersion` / `editVersion` — respuestas HTTP 409 ante escrituras obsoletas |
+| Avatar con errores específicos | `profile.controller.js` — 413 por tamaño, 400/415 por archivo o MIME inválido |
 | Superficies públicas y administrativas separadas | Funnel público `443` usa `8080`; Serve privado del tailnet `8443` enruta al panel administrativo `8081` |
 | Origen administrativo permitido | `admin-origin.middleware.js` — operaciones críticas requieren un origen en `ADMIN_FRONTEND_URL` |
 | Expiración corta de sesión | `auth.controller.js` — TTL configurable por `ADMIN_SESSION_TTL_MS` (30 minutos por defecto) |
 | Auditoría administrativa mínima | `admin-audit.js` — fecha, operación y resultado sin contraseñas, tokens ni datos personales |
+| Persistencia escalable | JSON se limita a una instancia; SQL Server es obligatorio para despliegues con más de una réplica |
+| Chat limitado | `AiChatComponent` conserva como máximo 50 mensajes para evitar crecimiento ilimitado de memoria |
+| Trust proxy restringido | `TRUST_PROXY` acepta proxies concretos o rangos; el backend no acepta todos los proxies por defecto |
+
+Con `PROFILE_STORAGE=sqlserver`, ejecuta en orden las migraciones `001`–`005`
+antes de iniciar el backend. La `005` añade la columna `Evidence` en `cv.Skills`,
+las tablas de unión `cv.SkillExperienceLinks`/`cv.SkillProjectLinks` (claves foráneas
+en cascada) y las vistas de lectura `cv.vw_Skills`, `cv.vw_Experience` y `cv.vw_Projects`
+que agregan enlaces y evidencia con `FOR JSON PATH`. La cuenta SQL de la aplicación necesita permisos
+de lectura de `cv.SchemaMigrations` y DML sobre `cv.AdminSession`; la ejecución
+de migraciones corresponde a una cuenta con permisos DDL.
 
 ---
 
@@ -204,9 +228,10 @@ ProfileStore (Angular)
 
 Visitante acepta cookies
      │
-     ▼  POST /api/profile/visit  { userId }
+     ▼  POST /api/profile/visit  { cookieConsent: true }
 Express  ──→  SQL: registerVisit() directo en UserVisitors + ProfileState
              JSON: update() del repositorio
+             Cookie HttpOnly firmada para deduplicar el visitante
 
 Visitante se acerca a Certificaciones PDF
      │
@@ -251,14 +276,14 @@ El perfil JSON y los archivos subidos se montan desde el host para que persistan
 | 01 | Hero | `HeroComponent` | Animación fadeInUp, enlaces de contacto y CV de dos páginas; abre el diálogo de impresión para guardar como PDF, también en móviles |
 | 02 | Sobre mí | `AboutComponent` | Bio y puntos destacados |
 | 03 | Formación académica | `EducationComponent` | Tarjetas giratorias de altura fija, con scroll interno solo cuando el contenido excede el espacio visible |
-| 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto), estado vacío |
+| 04 | Skills | `SkillsComponent` | Filtros combinables por categoría y nivel (Básico, Intermedio, Avanzado y Experto); grid ordenada de Experto a Básico; línea "Aplicada en" con referencias derivadas de los enlaces `skillIds` de experiencias y proyectos (el nombre visible sale de la empresa o del proyecto real) que hacen scroll suave a la sección correspondiente, y evidencia en texto para habilidades sin referencias; estado vacío |
 | 05 | Experiencia | `ExperienceComponent` | Timeline expandible, estado vacío |
 | 06 | Proyectos | `ProjectsComponent` | Tarjetas estáticas de altura fija con scroll interno cuando el contenido excede el espacio; descripción, tecnologías, estado y enlaces visibles |
 | 07 | Certificaciones | `CertificationsComponent` | Certificaciones y logros con empty states |
 | 08 | Certificaciones PDF | `PdfCertificationsComponent` | Carga bajo demanda; visor modal en escritorio y apertura directa en móviles para compatibilidad con el lector PDF del navegador |
-| 09 | Cómo funciona | `HowItWorksComponent` | Stack (10 tecnologías), flujo de 9 pasos y rutas separadas: Funnel público (:443 → 8080) y Serve privado del tailnet (:8443 → 8081 → Express); Angular :4200 se muestra como servidor de desarrollo |
+| 09 | Cómo funciona | `HowItWorksComponent` | Stack actualizado con sesión administrativa compartida y seguridad Nginx; flujo de 9 pasos que incluye concurrencia optimista, rutas separadas Funnel/Serve y Angular :4200 como servidor de desarrollo; diagrama adaptable que se apila cuando el ancho disponible no permite mostrar todos los nodos |
 | — | Chat IA | `AiChatComponent` | Panel flotante, mensajes y URLs largas ajustados a la burbuja, Enter para enviar |
-| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables |
+| — | Panel admin | `AdminPanelComponent` | Diferido `@defer(on idle)`; editor con formato, listas y alineación izquierda, centrada, derecha y justificada; pestañas desplazables; chips de "Habilidades aplicadas" en cada tarjeta de experiencia y proyecto que guardan los enlaces `skillIds` (con preselección sembrada desde las tecnologías del elemento) |
 | — | Navbar | `NavComponent` | Sticky, hamburger desde 900px, scroll independiente en móvil y tooltip del idioma de destino |
 | — | Favicon | `favicon.svg` / `favicon.ico` | Identidad `<RJPC/>` con respaldo para navegadores antiguos |
 
@@ -275,7 +300,7 @@ diálogo de impresión de ese documento; selecciona **Guardar como PDF** para de
 exporta ni imprime la página del portafolio.
 
 - **Textos de UI**: `frontend/src/app/i18n/es.json` y `en.json`; resueltos con `TranslatePipe`.
-- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales. Nombres propios, tagline, habilidades, empresas y títulos académicos no se traducen.
+- **Contenido del perfil**: las traducciones en inglés se guardan en las tablas `cv.*Translations` y se aplican sobre el contenido actual del perfil; los campos sin traducción conservan el original. `CV_Dinamico-insert-en.sql` actualiza las traducciones iniciales, incluida la evidencia EN de las skills en `cv.SkillsTranslations`. Nombres propios, tagline, nombres de habilidades, empresas y títulos académicos no se traducen; la evidencia textual de una habilidad sí se traduce al inglés (columna `cv.Skills.Evidence` para el texto base). Los enlaces entre habilidades y experiencia/proyectos se editan como chips en las tarjetas de experiencia y proyecto (`skillIds`), se persisten en JSON dentro del propio ítem y en SQL en las tablas de unión `cv.SkillExperienceLinks`/`cv.SkillProjectLinks`; las referencias "Aplicada en" de cada habilidad se derivan de esos enlaces y no se persisten.
 
 ---
 
@@ -330,7 +355,7 @@ npm run start:frontend
 npm run lint
 npm run lint:fix
 
-# Tests del backend (13 tests con Node test runner nativo)
+# Tests del backend (37 tests con Node test runner nativo)
 npm test --prefix backend
 
 # Build del frontend (también sirve como verificación de tipos TypeScript)
@@ -471,5 +496,5 @@ docker compose run --rm --no-deps backend npm run db:import -- --apply
 - **`@if` / `@for`** — flujo de control nativo de Angular 17+.
 - **BEM** — para todos los estilos; CSS Variables globales; sin `ngClass` / `ngStyle`.
 - **Pipeline CI** — GitHub Actions ejecuta tests, lint y build en cada push/PR a `main`.
-- **Tests frontend** — 21 specs (Jasmine/Karma) cubriendo `ProfileStore`, `AuthService` y `TranslatePipe`.
+- **Tests frontend** — 22 specs (Jasmine/Karma) cubriendo `ProfileStore`, `AuthService` y `TranslatePipe`.
 - **Rollbacks SQL documentados** — instrucciones de `DROP` en orden inverso en cada migración.

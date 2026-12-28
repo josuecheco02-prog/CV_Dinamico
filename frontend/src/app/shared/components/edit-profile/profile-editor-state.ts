@@ -233,6 +233,62 @@ export class ProfileEditorState {
     }));
   }
 
+  // ── Enlaces skill ↔ experiencia/proyecto ────────────────────────────────────
+  // Los enlaces se editan desde el elemento que aporta la prueba (experiencia o
+  // proyecto) mediante chips; las referencias de cada skill se derivan en el store.
+
+  visibleSkills(): Skill[] {
+    return this.readDraft().skills.filter((skill) => skill.visible !== false);
+  }
+
+  private normalizeName(value: string): string {
+    return value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  }
+
+  // Semilla de preselección: tecnologías del elemento que coinciden por nombre
+  // con una skill existente. Solo sugiere; el administrador confirma y guarda.
+  private seededSkillIds(technologies: string[]): string[] {
+    return this.visibleSkills()
+      .filter((skill) =>
+        (technologies ?? []).some((technology) => {
+          const normalizedTechnology = this.normalizeName(technology);
+          if (!normalizedTechnology) return false;
+          const normalizedSkill = this.normalizeName(skill.name);
+          return (
+            normalizedSkill === normalizedTechnology ||
+            (normalizedTechnology.length >= 4 &&
+              normalizedSkill.includes(normalizedTechnology))
+          );
+        }),
+      )
+      .map((skill) => skill.id);
+  }
+
+  experienceSkillIds(experience: Experience): string[] {
+    return experience.skillIds ?? this.seededSkillIds(experience.technologies ?? []);
+  }
+
+  projectSkillIds(project: Project): string[] {
+    return project.skillIds ?? this.seededSkillIds(project.technologies ?? []);
+  }
+
+  updateExperienceSkillIds(index: number, ids: string[]): void {
+    this.updateExp(index, 'skillIds', ids.length ? ids : undefined);
+  }
+
+  updateProjectSkillIds(index: number, ids: string[]): void {
+    this.updateProject(index, 'skillIds', ids.length ? ids : undefined);
+  }
+
+  updateSkillTranslation(index: number, field: 'evidence', value: string): void {
+    this.updateDraft((draft) => ({
+      ...draft,
+      skills: draft.skills.map((item, i) =>
+        i === index ? this.setTranslation(item, field, value) : item,
+      ),
+    }));
+  }
+
   addExperience(): void {
     this.updateDraft((draft) => {
       const item: Experience = {

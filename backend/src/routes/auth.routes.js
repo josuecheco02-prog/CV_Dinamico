@@ -2,6 +2,7 @@ const { Router } = require("express");
 const { rateLimit } = require("express-rate-limit");
 const requireAuth = require("../middlewares/auth.middleware");
 const requireAdminOrigin = require("../middlewares/admin-origin.middleware");
+const asyncHandler = require("../middlewares/async-handler");
 const { writeAdminAudit } = require("../utils/admin-audit");
 const { login, logout } = require("../controllers/auth.controller");
 
@@ -30,8 +31,8 @@ const loginRateLimit = rateLimit({
   },
 });
 
-router.post("/login", requireAdminOrigin, loginRateLimit, login);
+router.post("/login", requireAdminOrigin, loginRateLimit, asyncHandler(login));
 router.get("/session", requireAdminOrigin, requireAuth, (_req, res) => res.json({ ok: true }));
-router.post("/logout", requireAdminOrigin, requireAuth, logout);
+router.post("/logout", requireAdminOrigin, requireAuth, asyncHandler(logout));
 
 module.exports = router;

@@ -8,6 +8,7 @@ import { ProfileEditorTabBase } from './profile-editor-tab.base';
 import { ProfileEditorSortableCardComponent } from './profile-editor-sortable-card.component';
 import { RichTextEditorComponent } from '../rich-text-editor/rich-text-editor.component';
 import { ProfileTranslationFieldComponent } from './profile-translation-field.component';
+import { SkillChipsFieldComponent } from './skill-chips-field.component';
 
 @Component({
   selector: 'app-edit-profile-experience-tab',
@@ -21,6 +22,7 @@ import { ProfileTranslationFieldComponent } from './profile-translation-field.co
     ProfileEditorSortableCardComponent,
     RichTextEditorComponent,
     ProfileTranslationFieldComponent,
+    SkillChipsFieldComponent,
   ],
   templateUrl: './experience-tab.component.html',
 })

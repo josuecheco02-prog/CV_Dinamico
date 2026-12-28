@@ -1,4 +1,5 @@
 const { profileRepository } = require("../repositories/profile.repository");
+const { projectPublicProfile } = require("../utils/public-profile");
 
 /**
  * IA Simulada — Motor de respuestas contextuales basado en el perfil.
@@ -21,7 +22,10 @@ const topSkills = (profile, n = 5) =>
     .join(", ") || "no hay habilidades con ese nivel registradas";
 
 const currentJob = (profile) =>
-  profile.experience.find((e) => e.current) || profile.experience[0];
+  profile.experience
+    .filter((experience) => experience.visible !== false)
+    .find((experience) => experience.current) ||
+  profile.experience.filter((experience) => experience.visible !== false)[0];
 
 const featuredProjects = (profile) =>
   profile.projects
@@ -114,6 +118,9 @@ const createIntents = (profile) => [
     ],
     response: () => {
       const job = currentJob(profile);
+      if (!job) {
+        return "Aún no hay experiencia laboral visible registrada en el perfil.";
+      }
       return `Actualmente trabaja como **${job.role}** en **${job.company}**.\n\nEl perfil incluye ${profile.experience.length} experiencias laborales.`;
     },
   },
@@ -177,6 +184,8 @@ const createIntents = (profile) => [
       "estudio",
       "carrera",
       "universidad",
+      "estudiaste",
+      "estudiar",
       "formaci",
       "academ",
       "titulo",
@@ -184,6 +193,9 @@ const createIntents = (profile) => [
     ],
     response: () => {
       const edu = profile.academic[0];
+      if (!edu) {
+        return "Aún no hay formación académica visible registrada en el perfil.";
+      }
       return `Estudió **${edu.degree}** en **${edu.institution}** (${edu.period.start}–${edu.period.end}). ${edu.description}`;
     },
   },
@@ -481,7 +493,10 @@ const createAskAI = (repository = profileRepository) => {
       return res.status(500).json({ error: "No se pudo procesar la consulta." });
     }
 
-    const result = resolveLocally(query.trim(), profile);
+    const publicProfile = projectPublicProfile(profile, {
+      includePdfCertifications: true,
+    });
+    const result = resolveLocally(query.trim(), publicProfile);
     res.json({
       query: query.trim(),
       ...result,
