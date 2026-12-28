@@ -306,13 +306,14 @@
     &__arch-row {
       min-width: 0;
       flex-direction: column;
-      align-items: stretch;
+      align-items: center;
       gap: 0.75rem;
     }
 
     &__arch-node {
       width: 100%;
       min-width: 0;
+      max-width: 280px;
     }
 
     &__arch-connector,
@@ -320,7 +321,7 @@
       flex: none;
       width: 100%;
       min-width: 0;
-      max-width: none;
+      max-width: 280px;
     }
   }
 }
@@ -331,5 +332,23 @@
   }
   to {
     background-position: -100% 0;
+  }
+}
+
+/* Tema claro: los colores de nodo pensados para fondo oscuro no alcanzan
+   contraste sobre la superficie clara (#e8e8f4); se oscurecen solo aquí.
+   Contraste del badge resultante: todos ≥ 4.5:1. */
+:host-context(html.theme-light) {
+  .how__arch-node--tailscale {
+    --node-color: #075985;
+  }
+  .how__arch-node--express {
+    --node-color: #166534;
+  }
+  .how__arch-node--nginx {
+    --node-color: #006b27;
+  }
+  .how__arch-node--data {
+    --node-color: #92400e;
   }
 }

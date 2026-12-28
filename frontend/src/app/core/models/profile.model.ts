@@ -49,6 +49,15 @@ export interface Academic {
 export type SkillCategory = 'frontend' | 'backend' | 'devops' | 'tools' | 'soft';
 export type SkillLevel = 'basic' | 'intermediate' | 'advanced' | 'expert';
 
+export type SkillReferenceTarget = 'projects' | 'experience';
+
+// Referencia derivada: apunta por id a la experiencia o proyecto que la respalda.
+// El label no se persiste; se resuelve desde Experience.company o Project.name.
+export interface SkillReference {
+  target: SkillReferenceTarget;
+  refId: string;
+}
+
 export interface Skill {
   id: string;
   name: string;
@@ -57,6 +66,9 @@ export interface Skill {
   icon: string;
   order: number;
   visible: boolean;
+  // Derivado en ProfileStore a partir de experience/projects skillIds; no se edita ni persiste.
+  references?: SkillReference[];
+  evidence?: string;
   translations?: ProfileTranslations;
 }
 
@@ -69,6 +81,8 @@ export interface Experience {
   description: string;
   technologies: string[];
   achievements: string[];
+  // Enlaces salientes a skills por id; origen de las referencias derivadas de cada skill.
+  skillIds?: string[];
   order: number;
   visible: boolean;
   translations?: ProfileTranslations;
@@ -91,6 +105,8 @@ export interface Project {
   status: ProjectStatus;
   featured: boolean;
   links: ProjectLinks;
+  // Enlaces salientes a skills por id; origen de las referencias derivadas de cada skill.
+  skillIds?: string[];
   order: number;
   visible: boolean;
   translations?: ProfileTranslations;
