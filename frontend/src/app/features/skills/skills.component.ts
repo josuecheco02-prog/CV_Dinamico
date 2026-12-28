@@ -6,6 +6,7 @@ import {
   effect,
   inject,
   signal,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import {
@@ -63,6 +64,26 @@ export class SkillsComponent {
   readonly sortedSkills = computed(() =>
     [...this.store.skills()].sort((a, b) => LEVEL_ORDER[b.level] - LEVEL_ORDER[a.level]),
   );
+
+  // Modal de evidencia: solo para skills con evidencia y sin referencias.
+  readonly evidenceSkill = signal<Skill | null>(null);
+  private readonly evidenceClose = viewChild<ElementRef<HTMLButtonElement>>('evidenceClose');
+
+  openEvidence(skill: Skill): void {
+    this.evidenceSkill.set(skill);
+    queueMicrotask(() => this.evidenceClose()?.nativeElement.focus());
+  }
+
+  closeEvidence(): void {
+    this.evidenceSkill.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (this.evidenceSkill()) {
+      this.closeEvidence();
+    }
+  }
 
   scrollToSection(target: SkillReferenceTarget): void {
     document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });

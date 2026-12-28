@@ -45,6 +45,8 @@
                 <app-badge
                   [text]="levelLabel(skill.level) | translate"
                   [variant]="levelVariant(skill.level)"
+                  [attr.title]="levelLabel(skill.level) | translate"
+                  [attr.aria-label]="levelLabel(skill.level) | translate"
                 />
               </div>
               <div class="skills__dots">
@@ -75,7 +77,19 @@
                       }
                     </p>
                   } @else if (skill.evidence) {
-                    <p class="skills__evidence">{{ skill.evidence }}</p>
+                    <button
+                      type="button"
+                      class="skills__info"
+                      [attr.aria-label]="('verEvidencia' | translate) + ': ' + skill.name"
+                      [attr.title]="'verEvidencia' | translate"
+                      (click)="openEvidence(skill)"
+                    >
+                      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" />
+                        <line x1="12" y1="11" x2="12" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="12" cy="8" r="1.4" fill="currentColor" />
+                      </svg>
+                    </button>
                   }
                 </div>
                 @if (overflowingIds().has(skill.id)) {
@@ -100,4 +114,36 @@
       }
     }
   </div>
+  @if (evidenceSkill(); as skill) {
+    <div class="skills__modal-backdrop">
+      <button
+        type="button"
+        class="skills__modal-backdrop-close"
+        tabindex="-1"
+        aria-hidden="true"
+        (click)="closeEvidence()"
+      ></button>
+      <div
+        class="skills__modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="skill-evidence-title"
+      >
+        <div class="skills__modal-top">
+          <h3 id="skill-evidence-title" class="skills__modal-title">{{ skill.name }}</h3>
+          <button
+            #evidenceClose
+            type="button"
+            class="skills__modal-close"
+            [attr.aria-label]="'cerrar' | translate"
+            [attr.title]="'cerrar' | translate"
+            (click)="closeEvidence()"
+          >
+            ×
+          </button>
+        </div>
+        <p class="skills__modal-evidence">{{ skill.evidence }}</p>
+      </div>
+    </div>
+  }
 </section>
