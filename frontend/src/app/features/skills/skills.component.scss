@@ -221,6 +221,7 @@
 
   &__modal {
     position: relative;
+    box-sizing: border-box;
     width: min(26rem, 100%);
     max-height: calc(100dvh - var(--nav-height) - 100px - 1rem);
     overflow-y: auto;
