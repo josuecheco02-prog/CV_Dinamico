@@ -2,6 +2,8 @@ import {
   Component,
   ElementRef,
   HostListener,
+  OnDestroy,
+  OnInit,
   computed,
   input,
   output,
@@ -28,7 +30,7 @@ type ListKey = 'projects' | 'skills' | 'certifications';
   templateUrl: './cv-selector.component.html',
   styleUrl: './cv-selector.component.scss',
 })
-export class CvSelectorComponent {
+export class CvSelectorComponent implements OnInit, OnDestroy {
   readonly profile = input.required<Profile>();
   readonly generate = output<CvSelection>();
   readonly closed = output<void>();
@@ -45,11 +47,34 @@ export class CvSelectorComponent {
   readonly skillIds = computed(() => this.skills().map((item) => item.id));
   readonly certificationIds = computed(() => this.certifications().map((item) => item.id));
 
+  private previousBodyOverflow = '';
+  private previousBodyPaddingRight = '';
+
   constructor() {
     queueMicrotask(() => {
       this.selection.set(this.restore() ?? presetSelection(this.profile(), 'recruiter'));
       this.generateButton()?.nativeElement.focus();
     });
+  }
+
+  ngOnInit(): void {
+    // Bloquea el scroll de fondo mientras el modal está abierto; el
+    // padding compensa la barra de scroll para que la página no salte.
+    const { body, documentElement } = document;
+    const scrollbarWidth = window.innerWidth - documentElement.clientWidth;
+    this.previousBodyOverflow = body.style.overflow;
+    this.previousBodyPaddingRight = body.style.paddingRight;
+    body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Restaura el scroll al cerrar por cualquier vía (×, clic fuera,
+    // Escape o generar): el componente se destruye en todos los casos.
+    document.body.style.overflow = this.previousBodyOverflow;
+    document.body.style.paddingRight = this.previousBodyPaddingRight;
   }
 
   @HostListener('document:keydown.escape')

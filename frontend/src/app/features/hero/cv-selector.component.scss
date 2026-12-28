@@ -8,6 +8,7 @@
     justify-content: center;
     padding: 1rem;
     background: rgba(0, 0, 0, 0.55);
+    overscroll-behavior: contain;
   }
 
   // Botón invisible que cubre el backdrop: cerrar al clic fuera sin
@@ -99,6 +100,7 @@
 
   &__body {
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding-right: 0.25rem;
   }
 
