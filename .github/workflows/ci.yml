@@ -19,7 +19,7 @@ jobs:
     name: Backend — tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -36,7 +36,7 @@ jobs:
     name: Lint — backend + frontend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -54,7 +54,7 @@ jobs:
     name: Frontend — build (type check)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -73,7 +73,7 @@ jobs:
     name: Frontend — tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -94,7 +94,7 @@ jobs:
     name: Docker — build de imágenes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build backend image
         run: docker build -t cv-backend:ci ./backend
       - name: Build frontend image
@@ -110,7 +110,7 @@ jobs:
       PROFILE_STORAGE: json
       TRUST_PROXY: loopback,linklocal,uniquelocal
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Preparar permisos de datos para Compose
         run: chmod -R a+rwX backend/src/data backend/public/uploads
       - name: Levantar Compose
@@ -204,7 +204,7 @@ jobs:
     name: Auditoría — dependencias npm
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
