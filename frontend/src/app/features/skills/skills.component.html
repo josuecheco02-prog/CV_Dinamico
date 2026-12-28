@@ -115,13 +115,19 @@
     }
   </div>
   @if (evidenceSkill(); as skill) {
-    <div class="skills__modal-backdrop" (click)="closeEvidence()">
+    <div class="skills__modal-backdrop">
+      <button
+        type="button"
+        class="skills__modal-backdrop-close"
+        tabindex="-1"
+        aria-hidden="true"
+        (click)="closeEvidence()"
+      ></button>
       <div
         class="skills__modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="skill-evidence-title"
-        (click)="$event.stopPropagation()"
       >
         <div class="skills__modal-top">
           <h3 id="skill-evidence-title" class="skills__modal-title">{{ skill.name }}</h3>

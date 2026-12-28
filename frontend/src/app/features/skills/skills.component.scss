@@ -202,7 +202,20 @@
     background: rgba(0, 0, 0, 0.55);
   }
 
+  // Botón invisible que cubre el backdrop: cerrar al clic fuera sin
+  // handlers en divs. Fuera del orden de tabulación (tabindex -1); el
+  // cierre por teclado es Escape y el botón × del modal.
+  &__modal-backdrop-close {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+
   &__modal {
+    position: relative;
     width: min(26rem, 100%);
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
