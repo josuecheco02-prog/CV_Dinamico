@@ -1,0 +1,172 @@
+@if (selection(); as sel) {
+  <div class="cv-selector__backdrop">
+    <button
+      type="button"
+      class="cv-selector__backdrop-close"
+      tabindex="-1"
+      aria-hidden="true"
+      (click)="closed.emit()"
+    ></button>
+    <div
+      class="cv-selector__modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cv-selector-title"
+    >
+      <div class="cv-selector__top">
+        <h3 id="cv-selector-title" class="cv-selector__title">
+          {{ 'cvSelectorTitle' | translate }}
+        </h3>
+        <button
+          type="button"
+          class="cv-selector__close"
+          [attr.aria-label]="'cerrar' | translate"
+          [attr.title]="'cerrar' | translate"
+          (click)="closed.emit()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="cv-selector__presets" role="group" [attr.aria-label]="'cvSelectorPresets' | translate">
+        <button
+          type="button"
+          class="cv-selector__preset"
+          [class.cv-selector__preset--active]="activePreset() === 'recruiter'"
+          (click)="applyPreset('recruiter')"
+        >
+          {{ 'cvPresetRecruiter' | translate }}
+        </button>
+        <button
+          type="button"
+          class="cv-selector__preset"
+          [class.cv-selector__preset--active]="activePreset() === 'complete'"
+          (click)="applyPreset('complete')"
+        >
+          {{ 'cvPresetComplete' | translate }}
+        </button>
+        <button
+          type="button"
+          class="cv-selector__preset"
+          [class.cv-selector__preset--active]="activePreset() === 'technical'"
+          (click)="applyPreset('technical')"
+        >
+          {{ 'cvPresetTechnical' | translate }}
+        </button>
+      </div>
+
+      <div class="cv-selector__body">
+        <fieldset class="cv-selector__group">
+          <legend>{{ 'cvSelectorSections' | translate }}</legend>
+          <label class="cv-selector__check">
+            <input type="checkbox" [checked]="sel.profile" (change)="toggleSection('profile', $event)" />
+            {{ 'cvProfile' | translate }}
+          </label>
+          <label class="cv-selector__check">
+            <input type="checkbox" [checked]="sel.highlights" (change)="toggleSection('highlights', $event)" />
+            {{ 'cvHighlights' | translate }}
+          </label>
+          <label class="cv-selector__check">
+            <input type="checkbox" [checked]="sel.experience" (change)="toggleSection('experience', $event)" />
+            {{ 'experiencia' | translate }}
+          </label>
+          <label class="cv-selector__check">
+            <input type="checkbox" [checked]="sel.education" (change)="toggleSection('education', $event)" />
+            {{ 'formacionAcademica' | translate }}
+          </label>
+          <label class="cv-selector__check">
+            <input type="checkbox" [checked]="sel.achievements" (change)="toggleSection('achievements', $event)" />
+            {{ 'logros' | translate }}
+          </label>
+        </fieldset>
+
+        <fieldset class="cv-selector__group">
+          <legend>
+            <label class="cv-selector__check cv-selector__check--legend">
+              <input
+                type="checkbox"
+                [checked]="allChecked('projects', projects().length)"
+                (change)="toggleAll('projects', projectIds(), $event)"
+              />
+              {{ 'proyectos' | translate }} ({{ sel.projects.length }}/{{ projects().length }})
+            </label>
+          </legend>
+          @for (project of projects(); track project.id) {
+            <label class="cv-selector__check">
+              <input
+                type="checkbox"
+                [checked]="isChecked('projects', project.id)"
+                (change)="toggleItem('projects', project.id, $event)"
+              />
+              {{ project.name }}
+            </label>
+          }
+        </fieldset>
+
+        <fieldset class="cv-selector__group">
+          <legend>
+            <label class="cv-selector__check cv-selector__check--legend">
+              <input
+                type="checkbox"
+                [checked]="allChecked('skills', skills().length)"
+                (change)="toggleAll('skills', skillIds(), $event)"
+              />
+              {{ 'skills' | translate }} ({{ sel.skills.length }}/{{ skills().length }})
+            </label>
+          </legend>
+          <div class="cv-selector__checks-grid">
+            @for (skill of skills(); track skill.id) {
+              <label class="cv-selector__check">
+                <input
+                  type="checkbox"
+                  [checked]="isChecked('skills', skill.id)"
+                  (change)="toggleItem('skills', skill.id, $event)"
+                />
+                {{ skill.name }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="cv-selector__group">
+          <legend>
+            <label class="cv-selector__check cv-selector__check--legend">
+              <input
+                type="checkbox"
+                [checked]="allChecked('certifications', certifications().length)"
+                (change)="toggleAll('certifications', certificationIds(), $event)"
+              />
+              {{ 'certificaciones' | translate }} ({{ sel.certifications.length }}/{{
+                certifications().length
+              }})
+            </label>
+          </legend>
+          @for (certification of certifications(); track certification.id) {
+            <label class="cv-selector__check">
+              <input
+                type="checkbox"
+                [checked]="isChecked('certifications', certification.id)"
+                (change)="toggleItem('certifications', certification.id, $event)"
+              />
+              {{ certification.name }}
+            </label>
+          }
+        </fieldset>
+      </div>
+
+      <div class="cv-selector__actions">
+        <button type="button" class="cv-selector__btn cv-selector__btn--ghost" (click)="closed.emit()">
+          {{ 'cvSelectorCancel' | translate }}
+        </button>
+        <button
+          #generateButton
+          type="button"
+          class="cv-selector__btn cv-selector__btn--primary"
+          (click)="confirm()"
+        >
+          {{ 'cvSelectorGenerate' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
