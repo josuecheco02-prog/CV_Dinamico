@@ -4,11 +4,11 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { SectionTitleComponent } from '../../shared/components/section-title/section-title.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 
-const TYPE_ICON: Record<string, string> = {
-  award: '🏆',
-  recognition: '🎖️',
-  publication: '✍️',
-  talk: '🎤',
+const BADGE_ICON: Record<string, string> = {
+  english: '🗣️',
+  cisco: '🌐',
+  mendix: '🧩',
+  udemy: '🎓',
 };
 
 @Component({
@@ -19,7 +19,7 @@ const TYPE_ICON: Record<string, string> = {
 })
 export class CertificationsComponent {
   readonly store = inject(ProfileStore);
-  typeIcon(type: string): string {
-    return TYPE_ICON[type] ?? '⭐';
+  badgeIcon(badge: string): string {
+    return BADGE_ICON[badge] ?? '🎓';
   }
 }

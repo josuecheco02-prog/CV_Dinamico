@@ -1,0 +1,36 @@
+<section id="achievements" class="achievements section">
+  <div class="container">
+    <app-section-title
+      sectionId="achievements"
+      [title]="'logros' | translate"
+      [subtitle]="'logrosSubtitulo' | translate"
+    />
+
+    @if (store.profile(); as p) {
+      @if (store.achievements().length > 0) {
+        <div class="achievements__list">
+          @for (ach of store.achievements(); track ach.id) {
+            <article class="achievements__item">
+              <span class="achievements__icon" aria-hidden="true">{{ typeIcon(ach.type) }}</span>
+              <div class="achievements__body">
+                <div class="achievements__title">{{ ach.title }}</div>
+                @if (ach.date) {
+                  <div class="achievements__date">{{ ach.date }}</div>
+                }
+                <div
+                  class="achievements__desc rich-text-content"
+                  [innerHTML]="ach.description"
+                ></div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <app-empty-state
+          [title]="'logrosDisponibles' | translate"
+          [subtitle]="'logrosReconocimientos' | translate"
+        />
+      }
+    }
+  </div>
+</section>

@@ -3,6 +3,7 @@ import { AiChatComponent } from './ai-chat/ai-chat.component';
 import { ProfileStore } from './core/services/profile.store';
 import { ThemeService } from './core/services/theme.service';
 import { AboutComponent } from './features/about/about.component';
+import { AchievementsComponent } from './features/achievements/achievements.component';
 import { CertificationsComponent } from './features/certifications/certifications.component';
 import { EducationComponent } from './features/education/education.component';
 import { ExperienceComponent } from './features/experience/experience.component';
@@ -30,6 +31,7 @@ import { TranslatePipe } from './shared/pipes/translate.pipe';
     ExperienceComponent,
     ProjectsComponent,
     CertificationsComponent,
+    AchievementsComponent,
     PdfCertificationsComponent,
     HowItWorksComponent,
     AiChatComponent,
