@@ -13,7 +13,6 @@ import {
   Skill,
   SkillCategory,
   SkillLevel,
-  SkillReference,
   Social,
 } from '../../../core/models/profile.model';
 import { ProfileEditorListState } from './profile-editor-list-state';
@@ -234,27 +233,51 @@ export class ProfileEditorState {
     }));
   }
 
-  // Referencias como texto: "Etiqueta:projects, Otra:experience".
-  // Sin sufijo de sección se asume "projects".
-  skillReferencesText(skill: Skill): string {
-    return (skill.references ?? []).map((ref) => `${ref.label}:${ref.target}`).join(', ');
+  // ── Enlaces skill ↔ experiencia/proyecto ────────────────────────────────────
+  // Los enlaces se editan desde el elemento que aporta la prueba (experiencia o
+  // proyecto) mediante chips; las referencias de cada skill se derivan en el store.
+
+  visibleSkills(): Skill[] {
+    return this.readDraft().skills.filter((skill) => skill.visible !== false);
   }
 
-  updateSkillReferences(index: number, text: string): void {
-    const references: SkillReference[] = text
-      .split(',')
-      .map((part) => part.trim())
-      .filter(Boolean)
-      .map((part): SkillReference => {
-        const separator = part.lastIndexOf(':');
-        const target = separator >= 0 ? part.slice(separator + 1).trim() : '';
-        if (target === 'projects' || target === 'experience') {
-          return { label: part.slice(0, separator).trim(), target };
-        }
-        return { label: part, target: 'projects' as const };
-      })
-      .filter((ref) => ref.label.length > 0);
-    this.updateSkill(index, 'references', references.length ? references : undefined);
+  private normalizeName(value: string): string {
+    return value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  }
+
+  // Semilla de preselección: tecnologías del elemento que coinciden por nombre
+  // con una skill existente. Solo sugiere; el administrador confirma y guarda.
+  private seededSkillIds(technologies: string[]): string[] {
+    return this.visibleSkills()
+      .filter((skill) =>
+        (technologies ?? []).some((technology) => {
+          const normalizedTechnology = this.normalizeName(technology);
+          if (!normalizedTechnology) return false;
+          const normalizedSkill = this.normalizeName(skill.name);
+          return (
+            normalizedSkill === normalizedTechnology ||
+            (normalizedTechnology.length >= 4 &&
+              normalizedSkill.includes(normalizedTechnology))
+          );
+        }),
+      )
+      .map((skill) => skill.id);
+  }
+
+  experienceSkillIds(experience: Experience): string[] {
+    return experience.skillIds ?? this.seededSkillIds(experience.technologies ?? []);
+  }
+
+  projectSkillIds(project: Project): string[] {
+    return project.skillIds ?? this.seededSkillIds(project.technologies ?? []);
+  }
+
+  updateExperienceSkillIds(index: number, ids: string[]): void {
+    this.updateExp(index, 'skillIds', ids.length ? ids : undefined);
+  }
+
+  updateProjectSkillIds(index: number, ids: string[]): void {
+    this.updateProject(index, 'skillIds', ids.length ? ids : undefined);
   }
 
   updateSkillTranslation(index: number, field: 'evidence', value: string): void {

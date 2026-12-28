@@ -25,6 +25,7 @@
   }
 
   &__card {
+    min-width: 0;
     padding: 1rem 1.25rem;
     transition:
       border-color 0.2s,
@@ -41,12 +42,22 @@
 
   &__card-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 0.35rem 0.5rem;
     margin-bottom: 0.75rem;
+
+    app-badge {
+      flex: 0 0 auto;
+      max-width: 100%;
+    }
   }
 
   &__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
     font-weight: 600;
     font-size: 0.9rem;
     color: var(--color-text-primary);
@@ -69,8 +80,53 @@
     }
   }
 
+  // Alto fijo de 3 líneas para referencias/evidencia: las tarjetas quedan
+  // uniformes y "Ver más" habilita el scroll interno del bloque.
+  &__detail {
+    margin-top: 0.65rem;
+    height: calc(0.78rem * 1.5 * 3);
+    overflow: hidden;
+
+    &--expanded {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
+
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: var(--color-border);
+        border-radius: 3px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    }
+  }
+
+  &__toggle {
+    margin-top: 0.35rem;
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+
   &__refs {
-    margin: 0.65rem 0 0;
+    margin: 0;
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--color-text-secondary);
@@ -100,7 +156,7 @@
   }
 
   &__evidence {
-    margin: 0.65rem 0 0;
+    margin: 0;
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--color-text-secondary);

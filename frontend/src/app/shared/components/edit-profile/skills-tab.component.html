@@ -53,15 +53,6 @@
                     </select>
                   </div>
                   <label class="ep-field ep-field--full">
-                    <span class="ep-label">{{ 'referenciasSkill' | translate }}</span>
-                    <input
-                      class="ep-input"
-                      [ngModel]="editor.skillReferencesText(skill)"
-                      (change)="editor.updateSkillReferences(i, $any($event.target).value)"
-                      [placeholder]="'referenciasSkillAyuda' | translate"
-                    />
-                  </label>
-                  <label class="ep-field ep-field--full">
                     <span class="ep-label">{{ 'evidenciaSkill' | translate }}</span>
                     <input
                       class="ep-input"

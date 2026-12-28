@@ -48,6 +48,10 @@
     "typescript": "~5.9.2"
   },
   "overrides": {
-    "tar": "8.0.2"
+    "tar": "8.0.2",
+    "vite": "7.3.8",
+    "es-toolkit": "1.53.1",
+    "beasties": "0.5.7",
+    "parse5": "8.1.1"
   }
 }
