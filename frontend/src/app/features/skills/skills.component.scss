@@ -42,26 +42,37 @@
 
   &__card-top {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.35rem 0.5rem;
     margin-bottom: 0.75rem;
 
+    // El nombre de la tecnología tiene prioridad: nunca se corta ni se
+    // solapa. Si falta espacio, el chip de nivel se trunca con ellipsis.
     app-badge {
-      flex: 0 0 auto;
+      flex: 0 1 auto;
+      min-width: 0;
       max-width: 100%;
       margin-left: auto;
+      overflow: hidden;
+
+      ::ng-deep .badge {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
   }
 
   &__name {
-    // Base mínima: si nombre + chip no caben, el chip baja de línea en vez
-    // de encimarse. `anywhere` (no `break-word`) sí reduce el min-content
-    // de palabras largas de una sola pieza como «Elasticsearch».
-    flex: 1 1 7.5rem;
-    min-width: 0;
-    overflow-wrap: anywhere;
+    // min-content = la palabra más larga: «Elasticsearch» nunca se parte;
+    // nombres con espacios («Node.js / Express.js») sí envuelven por palabra.
+    flex: 1 1 auto;
+    min-width: min-content;
+    overflow-wrap: normal;
     font-weight: 600;
     font-size: 0.9rem;
     color: var(--color-text-primary);
