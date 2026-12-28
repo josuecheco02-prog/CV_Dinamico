@@ -45,15 +45,11 @@ export class VisitCounterComponent implements OnInit, OnDestroy {
   private updateVisits() {
     const accepted = localStorage.getItem('cookieAccepted');
     if (!accepted) return;
-    let userId = localStorage.getItem('userId');
-    if (!userId) {
-      userId = crypto.randomUUID();
-      localStorage.setItem('userId', userId);
-    }
     fetch(`${environment.api}/profile/visit`, {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId }),
+      body: JSON.stringify({ cookieConsent: true }),
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Error HTTP ${res.status}`);

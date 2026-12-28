@@ -2,14 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, output, signal, ViewChild, ViewEncapsulation } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import {
-  Achievement,
-  Academic,
-  Certification,
-  Experience,
   Profile,
-  Project,
-  Skill,
-  normalizeSections,
 } from '../../../core/models/profile.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfileStore } from '../../../core/services/profile.store';
@@ -22,6 +15,7 @@ import { BioTabComponent } from './bio-tab.component';
 import { ExperienceTabComponent } from './experience-tab.component';
 import { PdfTabComponent } from './pdf-tab.component';
 import { ProfileEditorListState } from './profile-editor-list-state';
+import { buildProfileSaveDraft, normalizeProfileDraft } from './profile-editor-draft';
 import { PersonalTabComponent } from './personal-tab.component';
 import { ProjectsTabComponent } from './projects-tab.component';
 import { SectionsTabComponent } from './sections-tab.component';
@@ -87,52 +81,6 @@ export class EditProfileComponent {
     { id: 'sections', label: 'secciones' },
   ];
 
-  private normalizeItems<T extends { id: string }>(
-    items: T[],
-  ): Array<T & { order: number; visible: boolean }> {
-    return items.map((item, index) => {
-      const entity = item as T & { order?: number; visible?: boolean };
-      return {
-        ...item,
-        order: typeof entity.order === 'number' ? entity.order : index,
-        visible: typeof entity.visible === 'boolean' ? entity.visible : true,
-      };
-    });
-  }
-
-  private normalizeDraft(draft: Profile): Profile {
-    return {
-      ...draft,
-      sections: normalizeSections(draft.sections),
-      skills: this.normalizeItems<Skill>(draft.skills),
-      experience: this.normalizeItems<Experience>(draft.experience),
-      projects: this.normalizeItems<Project>(draft.projects),
-      certifications: this.normalizeItems<Certification>(draft.certifications),
-      achievements: this.normalizeItems<Achievement>(draft.achievements),
-      academic: this.normalizeItems<Academic>(draft.academic),
-    };
-  }
-
-  private sortAndReindex<T extends { order: number }>(items: T[]): T[] {
-    return [...items]
-      .sort((a, b) => a.order - b.order)
-      .map((item, index) => ({ ...item, order: index }));
-  }
-
-  private buildSaveDraft(draft: Profile): Profile {
-    const normalized = this.normalizeDraft(draft);
-    return {
-      ...normalized,
-      skills: this.sortAndReindex(normalized.skills),
-      experience: this.sortAndReindex(normalized.experience),
-      projects: this.sortAndReindex(normalized.projects),
-      certifications: this.sortAndReindex(normalized.certifications),
-      achievements: this.sortAndReindex(normalized.achievements),
-      academic: this.sortAndReindex(normalized.academic),
-      sections: this.sortAndReindex(normalized.sections),
-    };
-  }
-
   selectTab(tab: Tab): void {
     this.activeTab.set(tab);
     if (tab === 'pdf-certifications') this.pdfCertificates.load();
@@ -141,7 +89,7 @@ export class EditProfileComponent {
   openDrawer(): void {
     const profile = this.store.sourceProfile();
     if (!profile) return;
-    this.draft.set(this.normalizeDraft(structuredClone(profile)));
+    this.draft.set(normalizeProfileDraft(structuredClone(profile)));
     this.saveError.set('');
     this.saveSuccess.set(false);
     this.activeTab.set('personal');
@@ -188,35 +136,38 @@ export class EditProfileComponent {
       return;
     }
 
-    const normalizedDraft = this.buildSaveDraft(draft);
+    const normalizedDraft = buildProfileSaveDraft(draft);
     this.draft.set(normalizedDraft);
     this.saving.set(true);
     this.saveError.set('');
     this.saveSuccess.set(false);
     this.http
       .put<Profile>(`${environment.api}/profile`, normalizedDraft, {
-        headers: { 'x-admin-token': this.auth.getToken() },
+        headers: {
+          'x-admin-token': this.auth.getToken(),
+          'x-profile-version': String(draft.editVersion ?? 0),
+        },
       })
       .subscribe({
         next: (updated) => {
           const mergedProfile = {
             ...normalizedDraft,
+            editVersion: updated.editVersion ?? normalizedDraft.editVersion,
             personal: {
               ...normalizedDraft.personal,
               avatar: updated.personal?.avatar ?? normalizedDraft.personal.avatar,
             },
           };
-          this.store.setProfile(this.normalizeDraft(mergedProfile));
+          this.store.setProfile(normalizeProfileDraft(mergedProfile));
           this.saving.set(false);
           this.saveSuccess.set(true);
           setTimeout(() => this.saveSuccess.set(false), 2500);
         },
         error: (response: HttpErrorResponse) => {
-          this.saveError.set(
-            response.status === 401
-              ? 'sesionAdministrador'
-              : (response.error?.error ?? 'errorGuardar'),
-          );
+          let saveError = response.error?.error ?? 'errorGuardar';
+          if (response.status === 401) saveError = 'sesionAdministrador';
+          if (response.status === 409) saveError = 'perfilModificado';
+          this.saveError.set(saveError);
           this.saving.set(false);
         },
       });

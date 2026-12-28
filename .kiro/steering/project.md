@@ -16,7 +16,15 @@ CV interactivo full-stack compuesto por:
 - En Angular, usa Signals para estado reactivo y `computed()` para valores derivados, siguiendo los patrones existentes en `ProfileStore`.
 - Mantén sincronizados el comportamiento y la documentación: revisa y actualiza `README.md` en cada cambio funcional; actualiza "Cómo funciona" cuando el cambio afecte la interfaz, el flujo de datos, la arquitectura o las capacidades descritas. No documentes funciones que aún no existen.
 - No agregues configuración ni afirmes que existe un despliegue hasta que se solicite explícitamente; el despliegue es un paso futuro.
-- Al instalar dependencias en backend, usa versiones exactas (`"zod": "3.24.4"`, no `"^3.24.4"`).
+- Al instalar o actualizar dependencias en backend, conserva versiones exactas en el `package.json`; evita rangos con `^` y actualizaciones no solicitadas.
+- Conserva los cambios de código dentro del repositorio salvo autorización explícita para modificar infraestructura, Tailscale, SQL Server, contenedores o servicios externos.
+- Las pruebas de seguridad y pentesting se limitan al entorno local autorizado. No pruebes producción ni hagas escaneo activo sin autorización expresa.
+- No cambies Tailscale Funnel o Serve; solicita autorización antes de modificar enlaces o red.
+- Revisa y actualiza `README.md` en cada cambio funcional o arquitectónico.
+- No documentes funciones, despliegues, configuraciones ni integraciones que todavía no estén implementados.
+- Usa `actions/checkout@v5` y `actions/setup-node@v5` en `.github/workflows/ci.yml`.
+- Después de agregar o corregir integraciones Docker, valida el bloque YAML y la sintaxis Bash del workflow.
+- Para CI con Compose y perfiles JSON, prepara permisos de escritura sobre `backend/src/data` y `backend/public/uploads` antes de levantar los contenedores.
 
 ---
 
@@ -60,8 +68,14 @@ Ejecuta la validación enfocada relacionada con el cambio:
 
 ```sh
 npm run lint                      # ESLint sobre backend/src y frontend/src
-npm test --prefix backend         # 13 tests con Node test runner nativo
+npm test --prefix backend         # Tests con Node test runner nativo
 npm run build --prefix frontend   # Compilación Angular (verifica tipos TS)
+```
+
+Para cambios de CI o Docker Compose también ejecuta:
+
+```sh
+docker compose config
 ```
 
 ---

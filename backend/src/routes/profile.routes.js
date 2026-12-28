@@ -1,4 +1,5 @@
 const { Router } = require("express");
+const { rateLimit } = require("express-rate-limit");
 const requireAuth = require("../middlewares/auth.middleware");
 const requireAdminOrigin = require("../middlewares/admin-origin.middleware");
 const asyncHandler = require("../middlewares/async-handler");
@@ -17,7 +18,7 @@ const {
   getCertifications,
   getAcademic,
   uploadAvatar,
-  avatarUpload,
+  parseAvatarUpload,
   updateProfile,
   registerVisit,
   getVisitCount,
@@ -29,6 +30,15 @@ const {
 } = require("../controllers/profile.controller");
 
 const router = Router();
+
+const visitRateLimit = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: (_req, res) =>
+    res.status(429).json({ error: "Demasiados registros de visita. Inténtalo más tarde." }),
+});
 
 // ── Lectura pública ───────────────────────────────────────────────────────────
 router.get("/", asyncHandler(getFullProfile));
@@ -51,7 +61,7 @@ router.post("/certifications", requireAdminOrigin, requireAuth, asyncHandler(add
 router.post("/academic", requireAdminOrigin, requireAuth, asyncHandler(addAcademic));
 
 // ── Escritura protegida — avatar ──────────────────────────────────────────────
-router.post("/avatar", requireAdminOrigin, requireAuth, avatarUpload.single("avatar"), asyncHandler(uploadAvatar));
+router.post("/avatar", requireAdminOrigin, requireAuth, parseAvatarUpload, asyncHandler(uploadAvatar));
 
 // ── Escritura protegida — PDF certifications ──────────────────────────────────
 router.post("/pdf-certifications", requireAdminOrigin, requireAuth, parsePdfUpload, asyncHandler(uploadPdfCertification));
@@ -59,6 +69,6 @@ router.delete("/pdf-certifications/:id", requireAdminOrigin, requireAuth, asyncH
 
 // ── Visitas ───────────────────────────────────────────────────────────────────
 router.get("/visits", requireAdminOrigin, requireAuth, asyncHandler(getVisitCount));
-router.post("/visit", asyncHandler(registerVisit));
+router.post("/visit", visitRateLimit, asyncHandler(registerVisit));
 
 module.exports = router;

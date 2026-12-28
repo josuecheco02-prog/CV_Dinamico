@@ -1,30 +1,24 @@
-const { randomUUID, timingSafeEqual } = require("crypto");
+const { createHash, randomUUID, timingSafeEqual } = require("crypto");
+const { adminSessionRepository, createMemoryAdminSessionRepository } = require("../repositories/admin-session.repository");
 const { writeAdminAudit } = require("../utils/admin-audit");
 
-// Comparación en tiempo constante para evitar ataques de timing
-// en la verificación de la contraseña de administrador.
 const safeCompare = (a, b) => {
-  try {
-    return timingSafeEqual(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
-  } catch {
-    // timingSafeEqual lanza si los buffers tienen distinto tamaño.
-    return false;
-  }
+  const hash = (value) =>
+    createHash("sha256").update(typeof value === "string" ? value : "").digest();
+  const aHash = hash(a);
+  const bHash = hash(b);
+  return timingSafeEqual(aHash, bHash);
 };
 
-// Fábrica que encapsula el estado de sesión activa.
-// Facilita el aislamiento en tests y deja la puerta abierta a
-// implementaciones multi-instancia sin cambiar la API pública.
-const createAuthController = () => {
-  // Token en memoria — se invalida al reiniciar el servidor o al hacer logout.
-  let activeToken = null;
-  let activeExpiresAt = 0;
+const hashToken = (token) => createHash("sha256").update(token).digest("hex");
+
+const createAuthController = (sessionRepository = createMemoryAdminSessionRepository()) => {
   const sessionTtlMs = Math.max(
     1_000,
     Number.parseInt(process.env.ADMIN_SESSION_TTL_MS || "", 10) || 30 * 60 * 1000,
   );
 
-  const login = (req, res) => {
+  const login = async (req, res) => {
     const { password } = req.body;
 
     if (!password || typeof password !== "string") {
@@ -43,37 +37,34 @@ const createAuthController = () => {
       });
     }
 
-    activeToken = randomUUID();
-    activeExpiresAt = Date.now() + sessionTtlMs;
+    const token = randomUUID();
+    await sessionRepository.create(hashToken(token), Date.now() + sessionTtlMs);
     writeAdminAudit("login", "success");
-    res.json({ token: activeToken });
+    return res.json({ token });
   };
 
-  const logout = (req, res) => {
-    activeToken = null;
-    activeExpiresAt = 0;
+  const logout = async (req, res) => {
+    const token = req.headers["x-admin-token"];
+    if (token) await sessionRepository.revoke(hashToken(token));
     writeAdminAudit("logout", "success");
-    res.json({ ok: true });
+    return res.json({ ok: true });
   };
 
-  const validateToken = (token) => {
-    if (!activeToken || token !== activeToken) {
-      return false;
-    }
-    if (Date.now() >= activeExpiresAt) {
-      activeToken = null;
-      activeExpiresAt = 0;
-      writeAdminAudit("session", "expired");
-      return false;
-    }
-    activeExpiresAt = Date.now() + sessionTtlMs;
-    return true;
+  const validateToken = async (token) => {
+    if (!token || typeof token !== "string") return false;
+    const valid = await sessionRepository.validateAndRefresh(
+      hashToken(token),
+      Date.now() + sessionTtlMs,
+    );
+    if (!valid) writeAdminAudit("session", "expired");
+    return valid;
   };
 
   return { login, logout, validateToken };
 };
 
-const authController = createAuthController();
+const authController = createAuthController(adminSessionRepository);
 authController.createAuthController = createAuthController;
+authController.sessionRepository = adminSessionRepository;
 
 module.exports = authController;
