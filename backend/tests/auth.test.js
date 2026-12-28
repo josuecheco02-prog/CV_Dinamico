@@ -4,6 +4,30 @@ const express = require("express");
 
 process.env.ADMIN_PASSWORD = "test-admin-password";
 
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {
+  createJsonProfileRepository,
+  profileRepository,
+} = require("../src/repositories/profile.repository");
+const profilePath = path.join(__dirname, "../src/data/profile.json");
+const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "perfil-auth-test-"));
+const isolatedRepository = createJsonProfileRepository(
+  path.join(temporaryDirectory, "profile.json"),
+);
+isolatedRepository.write(JSON.parse(fs.readFileSync(profilePath, "utf8")));
+const originalRepositoryMethods = {
+  read: profileRepository.read,
+  write: profileRepository.write,
+  update: profileRepository.update,
+};
+Object.assign(profileRepository, {
+  read: isolatedRepository.read,
+  write: isolatedRepository.write,
+  update: isolatedRepository.update,
+});
+
 const authRoutes = require("../src/routes/auth.routes");
 const requireAuth = require("../src/middlewares/auth.middleware");
 const profileRoutes = require("../src/routes/profile.routes");
@@ -30,6 +54,8 @@ after(async () => {
   if (server) await new Promise((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+  Object.assign(profileRepository, originalRepositoryMethods);
+  fs.rmSync(temporaryDirectory, { recursive: true, force: true });
 });
 
 test("enforces one admin session, authorized logout, and failed-login limit", async () => {
@@ -65,6 +91,27 @@ test("enforces one admin session, authorized logout, and failed-login limit", as
   assert.equal(Object.hasOwn(publicProfile, "pdfCertifications"), false);
   assert.equal(Object.hasOwn(publicProfile, "visits"), false);
   assert.equal(Object.hasOwn(publicProfile, "userIds"), false);
+  const visitWithoutConsent = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ cookieConsent: false, userId: "attacker-chosen-id" }),
+  });
+  assert.equal(visitWithoutConsent.status, 400);
+  const visitWithConsent = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ cookieConsent: true, userId: "attacker-chosen-id" }),
+  });
+  assert.equal(visitWithConsent.status, 200);
+  const setCookie = visitWithConsent.headers.get("set-cookie");
+  assert.ok(setCookie);
+  const cookie = setCookie.split(";")[0];
+  const repeatedVisit = await request("/api/profile/visit", {
+    method: "POST",
+    headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({ cookieConsent: true, userId: "other-attacker-id" }),
+  });
+  assert.equal(repeatedVisit.status, 200);
   const backendSkills = await request("/api/profile/skills?category=backend");
   assert.equal(backendSkills.status, 200);
   assert.ok((await backendSkills.json()).every((skill) => skill.category === "backend"));
@@ -184,12 +231,12 @@ test("expires an administrative session after the configured TTL", async () => {
   const authController = require("../src/controllers/auth.controller");
   const isolatedAuth = authController.createAuthController();
   let token;
-  isolatedAuth.login(
+  await isolatedAuth.login(
     { body: { password: "test-admin-password" }, rateLimit: undefined },
     { json: (payload) => { token = payload.token; } },
   );
   assert.ok(token);
-  assert.equal(isolatedAuth.validateToken(token), true);
+  assert.equal(await isolatedAuth.validateToken(token), true);
   await new Promise((resolve) => setTimeout(resolve, 1100));
-  assert.equal(isolatedAuth.validateToken(token), false);
+  assert.equal(await isolatedAuth.validateToken(token), false);
 });

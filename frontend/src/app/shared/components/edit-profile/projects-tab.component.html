@@ -87,6 +87,14 @@
                       (ngModelChange)="editor.updateProjectTechs(i, $event)"
                     />
                   </label>
+                  <div class="ep-field ep-field--full">
+                    <span class="ep-label">{{ 'habilidadesAplicadas' | translate }}</span>
+                    <app-skill-chips-field
+                      [skills]="editor.visibleSkills()"
+                      [selectedIds]="editor.projectSkillIds(proj)"
+                      (selectedIdsChange)="editor.updateProjectSkillIds(i, $event)"
+                    />
+                  </div>
                   <label class="ep-field">
                     <span class="ep-label">{{ 'repoUrl' | translate }}</span>
                     <input

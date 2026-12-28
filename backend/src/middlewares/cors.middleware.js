@@ -9,7 +9,7 @@ const allowedOrigins = [
 const corsOptions = {
   origin: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "x-admin-token"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-admin-token", "x-profile-version"],
 };
 
 const corsMiddleware = cors(corsOptions);

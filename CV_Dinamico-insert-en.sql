@@ -14,6 +14,7 @@ DELETE FROM [cv].[ExperienceTranslations] WHERE [LanguageCode] = N'en';
 DELETE FROM [cv].[ProjectsTranslations] WHERE [LanguageCode] = N'en';
 DELETE FROM [cv].[AchievementsTranslations] WHERE [LanguageCode] = N'en';
 DELETE FROM [cv].[SectionsTranslations] WHERE [LanguageCode] = N'en';
+DELETE FROM [cv].[SkillsTranslations] WHERE [LanguageCode] = N'en';
 
 -- Personal
 INSERT INTO [cv].[PersonalProfileTranslations] ([ProfileId], [LanguageCode], [ContentJson])
@@ -54,6 +55,14 @@ VALUES
   (N'ach-1', N'en', N'{"title":"Reengineering leadership — XEIPN Canal Once","description":"Technical lead for the complete migration of legacy internal systems (ASP/PHP) to a modern modular architecture with Angular and Laravel."}'),
   (N'ach-2', N'en', N'{"title":"Dual development in an automotive environment — Robert Bosch","description":"Participation in the UTVT dual program, developing 6 internal applications in production for Manufacturing and Human Resources over 2 years."}'),
   (N'ach-3', N'en', N'{"title":"Degree - Software Development and Management Engineering","description":"Graduated with honors from the Software Development and Management Engineering program at Universidad Tecnológica del Valle de Toluca."}');
+
+-- Skill evidence (solo las skills con contenido EN; el resto conserva el original)
+INSERT INTO [cv].[SkillsTranslations] ([SkillId], [LanguageCode], [ContentJson])
+VALUES
+  (N'sk-19', N'en', N'{"evidence":"Scrumban with Jira tracking during the systems reengineering at Canal Once."}'),
+  (N'sk-20', N'en', N'{"evidence":"Angular Project Lead at Canal Once: directed the development team and assigned its activities."}'),
+  (N'sk-21', N'en', N'{"evidence":"Migrated legacy ASP/PHP applications to a modular Angular + Laravel architecture at Canal Once."}'),
+  (N'sk-22', N'en', N'{"evidence":"6 internal applications in production with manufacturing and HR teams at Robert Bosch; multidisciplinary collaboration at Banco Azteca."}');
 
 -- Section labels
 INSERT INTO [cv].[SectionsTranslations] ([SectionId], [LanguageCode], [ContentJson])

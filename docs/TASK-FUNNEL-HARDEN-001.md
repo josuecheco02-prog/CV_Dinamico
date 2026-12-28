@@ -2,7 +2,7 @@
 
 ## Estado
 
-- Estado: Superficies desplegadas y validadas; actualización del enlace público del perfil pendiente del propietario
+- Estado: Superficies Docker, Funnel y Serve revalidadas el 2026-12-12; actualización del enlace público del perfil pendiente del propietario
 - Prioridad: Media-Alta
 - Fecha: 2026-12-09
 - Responsable: Propietario del entorno
@@ -32,7 +32,8 @@ Mantener disponible el portafolio mediante Tailscale Funnel sin exponer operacio
 - Contador de visitas protegido responde `401` sin sesión.
 - El perfil tenía un enlace a `https://rjpacheco.tail972651.ts.net:8443/`; el propietario actualizará ese dato desde la interfaz para que visitantes usen la URL pública en `443`. El cambio aún no se ha revalidado.
 - Origen CORS no autorizado responde `403`.
-- Las rutas administrativas siguen protegidas por `x-admin-token` y sesión única en memoria.
+- Las rutas administrativas siguen protegidas por `x-admin-token`; SQL Server conserva una sesión activa compartida con hash de token y expiración cuando `PROFILE_STORAGE=sqlserver`.
+- En modo JSON, la sesión administrativa permanece en memoria y solo es válida para una instancia.
 
 ## Propuesta recomendada
 
@@ -81,7 +82,7 @@ El backend actual ya protege el perfil completo, visitas administrativas, cargas
 - Todas las evidencias son sanitizadas.
 - Lint, backend tests y frontend build continúan aprobados.
 
-## Revalidación ejecutada
+## Revalidación ejecutada (2026-12-09)
 
 - Superficie pública `8080`: modificaciones, visitas y cargas/eliminaciones PDF denegadas.
 - Superficie administrativa `8081`: operaciones sin token reciben `401`.
@@ -94,6 +95,17 @@ El backend actual ya protege el perfil completo, visitas administrativas, cargas
 - Serve `8443` aparece como tailnet-only; la raíz responde 200, el contador sin sesión 401 y el preflight de un origen no autorizado 403.
 - Funnel continúa en `443` hacia `8080`; no se probaron dispositivos ajenos del tailnet.
 - El dato del enlace persistido en SQL no se modificó; el propietario lo actualizará por la interfaz y la modificación queda pendiente de revalidación.
+
+## Revalidación ejecutada (2026-12-12)
+
+- Se confirmó en `LaboratorioDocker` la migración 004 y la existencia de `cv.AdminSession`; los permisos de la cuenta de aplicación permiten iniciar el backend.
+- `docker compose build` y `docker compose up -d --no-build` completaron. Backend healthy; frontend activo; Compose mantiene `8080` y `8081` ligados a loopback y backend solo interno en `3000/tcp`.
+- La configuración Nginx de la imagen nueva pasó `nginx -t`; ambos puertos entregan `script-src-attr 'none'`.
+- Matriz local: lecturas públicas de perfil, colecciones, PDF y asistente `200`; rutas administrativas y escrituras en el puerto público `403`; operaciones administrativas sin token `401`; visita sin consentimiento `400`; origen CORS no permitido `403`.
+- Revalidación HTTPS de solo lectura: Funnel `443` (`/`, perfil y PDF `200`, contador `403`); Serve `8443` (`/` y perfil `200`, contador y sesión administrativa sin token `401`).
+- Backend 31/31 pruebas, lint y build de Angular aprobados. Build con advertencias existentes de tamaño de bundle.
+- No se enviaron credenciales ni se modificaron perfil, contador, archivos o configuración de Tailscale. No se probó un login válido porque abriría una sesión única y podría invalidar la sesión administrativa vigente.
+- Revalidación visual posterior: se desactivó el inline critical CSS de Angular para que el CSS global no dependa de un handler `onload` bloqueado por la CSP. Los botones CTA recuperaron sus estilos en `8080`, `8081`, Funnel `443` y Serve `8443`; cargas nuevas sin errores CSP en consola. La CSP y la configuración Tailscale no se modificaron.
 
 ## Validaciones obligatorias
 

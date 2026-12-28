@@ -19,8 +19,8 @@ jobs:
     name: Backend — tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -36,8 +36,8 @@ jobs:
     name: Lint — backend + frontend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -54,8 +54,8 @@ jobs:
     name: Frontend — build (type check)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -73,8 +73,8 @@ jobs:
     name: Frontend — tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'npm'
@@ -94,27 +94,148 @@ jobs:
     name: Docker — build de imágenes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build backend image
         run: docker build -t cv-backend:ci ./backend
       - name: Build frontend image
         run: docker build -t cv-frontend:ci ./frontend
 
+  docker-integration:
+    name: Docker Compose — integración pública y administrativa
+    runs-on: ubuntu-latest
+    env:
+      ADMIN_PASSWORD: ci-admin-password-2026
+      FRONTEND_URL: http://localhost:8080,http://localhost:8081
+      ADMIN_FRONTEND_URL: http://localhost:8081
+      PROFILE_STORAGE: json
+      TRUST_PROXY: loopback,linklocal,uniquelocal
+    steps:
+      - uses: actions/checkout@v5
+      - name: Preparar permisos de datos para Compose
+        run: chmod -R a+rwX backend/src/data backend/public/uploads
+      - name: Levantar Compose
+        run: docker compose up -d --build
+      - name: Esperar y validar superficies
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          expect_status() {
+            local description="$1"
+            local expected="$2"
+            shift 2
+            local actual
+            actual="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$@")" || actual=000
+            if [ "$actual" != "$expected" ]; then
+              echo "$description: se esperaba HTTP $expected y se recibió HTTP $actual." >&2
+              return 1
+            fi
+          }
+
+          for attempt in {1..30}; do
+            public_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" || public_status=000
+            admin_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8081/api/profile)" || admin_status=000
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null &&
+              [ "$public_status" = "200" ] &&
+              [ "$admin_status" = "200" ]; then
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              echo "Las superficies no estuvieron listas: pública=$public_status, administrativa=$admin_status." >&2
+              docker compose ps
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+
+          expect_status "Perfil público" 200 http://127.0.0.1:8080/api/profile
+          expect_status "Actualización sin origen administrativo" 403 -X PUT http://127.0.0.1:8080/api/profile
+          expect_status "Sesión administrativa en superficie pública" 403 http://127.0.0.1:8080/api/auth/session
+          expect_status "Perfil en superficie administrativa" 200 http://127.0.0.1:8081/api/profile
+          expect_status "Actualización administrativa sin autenticar" 401 -X PUT -H 'Content-Type: application/json' --data '{}' http://127.0.0.1:8081/api/profile
+
+          login="$(curl --fail --silent \
+            -H 'Origin: http://localhost:8081' \
+            -H 'Content-Type: application/json' \
+            --data '{"password":"ci-admin-password-2026"}' \
+            http://127.0.0.1:8081/api/auth/login)"
+          token="$(node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>process.stdout.write(JSON.parse(d).token||""))' <<<"$login")"
+          if [ -z "$token" ]; then
+            echo "El inicio de sesión no devolvió un token administrativo." >&2
+            exit 1
+          fi
+          expect_status "Validación de sesión administrativa" 200 \
+            -H 'Origin: http://localhost:8081' \
+            -H "x-admin-token: $token" \
+            http://127.0.0.1:8081/api/auth/session
+          expect_status "Actualización autenticada del perfil" 200 \
+            -X PUT \
+            -H 'Origin: http://localhost:8081' \
+            -H 'Content-Type: application/json' \
+            -H "x-admin-token: $token" \
+            --data '{"personal":{"name":"CI Persistencia"}}' \
+            http://127.0.0.1:8081/api/profile
+          if ! curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"; then
+            echo "El cambio del perfil no apareció en la superficie pública." >&2
+            exit 1
+          fi
+
+          docker compose restart backend
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/health >/dev/null &&
+              test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/profile)" = "200" &&
+              curl --fail --silent http://127.0.0.1:8080/api/profile/personal | grep -q "CI Persistencia"; then
+              break
+            fi
+            if [ "$attempt" = "30" ]; then
+              echo "El perfil no sobrevivió al reinicio o las superficies no se recuperaron." >&2
+              docker compose ps
+              docker compose logs backend frontend
+              exit 1
+            fi
+            sleep 2
+          done
+      - name: Limpiar Compose
+        if: always()
+        run: docker compose down -v --remove-orphans
+
   audit:
     name: Auditoría — dependencias npm
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Audit backend
-        run: npm audit --audit-level=high
         working-directory: backend
-        # Informativo por ahora; quitar cuando la auditoría esté limpia.
-        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=high --json > audit-backend.json
+          echo "BACKEND_AUDIT_STATUS=$?" >> "$GITHUB_ENV"
+          exit 0
       - name: Audit frontend
-        run: npm audit --audit-level=high
         working-directory: frontend
-        # Informativo por ahora; quitar cuando la auditoría esté limpia.
-        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          npm audit --audit-level=high --json > audit-frontend.json
+          echo "FRONTEND_AUDIT_STATUS=$?" >> "$GITHUB_ENV"
+          exit 0
+      - name: Upload audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-reports
+          path: |
+            backend/audit-backend.json
+            frontend/audit-frontend.json
+          if-no-files-found: error
+      - name: Enforce audit policy
+        shell: bash
+        run: |
+          if [ "${BACKEND_AUDIT_STATUS:-0}" != "0" ] || [ "${FRONTEND_AUDIT_STATUS:-0}" != "0" ]; then
+            echo "npm audit encontró vulnerabilidades incompatibles con el umbral high."
+            exit 1
+          fi
