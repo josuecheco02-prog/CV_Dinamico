@@ -8,7 +8,7 @@
     "concurrently": "^8.2.2",
     "eslint": "^9.0.0",
     "eslint-plugin-sonarjs": "^4.2.2",
-    "globals": "^16.0.0",
+    "globals": "^17.15.1",
     "husky": "^9.1.7",
     "typescript-eslint": "^8.0.0"
   },
