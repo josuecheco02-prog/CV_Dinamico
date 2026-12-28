@@ -197,11 +197,14 @@
     // Por encima del nav fijo (z-index 100) y del banner de cookies (1001).
     z-index: 1100;
     display: flex;
-    align-items: center;
+    // Mismo criterio que el selector del CV: el modal arranca 100px por
+    // debajo del borde inferior del nav y nunca entra a su zona.
+    align-items: flex-start;
     justify-content: center;
-    padding: 1rem;
+    padding: calc(var(--nav-height) + 100px) 1rem 1rem;
     background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(6px);
+    overscroll-behavior: contain;
   }
 
   // Botón invisible que cubre el backdrop: cerrar al clic fuera sin
@@ -219,7 +222,7 @@
   &__modal {
     position: relative;
     width: min(26rem, 100%);
-    max-height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - var(--nav-height) - 100px - 1rem);
     overflow-y: auto;
     padding: 1.25rem;
     border: 1px solid var(--color-border);
