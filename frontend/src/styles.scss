@@ -339,7 +339,10 @@ app-admin-panel {
 
   &--visible {
     opacity: 1;
-    transform: translateY(0);
+    // Sin transform al terminar: un transform permanente crea contexto de
+    // apilamiento y bloque contenedor para position: fixed, atrapando los
+    // modales de la sección bajo el nav fijo (z-index 100).
+    transform: none;
   }
 
   &--hidden {

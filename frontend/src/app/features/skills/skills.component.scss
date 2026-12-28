@@ -194,12 +194,14 @@
   &__modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    // Por encima del nav fijo (z-index 100) y del banner de cookies (1001).
+    z-index: 1100;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 1rem;
     background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
   }
 
   // Botón invisible que cubre el backdrop: cerrar al clic fuera sin
