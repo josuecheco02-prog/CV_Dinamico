@@ -5,11 +5,11 @@
     // Por encima del nav fijo (z-index 100) y del banner de cookies (1001).
     z-index: 1100;
     display: flex;
-    // El modal nunca entra a la zona del nav: arranca 100px por debajo
-    // de su borde inferior (--nav-height) y crece hacia abajo.
+    // El modal arranca pegado bajo el nav: 16px por debajo de su borde
+    // inferior (--nav-height) y crece hacia abajo aprovechando el viewport.
     align-items: flex-start;
     justify-content: center;
-    padding: calc(var(--nav-height) + 100px) 1rem 1rem;
+    padding: calc(var(--nav-height) + 16px) 1rem 16px;
     background: rgba(0, 0, 0, 0.55);
     backdrop-filter: blur(6px);
     overscroll-behavior: contain;
@@ -32,7 +32,7 @@
     flex-direction: column;
     box-sizing: border-box;
     width: min(34rem, 100%);
-    max-height: calc(100dvh - var(--nav-height) - 100px - 1rem);
+    max-height: calc(100dvh - var(--nav-height) - 32px);
     padding: 1.25rem;
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
