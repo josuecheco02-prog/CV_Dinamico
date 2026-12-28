@@ -290,7 +290,9 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    // Sin transform retenido (fill both): un transform permanente crea el
+    // bloque contenedor de los descendientes fixed y atrapa los modales.
+    transform: none;
   }
 }
 
